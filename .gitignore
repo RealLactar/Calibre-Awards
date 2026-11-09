@@ -1,3 +1,16 @@
 ﻿__pycache__/
 *.py[cod]
 dist/
+
+# Claude Code local settings
+.claude/settings.local.json
+**/.claude/settings.local.json
+
+# Local credentials and environment files
+.env
+.env.*
+!.env.example
+
+# Local agent secrets and configuration
+.cursor/**/secrets*
+.gemini/**/credentials*
