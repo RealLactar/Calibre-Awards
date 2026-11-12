@@ -1,0 +1,422 @@
+{
+  "observed_at": "2026-11-12T05:59:32.395240+00:00",
+  "network": "real public HTTP; instrumentation delegates unchanged to production retrieval",
+  "requests": [
+    {
+      "url": "https://sfwa.org/nebulas/works/",
+      "seconds": 1.515,
+      "parsed_http_success": true
+    },
+    {
+      "url": "https://sfwa.org/nebulas/works/?yr=1965",
+      "seconds": 1.505,
+      "parsed_http_success": true
+    },
+    {
+      "url": "https://sfwa.org/nebulas/works/?yr=1966",
+      "seconds": 1.517,
+      "parsed_http_success": true
+    },
+    {
+      "url": "https://sfwa.org/nebulas/works/?yr=1968",
+      "seconds": 1.318,
+      "parsed_http_success": true
+    },
+    {
+      "url": "https://sfwa.org/nebulas/works/?yr=1967",
+      "seconds": 1.376,
+      "parsed_http_success": true
+    },
+    {
+      "url": "https://sfwa.org/nebulas/works/?yr=1969",
+      "seconds": 1.376,
+      "parsed_http_success": true
+    },
+    {
+      "url": "https://sfwa.org/nebulas/works/?yr=1970",
+      "seconds": 1.36,
+      "parsed_http_success": true
+    },
+    {
+      "url": "https://sfwa.org/nebulas/works/?yr=1972",
+      "seconds": 1.517,
+      "parsed_http_success": true
+    },
+    {
+      "url": "https://sfwa.org/nebulas/works/?yr=1971",
+      "seconds": 1.605,
+      "parsed_http_success": true
+    },
+    {
+      "url": "https://sfwa.org/nebulas/works/?yr=1973",
+      "seconds": 1.197,
+      "parsed_http_success": true
+    },
+    {
+      "url": "https://sfwa.org/nebulas/works/?yr=1974",
+      "seconds": 1.206,
+      "parsed_http_success": true
+    },
+    {
+      "url": "https://sfwa.org/nebulas/works/?yr=1976",
+      "seconds": 1.201,
+      "parsed_http_success": true
+    },
+    {
+      "url": "https://sfwa.org/nebulas/works/?yr=1975",
+      "seconds": 1.382,
+      "parsed_http_success": true
+    },
+    {
+      "url": "https://sfwa.org/nebulas/works/?yr=1977",
+      "seconds": 1.369,
+      "parsed_http_success": true
+    },
+    {
+      "url": "https://sfwa.org/nebulas/works/?yr=1978",
+      "seconds": 1.278,
+      "parsed_http_success": true
+    },
+    {
+      "url": "https://sfwa.org/nebulas/works/?yr=1980",
+      "seconds": 1.399,
+      "parsed_http_success": true
+    },
+    {
+      "url": "https://sfwa.org/nebulas/works/?yr=1979",
+      "seconds": 1.44,
+      "parsed_http_success": true
+    },
+    {
+      "url": "https://sfwa.org/nebulas/works/?yr=1982",
+      "seconds": 1.386,
+      "parsed_http_success": true
+    },
+    {
+      "url": "https://sfwa.org/nebulas/works/?yr=1981",
+      "seconds": 1.423,
+      "parsed_http_success": true
+    },
+    {
+      "url": "https://sfwa.org/nebulas/works/?yr=1984",
+      "seconds": 1.462,
+      "parsed_http_success": true
+    },
+    {
+      "url": "https://sfwa.org/nebulas/works/?yr=1983",
+      "seconds": 1.497,
+      "parsed_http_success": true
+    },
+    {
+      "url": "https://sfwa.org/nebulas/works/?yr=1985",
+      "seconds": 1.371,
+      "parsed_http_success": true
+    },
+    {
+      "url": "https://sfwa.org/nebulas/works/?yr=1986",
+      "seconds": 1.383,
+      "parsed_http_success": true
+    },
+    {
+      "url": "https://sfwa.org/nebulas/works/?yr=1987",
+      "seconds": 1.424,
+      "parsed_http_success": true
+    },
+    {
+      "url": "https://sfwa.org/nebulas/works/?yr=1988",
+      "seconds": 1.476,
+      "parsed_http_success": true
+    },
+    {
+      "url": "https://sfwa.org/nebulas/works/?yr=1990",
+      "seconds": 1.135,
+      "parsed_http_success": true
+    },
+    {
+      "url": "https://sfwa.org/nebulas/works/?yr=1989",
+      "seconds": 1.446,
+      "parsed_http_success": true
+    },
+    {
+      "url": "https://sfwa.org/nebulas/works/?yr=1991",
+      "seconds": 1.31,
+      "parsed_http_success": true
+    },
+    {
+      "url": "https://sfwa.org/nebulas/works/?yr=1992",
+      "seconds": 1.195,
+      "parsed_http_success": true
+    },
+    {
+      "url": "https://sfwa.org/nebulas/works/?yr=1993",
+      "seconds": 1.356,
+      "parsed_http_success": true
+    },
+    {
+      "url": "https://sfwa.org/nebulas/works/?yr=1995",
+      "seconds": 1.514,
+      "parsed_http_success": true
+    },
+    {
+      "url": "https://sfwa.org/nebulas/works/?yr=1994",
+      "seconds": 3.443,
+      "parsed_http_success": true
+    },
+    {
+      "url": "https://sfwa.org/nebulas/works/?yr=1997",
+      "seconds": 1.277,
+      "parsed_http_success": true
+    },
+    {
+      "url": "https://sfwa.org/nebulas/works/?yr=1996",
+      "seconds": 2.408,
+      "parsed_http_success": true
+    },
+    {
+      "url": "https://sfwa.org/nebulas/works/?yr=1998",
+      "seconds": 1.421,
+      "parsed_http_success": true
+    },
+    {
+      "url": "https://sfwa.org/nebulas/works/?yr=1999",
+      "seconds": 1.28,
+      "parsed_http_success": true
+    },
+    {
+      "url": "https://sfwa.org/nebulas/works/?yr=2000",
+      "seconds": 1.677,
+      "parsed_http_success": true
+    },
+    {
+      "url": "https://sfwa.org/nebulas/works/?yr=2001",
+      "seconds": 2.3,
+      "parsed_http_success": true
+    },
+    {
+      "url": "https://sfwa.org/nebulas/works/?yr=2002",
+      "seconds": 1.365,
+      "parsed_http_success": true
+    },
+    {
+      "url": "https://sfwa.org/nebulas/works/?yr=2003",
+      "seconds": 1.634,
+      "parsed_http_success": true
+    },
+    {
+      "url": "https://sfwa.org/nebulas/works/?yr=2004",
+      "seconds": 1.523,
+      "parsed_http_success": true
+    },
+    {
+      "url": "https://sfwa.org/nebulas/works/?yr=2006",
+      "seconds": 1.331,
+      "parsed_http_success": true
+    },
+    {
+      "url": "https://sfwa.org/nebulas/works/?yr=2005",
+      "seconds": 1.727,
+      "parsed_http_success": true
+    },
+    {
+      "url": "https://sfwa.org/nebulas/works/?yr=2007",
+      "seconds": 1.379,
+      "parsed_http_success": true
+    },
+    {
+      "url": "https://sfwa.org/nebulas/works/?yr=2008",
+      "seconds": 1.421,
+      "parsed_http_success": true
+    },
+    {
+      "url": "https://sfwa.org/nebulas/works/?yr=2010",
+      "seconds": 1.227,
+      "parsed_http_success": true
+    },
+    {
+      "url": "https://sfwa.org/nebulas/works/?yr=2009",
+      "seconds": 1.372,
+      "parsed_http_success": true
+    },
+    {
+      "url": "https://sfwa.org/nebulas/works/?yr=2012",
+      "seconds": 1.25,
+      "parsed_http_success": true
+    },
+    {
+      "url": "https://sfwa.org/nebulas/works/?yr=2011",
+      "seconds": 2.5,
+      "parsed_http_success": true
+    },
+    {
+      "url": "https://sfwa.org/nebulas/works/?yr=2013",
+      "seconds": 1.224,
+      "parsed_http_success": true
+    },
+    {
+      "url": "https://sfwa.org/nebulas/works/?yr=2014",
+      "seconds": 1.294,
+      "parsed_http_success": true
+    },
+    {
+      "url": "https://sfwa.org/nebulas/works/?yr=2015",
+      "seconds": 1.286,
+      "parsed_http_success": true
+    },
+    {
+      "url": "https://sfwa.org/nebulas/works/?yr=2016",
+      "seconds": 1.483,
+      "parsed_http_success": true
+    },
+    {
+      "url": "https://sfwa.org/nebulas/works/?yr=2017",
+      "seconds": 1.493,
+      "parsed_http_success": true
+    },
+    {
+      "url": "https://sfwa.org/nebulas/works/?yr=2019",
+      "seconds": 1.32,
+      "parsed_http_success": true
+    },
+    {
+      "url": "https://sfwa.org/nebulas/works/?yr=2018",
+      "seconds": 1.496,
+      "parsed_http_success": true
+    },
+    {
+      "url": "https://sfwa.org/nebulas/works/?yr=2020",
+      "seconds": 1.155,
+      "parsed_http_success": true
+    },
+    {
+      "url": "https://sfwa.org/nebulas/works/?yr=2021",
+      "seconds": 1.332,
+      "parsed_http_success": true
+    },
+    {
+      "url": "https://sfwa.org/nebulas/works/?yr=2022",
+      "seconds": 1.266,
+      "parsed_http_success": true
+    },
+    {
+      "url": "https://sfwa.org/nebulas/works/?yr=2023",
+      "seconds": 1.448,
+      "parsed_http_success": true
+    },
+    {
+      "url": "https://sfwa.org/nebulas/works/?yr=2024",
+      "seconds": 1.483,
+      "parsed_http_success": true
+    },
+    {
+      "url": "https://sfwa.org/nebulas/works/?yr=2025",
+      "seconds": 1.509,
+      "parsed_http_success": true
+    }
+  ],
+  "source_failures": [],
+  "initial_disk_cache_files": 0,
+  "initial_ram_categories": 0,
+  "lookups": [
+    {
+      "title": "The Hemingway Hoax",
+      "author": "Joe Haldeman",
+      "award_year": 1990,
+      "category": "Best Novella",
+      "status": "Winner",
+      "rank": null,
+      "source_url": "https://nebulas.sfwa.org/nominated-work/hemingway-hoax/",
+      "notes": "Awarded work: the shorter novella version published in Asimov's Magazine, not the expanded novel. Title and author alone do not verify the edition. Reviewed historical SFWA supplement; corroborating category archive: https://nebulas.sfwa.org/award/best-novella/page/3/",
+      "seconds": 47.4336
+    },
+    {
+      "title": "Dune",
+      "author": "Frank Herbert",
+      "award_year": 1965,
+      "category": "Best Novel",
+      "status": "Winner",
+      "rank": null,
+      "source_url": "https://sfwa.org/nebulas/works/?work=dune",
+      "notes": null,
+      "seconds": 0.0083
+    },
+    {
+      "title": "The Buffalo Hunter Hunter",
+      "author": "Stephen Graham Jones",
+      "award_year": 2025,
+      "category": "Best Novel",
+      "status": "Winner",
+      "rank": null,
+      "source_url": "https://sfwa.org/nebulas/works/?work=the-buffalo-hunter-hunter-by-stephen-graham-jones-saga-titan-uk",
+      "notes": null,
+      "seconds": 0.0106
+    },
+    {
+      "title": "The River Has Roots",
+      "author": "Amal El-Mohtar",
+      "award_year": 2025,
+      "category": "Best Novella",
+      "status": "Winner",
+      "rank": null,
+      "source_url": "https://sfwa.org/nebulas/works/?work=9203",
+      "notes": null,
+      "seconds": 0.0106
+    },
+    {
+      "title": "Katabasis",
+      "author": "R. F. Kuang",
+      "award_year": 2025,
+      "category": "Best Novel",
+      "status": "Finalist",
+      "rank": null,
+      "source_url": "https://sfwa.org/nebulas/works/?work=katabasis-by-r-f-kuang-harper-voyager-us-harper-voyager-uk",
+      "notes": null,
+      "seconds": 0.0088
+    },
+    {
+      "title": "Into the Wild Magic",
+      "author": "Michelle Knudsen",
+      "award_year": 2025,
+      "category": "Middle Grade and Young Adult Fiction",
+      "status": "Winner",
+      "rank": null,
+      "source_url": "https://sfwa.org/nebulas/works/?work=into-the-wild-magic-by-michelle-knudsen-candlewick",
+      "notes": null,
+      "seconds": 0.0104
+    }
+  ],
+  "validated_cache_records": 1635,
+  "raw_records": 1634,
+  "missing_winners_before_supplement": [
+    {
+      "category": "Best Novella",
+      "year": 1990
+    }
+  ],
+  "missing_winners_after_supplement": [],
+  "disk_reload_seconds": 0.0182,
+  "total_http_requests": 62,
+  "restored": true,
+  "historical_primary_source_access": {
+    "method": "web reader official historical pages (indexed views); source facts paraphrased in hemingway_provenance.md",
+    "direct_plugin_http": [
+      {
+        "request_url": "https://nebulas.sfwa.org/nominated-work/hemingway-hoax/",
+        "status": 200,
+        "response_url": "https://sfwa.org/nebulas/",
+        "work_or_author_in_response": false
+      },
+      {
+        "request_url": "https://nebulas.sfwa.org/award/best-novella/page/3/",
+        "status": 200,
+        "response_url": "https://sfwa.org/nebulas/",
+        "work_or_author_in_response": false
+      },
+      {
+        "request_url": "https://nebulas.sfwa.org/award-year/1990/",
+        "status": 200,
+        "response_url": "https://sfwa.org/nebulas/",
+        "work_or_author_in_response": false
+      }
+    ]
+  }
+}

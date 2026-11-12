@@ -1,0 +1,75 @@
+{
+  "observed_at": "2026-11-12T05:44:27.264998+00:00",
+  "request_headers": {
+    "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/122.0.0.0 Safari/537.36",
+    "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
+    "Accept-Language": "en-US,en;q=0.9",
+    "Accept-Encoding": "identity"
+  },
+  "responses": [
+    {
+      "request_url": "https://nebulas.sfwa.org/award/best-novel/",
+      "response_url": "https://sfwa.org/nebulas/",
+      "status": 200,
+      "bytes": 260124,
+      "award_list": false,
+      "year_headings": [],
+      "heading": "SFWA History and Nebula Awards Library"
+    },
+    {
+      "request_url": "https://nebulas.sfwa.org/award/best-novella/",
+      "response_url": "https://sfwa.org/nebulas/",
+      "status": 200,
+      "bytes": 260124,
+      "award_list": false,
+      "year_headings": [],
+      "heading": "SFWA History and Nebula Awards Library"
+    },
+    {
+      "request_url": "https://nebulas.sfwa.org/award/best-novelette/",
+      "response_url": "https://sfwa.org/nebulas/",
+      "status": 200,
+      "bytes": 260124,
+      "award_list": false,
+      "year_headings": [],
+      "heading": "SFWA History and Nebula Awards Library"
+    },
+    {
+      "request_url": "https://nebulas.sfwa.org/award/best-short-story/",
+      "response_url": "https://sfwa.org/nebulas/",
+      "status": 200,
+      "bytes": 260124,
+      "award_list": false,
+      "year_headings": [],
+      "heading": "SFWA History and Nebula Awards Library"
+    },
+    {
+      "request_url": "https://nebulas.sfwa.org/award/best-poem/",
+      "response_url": "https://sfwa.org/nebulas/",
+      "status": 200,
+      "bytes": 260124,
+      "award_list": false,
+      "year_headings": [],
+      "heading": "SFWA History and Nebula Awards Library"
+    },
+    {
+      "request_url": "https://nebulas.sfwa.org/award/andre-norton-award/",
+      "response_url": "https://sfwa.org/nebulas/",
+      "status": 200,
+      "bytes": 260124,
+      "award_list": false,
+      "year_headings": [],
+      "heading": "SFWA History and Nebula Awards Library"
+    }
+  ],
+  "fresh_lookup_error": "Nebula Best Novel archive had no year headings",
+  "redesigned_fresh_lookup": {
+    "query_title": "The Buffalo Hunter Hunter",
+    "query_author": "Stephen Graham Jones",
+    "persistent_cache_enabled": false,
+    "initial_ram_cache_empty": true,
+    "error": "Nebula archive was retrieved but no Best Novella Winner records could be parsed for year 1990",
+    "elapsed_seconds": 48.2,
+    "final_ram_categories": 0
+  }
+}

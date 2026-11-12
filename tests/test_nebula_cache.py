@@ -283,7 +283,7 @@ class NebulaPersistentCacheTests(unittest.TestCase):
         archive = _complete_archive()
         _save_disk(archive, generated_at=datetime.now(_UTC))
         payload = json.loads(self._disk_path().read_text(encoding='utf-8'))
-        payload['records'][0]['status'] = 'Finalist'
+        payload['records'][0]['status'] = 'Unverified'
         payload['record_count'] = len(payload['records'])
         self._disk_path().write_text(
             json.dumps(payload, ensure_ascii=False, sort_keys=True, indent=2) + '\n',

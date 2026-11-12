@@ -1,10 +1,8 @@
-"""Official Nebula Awards written-work source (nebulas.sfwa.org).
+"""Official Nebula written-work archive.
 
-Categories are fetched independently, but a lookup treats the official archive
-as one unit: every configured category must parse, and one category failure
-fails the source. Pagination follows official rel=next links. Process caches
-store validated pages and records only. A validated parsed archive may also
-be loaded from the injected persistent cache.
+The public Works year form supplies structured, server-rendered directory rows.
+Every year and configured category must validate before installing an archive.
+Historical category parsers and validated version-2 caches remain compatible.
 """
 
 from __future__ import annotations
@@ -18,7 +16,7 @@ from concurrent.futures import ThreadPoolExecutor, as_completed
 from dataclasses import dataclass
 from html.parser import HTMLParser
 from http.cookiejar import CookieJar
-from urllib.parse import urljoin
+from urllib.parse import urljoin, urlsplit
 
 from .. import cache
 from ..matching import normalize_title_conjunctions
@@ -128,7 +126,32 @@ class _ParsedRecord:
     source_url: str | None
 
 
-_PARSED_STATUSES = frozenset({'Winner', 'Nominated'})
+# Reviewed exact-record supplement, not a missing-winner inference rule.
+# SFWA work page identifies Joe Haldeman and the shorter award-winning version;
+# category archive page 3 identifies Asimov's Magazine, Best Novella, 1990.
+# Provenance and retrieval limitations: tests/fixtures/nebula/hemingway_provenance.md.
+_HEMINGWAY_PROVENANCE = (
+    'https://nebulas.sfwa.org/nominated-work/hemingway-hoax/',
+    'https://nebulas.sfwa.org/award/best-novella/page/3/',
+)
+_HEMINGWAY_1990 = _ParsedRecord(
+    award_year=1990,
+    award_name=AWARD_NAME_NEBULA,
+    category=CATEGORY_BEST_NOVELLA,
+    status='Winner',
+    work_title='The Hemingway Hoax',
+    work_author='Joe Haldeman',
+    source_url=_HEMINGWAY_PROVENANCE[0],
+)
+_HEMINGWAY_VERSION_NOTE = (
+    "Awarded work: the shorter novella version published in Asimov's Magazine, "
+    'not the expanded novel. Title and author alone do not verify the edition. '
+    'Reviewed historical SFWA supplement; corroborating category archive: '
+    + _HEMINGWAY_PROVENANCE[1]
+)
+
+
+_PARSED_STATUSES = frozenset({'Winner', 'Nominated', 'Finalist'})
 _RECORD_CACHE_FIELDS = (
     'award_year',
     'award_name',
@@ -226,6 +249,14 @@ def _fetch_html(opener: urllib.request.OpenerDirector, url: str) -> str:
         with opener.open(request, timeout=TIMEOUT_SECONDS) as response:
             status = getattr(response, 'status', None) or response.getcode()
             html = _read_response_body(response)
+            final_url = response.geturl()
+            if url.startswith('https://sfwa.org/nebulas/works/') and (
+                urlsplit(final_url).netloc != 'sfwa.org'
+                or urlsplit(final_url).path != '/nebulas/works/'
+            ):
+                raise NebulaSourceError(
+                    f'Nebula Works redirected outside archive: {url} -> {final_url}'
+                )
     except urllib.error.HTTPError as exc:
         try:
             body = _read_response_body(exc)
@@ -918,7 +949,54 @@ def _authors_match(query_author: str, record_author: str) -> bool:
     )
 
 
+def _is_hemingway_1990(record: _ParsedRecord) -> bool:
+    return (
+        record.award_year == 1990
+        and record.award_name == AWARD_NAME_NEBULA
+        and record.category == CATEGORY_BEST_NOVELLA
+        and record.status == 'Winner'
+        and _normalize_text(record.work_title) == _normalize_text(_HEMINGWAY_1990.work_title)
+        and _normalize_text(record.work_author) == _normalize_text(_HEMINGWAY_1990.work_author)
+    )
+
+
+def _supplement_1990_novella(
+    records: tuple[_ParsedRecord, ...],
+) -> tuple[_ParsedRecord, ...]:
+    """Restore only the reviewed omission; live evidence takes precedence.
+
+    Require the four known sibling nominees so this cannot conceal a missing
+    year/category or a larger partial retrieval. Conflicts are source failures.
+    """
+    cycle = [r for r in records if r.award_year == 1990]
+    candidates = [r for r in cycle if (
+        _normalize_text(r.work_title) == _normalize_text(_HEMINGWAY_1990.work_title)
+        or r.source_url == _HEMINGWAY_1990.source_url
+    )]
+    if candidates:
+        if len(candidates) != 1 or not _is_hemingway_1990(candidates[0]):
+            raise NebulaSourceError('Nebula 1990 Novella supplement conflicts with live identity/status')
+        return records
+    siblings = {
+        ('Bones', 'Pat Murphy'),
+        ('Fool to Believe', 'Pat Cadigan'),
+        ('Mr. Boy', 'James Patrick Kelly'),
+        ('Weatherman', 'Lois McMaster Bujold'),
+    }
+    observed = {(r.work_title, r.work_author) for r in cycle
+                if r.category == CATEGORY_BEST_NOVELLA
+                and r.award_name == AWARD_NAME_NEBULA
+                and r.status in {'Finalist', 'Nominated'}}
+    if not siblings.issubset(observed) or any(r.status == 'Winner' for r in cycle):
+        raise NebulaSourceError('Nebula 1990 Novella supplement requires the verified omission shape')
+    return records + (_HEMINGWAY_1990,)
+
+
 def _record_matches(record: _ParsedRecord, title: str, author: str) -> bool:
+    # The novella and expanded novel share a title. Do not apply subtitle
+    # equivalence to this version-sensitive historical result.
+    if _is_hemingway_1990(record) and _normalize_text(title) != _normalize_text(record.work_title):
+        return False
     return _titles_match(title, record.work_title) and _authors_match(
         author, record.work_author
     )
@@ -935,7 +1013,7 @@ def _to_award_result(record: _ParsedRecord) -> AwardResult:
         rank=None,
         source_name='Nebula Awards',
         source_url=record.source_url,
-        notes=None,
+        notes=_HEMINGWAY_VERSION_NOTE if _is_hemingway_1990(record) else None,
     )
 
 
@@ -1138,7 +1216,154 @@ def _save_persistent_archive(
         pass
 
 
+WORKS_URL = 'https://sfwa.org/nebulas/works/'
+
+
+class _WorksParser(HTMLParser):
+    """Read only the public work directory; never split titles into bylines."""
+
+    def __init__(self):
+        super().__init__(convert_charrefs=True)
+        self.years = set()
+        self.in_years = False
+        self.in_table = False
+        self.cells = None
+        self.cell = None
+        self.rows = []
+        self.links = []
+        self.next_url = None
+        self.author_names = []
+        self.author_text = None
+
+    def handle_starttag(self, tag, attrs):
+        attrs = dict(attrs)
+        if tag == 'select' and attrs.get('name') == 'yr':
+            self.in_years = True
+        if tag == 'option' and self.in_years:
+            value = attrs.get('value', '')
+            if re.fullmatch(r'\d{4}', value):
+                self.years.add(int(value))
+        if tag in {'a', 'link'} and 'next' in attrs.get('rel', '').split():
+            self.next_url = attrs.get('href')
+        if tag == 'table' and 'work-directory-table' in attrs.get('class', '').split():
+            self.in_table = True
+        if self.in_table and tag == 'tr':
+            self.cells, self.links, self.author_names = [], [], []
+        if self.in_table and tag == 'td':
+            self.cell = []
+        if self.cell is not None and tag == 'a':
+            self.links.append((len(self.cells), attrs.get('href', '')))
+            if len(self.cells) == 1:
+                self.author_text = []
+
+    def handle_data(self, data):
+        if self.cell is not None:
+            self.cell.append(data)
+        if self.author_text is not None:
+            self.author_text.append(data)
+
+    def handle_endtag(self, tag):
+        if tag == 'a' and self.author_text is not None:
+            self.author_names.append(_collapse_ws(''.join(self.author_text)))
+            self.author_text = None
+        if tag == 'select':
+            self.in_years = False
+        if tag == 'td' and self.cell is not None:
+            self.cells.append(_collapse_ws(''.join(self.cell)))
+            self.cell = None
+        if tag == 'tr' and self.in_table and self.cells:
+            self.rows.append((self.cells, self.links, self.author_names))
+            self.cells = None
+        if tag == 'table':
+            self.in_table = False
+
+
+def _parse_works_page(html, year):
+    parser = _WorksParser()
+    parser.feed(html)
+    parser.close()
+    configs = dict(zip(
+        ('Novel', 'Novella', 'Novelette', 'Short Story', 'Poem', 'Andre Norton Award'),
+        _AWARD_CONFIGS, strict=True,
+    ))
+    records = []
+    if not parser.rows or parser.in_table:
+        raise NebulaSourceError(f'Nebula Works {year} returned no directory rows')
+    for cells, links, authors in parser.rows:
+        if len(cells) != 5 or cells[3] != str(year):
+            raise NebulaSourceError(f'Nebula Works {year} malformed row or wrong cycle')
+        title, author, category, _, status = cells
+        config = configs.get(category)
+        if config is None:
+            if category in {'Game Writing', 'Comics', 'Ray Bradbury Award', 'Dramatic Presentation', 'Script'}:
+                continue
+            raise NebulaSourceError(f'Nebula Works unknown category: {category!r}')
+        if _is_no_award_title(title) and year in config.no_work_winner_years:
+            continue
+        status = status.removeprefix('★').strip()
+        work_links = [href for index, href in links if index == 0]
+        author_links = [href for index, href in links if index == 1]
+        if (not title or not author or not authors or not all(authors)
+                or status not in {'Winner', 'Finalist'}
+                or len(work_links) != 1 or not author_links
+                or any(not urljoin(WORKS_URL, href).startswith(
+                    'https://sfwa.org/nebulas/finalists/?author='
+                ) for href in author_links)):
+            raise NebulaSourceError(f'Nebula Works {year} incomplete work identity/status')
+        source_url = urljoin(WORKS_URL, work_links[0])
+        if not source_url.startswith(WORKS_URL + '?work='):
+            raise NebulaSourceError(f'Nebula Works {year} unexpected work URL')
+        # Author cells contain explicit author links and separators, not publishers.
+        author = _join_authors(authors)
+        records.append(_ParsedRecord(year, config.award_name, config.category,
+                                     status, title, author, source_url))
+    return parser, records
+
+
+def _fetch_works_year(year):
+    url = f'{WORKS_URL}?yr={year}'
+    seen = set()
+    records = []
+    opener = _build_opener()
+    while url:
+        if url in seen or len(seen) >= 100:
+            raise NebulaSourceError('Nebula Works pagination loop')
+        if not url.startswith(WORKS_URL + '?'):
+            raise NebulaSourceError('Nebula Works pagination left public directory')
+        seen.add(url)
+        parser, parsed = _parse_works_page(_fetch_html(opener, url), year)
+        records.extend(parsed)
+        url = urljoin(url, parser.next_url) if parser.next_url else None
+    return records
+
+
 def _load_live_archive() -> dict[str, tuple[_ParsedRecord, ...]]:
+    # Follow the public year form, not WordPress internals or search caps.
+    html = _fetch_html(_build_opener(), WORKS_URL)
+    index = _WorksParser()
+    index.feed(html)
+    years = index.years
+    if not years or min(years) != 1965 or max(years) < 2025 or years != set(range(1965, max(years) + 1)):
+        raise NebulaSourceError('Nebula Works year selector is incomplete')
+    grouped = {config.key: [] for config in _AWARD_CONFIGS}
+    by_category = _configs_by_category()
+    with ThreadPoolExecutor(max_workers=_MAX_CATEGORY_WORKERS) as pool:
+        for records in pool.map(_fetch_works_year, sorted(years)):
+            for record in records:
+                grouped[by_category[record.category].key].append(record)
+    result = {key: tuple(records) for key, records in grouped.items()}
+    result[_BEST_NOVELLA_CONFIG.key] = _supplement_1990_novella(
+        result[_BEST_NOVELLA_CONFIG.key]
+    )
+    for config in _AWARD_CONFIGS:
+        _validate_category_coverage(config, result[config.key],
+                                    set(range(config.first_year, max(years) + 1)))
+    # Install only after every year and category has passed validation.
+    _install_ram_records(result)
+    return result
+
+
+def _load_legacy_archive() -> dict[str, tuple[_ParsedRecord, ...]]:
     loaded: dict[str, tuple[_ParsedRecord, ...] | Exception] = {}
     max_workers = min(_MAX_CATEGORY_WORKERS, len(_AWARD_CONFIGS))
     with ThreadPoolExecutor(max_workers=max_workers) as pool:

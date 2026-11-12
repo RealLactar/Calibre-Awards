@@ -37,6 +37,11 @@ def _novel_winner_li(year: int, title: str, author: str, slug: str) -> str:
 
 
 class NebulaArchitectureTests(unittest.TestCase):
+    def setUp(self):
+        loader = patch.object(nebula, '_load_live_archive', nebula._load_legacy_archive)
+        loader.start()
+        self.addCleanup(loader.stop)
+
     def test_v1_configs_are_exactly_the_supported_awards(self):
         identities = [
             (config.award_name, config.category, config.archive_url)
@@ -398,6 +403,12 @@ class NebulaBestNovelResultTests(unittest.TestCase):
 
 
 class NebulaConcurrencyAndRecordCacheTests(unittest.TestCase):
+    # Retain historical category-loader coverage; redesigned retrieval has its own tests.
+    def setUp(self):
+        loader = patch.object(nebula, '_load_live_archive', nebula._load_legacy_archive)
+        loader.start()
+        self.addCleanup(loader.stop)
+
     def tearDown(self):
         nebula._clear_caches_for_tests()
 
