@@ -46,6 +46,7 @@ class AwardSourceRegistryTests(unittest.TestCase):
                 'prix_goncourt',
                 'miles_franklin',
                 'womens_prize_fiction',
+                'national_book_awards',
                 'national_book_critics_circle',
                 'pen_faulkner',
                 'pen_hemingway',
@@ -83,6 +84,7 @@ class AwardSourceRegistryTests(unittest.TestCase):
                 'Prix Goncourt',
                 'Miles Franklin Literary Award',
                 "Women's Prize for Fiction",
+                'National Book Awards',
                 'National Book Critics Circle Awards',
                 'PEN/Faulkner Award for Fiction',
                 'PEN/Hemingway Award for Debut Novel',
@@ -97,15 +99,6 @@ class AwardSourceRegistryTests(unittest.TestCase):
                 'Prix Médicis',
                 'CWA Gold Dagger',
             ),
-        )
-
-    def test_executable_registry_count_excludes_national_book_awards(self):
-        keys = [source.key for source in AWARD_SOURCES]
-        self.assertEqual(len(AWARD_SOURCES), 30)
-        self.assertNotIn('national_book_awards', keys)
-        self.assertNotIn(
-            'National Book Awards',
-            [source.display_name for source in AWARD_SOURCES],
         )
 
     def test_keys_are_unique(self):

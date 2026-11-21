@@ -58,6 +58,7 @@ _EXPECTED_SOURCE_ORDER = (
     'prix_goncourt',
     'miles_franklin',
     'womens_prize_fiction',
+    'national_book_awards',
     'national_book_critics_circle',
     'pen_faulkner',
     'pen_hemingway',
@@ -376,7 +377,7 @@ class AwardSourcesLayoutTests(unittest.TestCase):
         womens = _EXPECTED_SOURCE_ORDER.index('womens_prize_fiction')
         self.assertEqual(
             panel.inserted_source_rows[womens + 1],
-            'national_book_critics_circle',
+            'national_book_awards',
         )
         nbcc = _EXPECTED_SOURCE_ORDER.index('national_book_critics_circle')
         self.assertEqual(panel.inserted_source_rows[nbcc + 1], 'pen_faulkner')
@@ -401,51 +402,17 @@ class AwardSourcesLayoutTests(unittest.TestCase):
 
 
 class AwardSourcesUnavailableRowTests(unittest.TestCase):
-    def test_unavailable_rows_use_the_same_helper_as_config_widget(self):
+    def test_national_book_awards_has_only_an_executable_row(self):
         panel = FakeAwardSourcesPanel()
-        infos = unavailable_award_sources()
-        self.assertEqual(tuple(panel.unavailable_source_rows), infos)
-        self.assertEqual(len(infos), 1)
-        self.assertEqual(infos[0].display_name, 'National Book Awards')
-        self.assertEqual(infos[0].status, 'Transport blocked')
-        self.assertNotIn('ⓘ', infos[0].status)
-        self.assertIn('JavaScript robot challenge', infos[0].tooltip)
-        self.assertIn('ordinary automated', infos[0].tooltip)
-        self.assertIn('revisited', infos[0].tooltip)
-        self.assertNotIn('HTTP', infos[0].tooltip)
-        self.assertNotIn('Cursor', infos[0].tooltip)
-        self.assertNotIn('<qt>', infos[0].tooltip)
-        rendered = panel.unavailable_row_presentations[0]
-        self.assertEqual(rendered['display_name'], 'National Book Awards')
-        self.assertEqual(rendered['status'], 'Transport blocked')
-        self.assertEqual(rendered['status_label'], 'Transport blocked  ⓘ')
-        self.assertIn('ⓘ', rendered['status_label'])
-        self.assertTrue(rendered['status_italic'])
-        self.assertIn('<qt>', rendered['tooltip'])
-        self.assertIn('<br>', rendered['tooltip'])
-        self.assertIn('National Book Foundation', rendered['tooltip'])
-        self.assertIn('JavaScript robot challenge', rendered['tooltip'])
-        self.assertIn('Calibre cannot complete', rendered['tooltip'])
-        self.assertIn('revisited', rendered['tooltip'])
-        self.assertGreaterEqual(rendered['tooltip'].count('<br>'), 3)
-
-    def test_informational_row_has_no_checkbox_or_refresh(self):
-        panel = FakeAwardSourcesPanel()
-        self.assertNotIn('national_book_awards', panel.source_checkboxes)
-        self.assertNotIn('national_book_awards', panel.source_refresh_buttons)
-        self.assertNotIn('national_book_awards', panel.inserted_source_rows)
-        self.assertEqual(tuple(panel.source_checkboxes), _EXPECTED_SOURCE_ORDER)
-        self.assertEqual(
-            tuple(panel.source_refresh_buttons),
-            _EXPECTED_SOURCE_ORDER,
-        )
-        for checkbox in panel.source_checkboxes.values():
-            self.assertNotEqual(checkbox.text, 'National Book Awards')
+        self.assertEqual(panel.unavailable_source_rows, [])
+        self.assertEqual(panel.source_checkboxes['national_book_awards'].text,
+                         'National Book Awards')
+        self.assertIn('national_book_awards', panel.source_refresh_buttons)
 
     def test_executable_rows_retain_checkbox_and_refresh(self):
         panel = FakeAwardSourcesPanel()
-        self.assertEqual(len(panel.source_checkboxes), 30)
-        self.assertEqual(len(panel.source_refresh_buttons), 30)
+        self.assertEqual(len(panel.source_checkboxes), len(AWARD_SOURCES))
+        self.assertEqual(len(panel.source_refresh_buttons), len(AWARD_SOURCES))
         for source_key, display_name in cache_refresh_source_rows():
             self.assertIn(source_key, panel.source_checkboxes)
             self.assertIn(source_key, panel.source_refresh_buttons)
@@ -463,12 +430,10 @@ class AwardSourcesUnavailableRowTests(unittest.TestCase):
         self.assertEqual(tuple(panel.source_checkboxes), checkbox_keys)
         self.assertEqual(tuple(panel.source_refresh_buttons), refresh_keys)
         self.assertEqual(tuple(panel.unavailable_source_rows), unavailable_before)
-        self.assertNotIn('national_book_awards', panel.source_checkboxes)
         for checkbox in panel.source_checkboxes.values():
             self.assertTrue(checkbox.checked)
         panel.select_no_sources()
         self.assertEqual(tuple(panel.source_checkboxes), checkbox_keys)
-        self.assertNotIn('national_book_awards', panel.source_checkboxes)
         for checkbox in panel.source_checkboxes.values():
             self.assertFalse(checkbox.checked)
         self.assertEqual(tuple(panel.unavailable_source_rows), unavailable_before)
@@ -756,7 +721,7 @@ class PulitzerRefreshTextKeyTests(unittest.TestCase):
             self.assertIn('fallback', body)
             self.assertIn('survive restarts', body)
             self.assertNotIn('cleared', status)
-        for key in ('diagram', 'bad_sex_fiction'):
+        for key in ('diagram', 'bad_sex_fiction', 'national_book_awards'):
             body = source_cache_refresh_confirm_body(key, 'Bundled source')
             status = source_cache_refresh_status_text(key, 'Bundled source')
             self.assertIn('reloads the bundled archive', body)

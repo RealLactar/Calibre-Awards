@@ -42,19 +42,7 @@ class UnavailableAwardSourceInfo:
             raise ValueError('tooltip must be a non-empty string')
 
 
-UNAVAILABLE_AWARD_SOURCES: tuple[UnavailableAwardSourceInfo, ...] = (
-    UnavailableAwardSourceInfo(
-        display_name='National Book Awards',
-        status='Transport blocked',
-        tooltip=(
-            'The National Book Foundation website currently requires\n'
-            'a JavaScript robot challenge that Calibre cannot complete.\n'
-            '\n'
-            'This award will be revisited if ordinary automated\n'
-            'access becomes available.'
-        ),
-    ),
-)
+UNAVAILABLE_AWARD_SOURCES: tuple[UnavailableAwardSourceInfo, ...] = ()
 
 
 def unavailable_award_sources() -> tuple[UnavailableAwardSourceInfo, ...]:

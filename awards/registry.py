@@ -110,6 +110,13 @@ MILES_FRANKLIN_POLICY = AwardPolicy(
     ),
 )
 
+NATIONAL_BOOK_AWARD_FINALIST_POLICY = AwardPolicy(
+    award_name='National Book Award',
+    qualifying_statuses=frozenset({'Finalist'}),
+    notes=('The National Book Foundation recognizes Finalists as an official '
+           'distinction. Finalist qualifies without an ordinal rank.'),
+)
+
 NBCC_FINALIST_POLICY = AwardPolicy(
     award_name='National Book Critics Circle Award',
     category=None,
@@ -241,6 +248,7 @@ AWARD_POLICIES: tuple[AwardPolicy, ...] = (
     PRIX_GONCOURT_POLICY,
     MILES_FRANKLIN_POLICY,
     WOMENS_PRIZE_FICTION_POLICY,
+    NATIONAL_BOOK_AWARD_FINALIST_POLICY,
     NBCC_FINALIST_POLICY,
     PEN_FAULKNER_FINALIST_POLICY,
     PEN_HEMINGWAY_FINALIST_POLICY,

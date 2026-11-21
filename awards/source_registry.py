@@ -31,6 +31,7 @@ from .sources.ipaf import lookup as ipaf_lookup
 from .sources.prix_goncourt import lookup as prix_goncourt_lookup
 from .sources.locus import lookup as locus_lookup
 from .sources.miles_franklin import lookup as miles_franklin_lookup
+from .sources.national_book_awards import lookup as national_book_awards_lookup
 from .sources.national_book_critics_circle import (
     lookup as national_book_critics_circle_lookup,
 )
@@ -151,6 +152,11 @@ AWARD_SOURCES: tuple[AwardSource, ...] = (
         key='womens_prize_fiction',
         display_name="Women's Prize for Fiction",
         lookup=womens_prize_fiction_lookup,
+    ),
+    AwardSource(
+        key='national_book_awards',
+        display_name='National Book Awards',
+        lookup=national_book_awards_lookup,
     ),
     AwardSource(
         key='national_book_critics_circle',

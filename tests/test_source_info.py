@@ -133,15 +133,6 @@ class SourceInfoRegistryConsistencyTests(unittest.TestCase):
             tuple(source.display_name for source in AWARD_SOURCES),
         )
         self.assertEqual(len(SOURCE_INFOS), len(AWARD_SOURCES))
-        self.assertEqual(len(SOURCE_INFOS), 30)
-        self.assertNotIn(
-            'national_book_awards',
-            [info.key for info in SOURCE_INFOS],
-        )
-        self.assertNotIn(
-            'National Book Awards',
-            [info.display_name for info in SOURCE_INFOS],
-        )
 
     def test_keys_are_unique(self):
         keys = [info.key for info in SOURCE_INFOS]
@@ -338,6 +329,7 @@ class SourceInfoScopeAndHomepageTests(unittest.TestCase):
             'prix_goncourt': ('work',),
             'miles_franklin': ('work',),
             'womens_prize_fiction': ('work',),
+            'national_book_awards': ('work',),
             'national_book_critics_circle': ('work',),
             'pen_faulkner': ('work',),
             'pen_hemingway': ('work',),
@@ -447,6 +439,7 @@ class SourceInfoScopeAndHomepageTests(unittest.TestCase):
                 'prix_goncourt',
                 'miles_franklin',
                 'womens_prize_fiction',
+                'national_book_awards',
                 'national_book_critics_circle',
                 'pen_faulkner',
                 'pen_hemingway',
@@ -719,7 +712,7 @@ class SourceInfoImportAndFormatTests(unittest.TestCase):
         with patch.object(urllib.request, 'urlopen') as mocked_open:
             reloaded = importlib.reload(source_info)
             infos = reloaded.SOURCE_INFOS
-            self.assertEqual(len(infos), 30)
+            self.assertEqual(len(infos), len(AWARD_SOURCES))
             self.assertEqual(infos[0].key, 'pulitzer')
             self.assertEqual(infos[-1].key, 'cwa_gold_dagger')
             mocked_open.assert_not_called()
@@ -823,6 +816,17 @@ class SourceInfoImportAndFormatTests(unittest.TestCase):
         self.assertIn('Orange Prize', formatted)
         self.assertIn('shortlisted', formatted.casefold())
         self.assertNotIn('Baileys', formatted)
+
+    def test_format_source_info_includes_national_book_awards_coverage(self):
+        formatted = format_source_info(_info('national_book_awards'))
+        self.assertEqual(formatted.splitlines()[0], 'National Book Awards')
+        self.assertIn(
+            "Categories: Fiction, Nonfiction, Poetry, Translated Literature, Young People's Literature",
+            formatted,
+        )
+        self.assertIn('Scope: Work awards', formatted)
+        self.assertIn('2018–2026', formatted)
+        self.assertIn('Refresh reloads the shipped records', formatted)
 
     def test_format_source_info_includes_nbcc_limitation(self):
         formatted = format_source_info(_info('national_book_critics_circle'))

@@ -1,12 +1,4 @@
-"""Offline coverage for the award-policy registry.
-
-Pulitzer Fiction, Newbery Honor, Booker Shortlisted, Deutscher
-Buchpreis Shortlisted, Prix Goncourt Finalist, Miles Franklin
-Finalist, Women's Prize for Fiction Shortlisted, National
-Book Critics Circle Finalist, PEN/Faulkner Award for Fiction
-Finalist, and PEN/Hemingway Award for Debut Novel Finalist
-are the registered policies.
-"""
+"""Offline coverage for the award-policy registry."""
 
 from __future__ import annotations
 
@@ -24,6 +16,7 @@ from awards.registry import (
     IPAF_SHORTLISTED_POLICY,
     WOLFSON_HISTORY_SHORTLIST_POLICY,
     MILES_FRANKLIN_POLICY,
+    NATIONAL_BOOK_AWARD_FINALIST_POLICY,
     NBCC_FINALIST_POLICY,
     NEWBERY_POLICY,
     PEN_FAULKNER_FINALIST_POLICY,
@@ -121,7 +114,7 @@ def _international_booker_result(**overrides) -> AwardResult:
 
 
 class AwardPolicyRegistryTests(unittest.TestCase):
-    def test_registered_policies_are_pulitzer_newbery_booker_german_goncourt_miles_womens_nbcc_pen_faulkner_pen_hemingway_ipaf(self):
+    def test_registered_policies(self):
         self.assertEqual(
             AWARD_POLICIES,
             (
@@ -134,6 +127,7 @@ class AwardPolicyRegistryTests(unittest.TestCase):
                 PRIX_GONCOURT_POLICY,
                 MILES_FRANKLIN_POLICY,
                 WOMENS_PRIZE_FICTION_POLICY,
+                NATIONAL_BOOK_AWARD_FINALIST_POLICY,
                 NBCC_FINALIST_POLICY,
                 PEN_FAULKNER_FINALIST_POLICY,
                 PEN_HEMINGWAY_FINALIST_POLICY,

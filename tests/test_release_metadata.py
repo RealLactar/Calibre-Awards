@@ -43,7 +43,6 @@ class ReleaseMetadataTests(unittest.TestCase):
         registered = [source.display_name for source in AWARD_SOURCES]
         self.assertEqual(int(stated.group(1)), len(AWARD_SOURCES))
         self.assertEqual(names, registered)
-        self.assertNotIn('National Book Awards', names)
 
     def test_source_info_user_text_has_no_roadmap_phase_wording(self):
         for info in SOURCE_INFOS:

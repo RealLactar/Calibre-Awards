@@ -7,7 +7,6 @@ from pathlib import Path
 
 from awards.source_registry import AWARD_SOURCES, AwardSource
 from awards.source_settings import compute_enabled_source_keys
-from awards.unavailable_sources import unavailable_award_sources
 
 _HOOK_PATH = Path(__file__).resolve().parents[1] / 'edit_metadata_hook.py'
 _EXECUTABLE_KEYS = tuple(source.key for source in AWARD_SOURCES)
@@ -42,12 +41,9 @@ class ExecutableSourceVisibilityTests(unittest.TestCase):
     def test_all_executable_sources_disabled_skips_injection(self):
         self.assertEqual(_enabled_keys(_EXECUTABLE_KEYS), ())
 
-    def test_informational_sources_do_not_count_as_executable(self):
-        informational = unavailable_award_sources()
-        self.assertTrue(informational)
-        self.assertTrue(all(not hasattr(info, 'lookup') for info in informational))
-        self.assertTrue(all(not hasattr(info, 'key') for info in informational))
-        self.assertEqual(_enabled_keys(_EXECUTABLE_KEYS), ())
+    def test_national_book_awards_can_enable_check_awards_on_its_own(self):
+        disabled = tuple(key for key in _EXECUTABLE_KEYS if key != 'national_book_awards')
+        self.assertEqual(_enabled_keys(disabled), ('national_book_awards',))
 
     def test_visibility_does_not_call_a_failing_source(self):
         calls = []

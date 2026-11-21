@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Add the National Book Awards from a bundled National Book Foundation archive. All five current categories include official Winners and Finalists for 2018–2026. Coverage excludes earlier years, longlists, and person-level honors. Verified translator credits stay separate from authors. Refresh reloads the shipped archive and retains the last valid copy if reloading fails. New coverage requires a plugin update.
+
 - Prix Médicis: report missing, empty, unreadable or invalid packaged title mappings as a clear source error with guidance to reinstall the complete plugin ZIP and restart Calibre, instead of failing while decoding a missing resource. The cause of the reported installed-resource retrieval failure remains unconfirmed.
 
 - Newbery: accept historical ALA header credits that omit "by" but include an explicit publisher delimiter. Match Esther Hoskins Forbes to the official Esther Forbes credit only for the 1944 Johnny Tremain winning record, preserving ALA provenance and rejecting unrelated authors and records.
@@ -149,7 +151,7 @@ Also added:
 
 - Persistent per-source award cache
 - Per-source cache Refresh controls in Preferences
-- National Book Awards unavailable / informational row (Transport blocked)
+- In 0.2.0, Preferences listed the National Book Awards as informational because the Foundation's results pages blocked automated access.
 - Source-specific qualification rules required by the new awards
   (for example Honor, Shortlisted, and selected Finalist policies)
 
@@ -166,7 +168,6 @@ Also added:
 - Pulitzer.org may block unattended retrieval; the plugin uses a reviewed
   official Fiction/Novel snapshot through 2026 and does not bypass browser
   challenges. Live official refresh remains opportunistic.
-- National Book Awards is currently unavailable (Transport blocked)
 - Some sources intentionally have partial historical finalist or shortlist
   coverage
 - External website changes can temporarily affect lookups

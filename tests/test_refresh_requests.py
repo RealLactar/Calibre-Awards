@@ -364,7 +364,7 @@ class ActualBulkHandlerTests(unittest.TestCase):
 
     def test_only_checked_executable_sources_once_and_success_messages(self):
         self.select('hugo', 'diagram')
-        self.panel.source_checkboxes['national_book_awards'] = TextDouble('Unavailable')
+        self.panel.source_checkboxes['unregistered_source'] = TextDouble('Unavailable')
         calls = []
         def refresh(key, name, *, confirmed):
             self.assertTrue(confirmed)

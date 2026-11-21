@@ -3,11 +3,7 @@
 from __future__ import annotations
 
 import unittest
-from pathlib import Path
 
-from awards.source_info import SOURCE_INFOS
-from awards.source_registry import AWARD_SOURCES
-from awards.source_settings import compute_enabled_source_keys
 from awards.unavailable_sources import (
     UNAVAILABLE_AWARD_SOURCES,
     UNAVAILABLE_SOURCE_INFO_INDICATOR,
@@ -17,21 +13,20 @@ from awards.unavailable_sources import (
     unavailable_source_tooltip_rich_text,
 )
 
-_REPO_ROOT = Path(__file__).resolve().parents[1]
 _EXPECTED_TOOLTIP = (
-    'The National Book Foundation website currently requires\n'
-    'a JavaScript robot challenge that Calibre cannot complete.\n'
+    'The example award has an incomplete archive.\n'
+    'Recent results are still being reviewed.\n'
     '\n'
-    'This award will be revisited if ordinary automated\n'
-    'access becomes available.'
+    'The source will be revisited when\n'
+    'a complete archive is available.'
 )
 
 
 class UnavailableAwardSourceInfoModelTests(unittest.TestCase):
     def test_rejects_empty_or_untrimmed_fields(self):
         valid = dict(
-            display_name='National Book Awards',
-            status='Transport blocked',
+            display_name='Example Award',
+            status='Archive incomplete',
             tooltip=_EXPECTED_TOOLTIP,
         )
         with self.assertRaises(ValueError):
@@ -49,78 +44,17 @@ class UnavailableAwardSourceInfoModelTests(unittest.TestCase):
 
 
 class UnavailableAwardSourceCollectionTests(unittest.TestCase):
-    def test_collection_contains_exactly_national_book_awards(self):
-        infos = unavailable_award_sources()
-        self.assertIs(infos, UNAVAILABLE_AWARD_SOURCES)
-        self.assertEqual(len(infos), 1)
-        info = infos[0]
-        self.assertEqual(info.display_name, 'National Book Awards')
-        self.assertEqual(info.status, 'Transport blocked')
-        self.assertNotIn(UNAVAILABLE_SOURCE_INFO_INDICATOR, info.status)
-        self.assertEqual(info.tooltip, _EXPECTED_TOOLTIP)
-        self.assertNotIn('<qt>', info.tooltip)
-        self.assertNotIn('<br>', info.tooltip)
-        self.assertIn('\n', info.tooltip)
-        self.assertFalse(hasattr(info, 'key'))
-        self.assertFalse(hasattr(info, 'lookup'))
-
-    def test_is_separate_from_executable_registries(self):
-        executable_keys = [source.key for source in AWARD_SOURCES]
-        executable_info_keys = [info.key for info in SOURCE_INFOS]
-        self.assertEqual(len(executable_keys), 30)
-        self.assertEqual(len(executable_info_keys), 30)
-        self.assertIn('national_book_critics_circle', executable_keys)
-        self.assertIn('pen_faulkner', executable_keys)
-        self.assertIn('pen_hemingway', executable_keys)
-        self.assertIn('ipaf', executable_keys)
-        self.assertIn('bram_stoker', executable_keys)
-        self.assertIn('edgar', executable_keys)
-        self.assertIn('romantic_novel_awards', executable_keys)
-        self.assertIn('international_booker', executable_keys)
-        self.assertNotIn('national_book_awards', executable_keys)
-        self.assertNotIn('national_book_awards', executable_info_keys)
-        self.assertNotIn(
-            'National Book Awards',
-            [source.display_name for source in AWARD_SOURCES],
-        )
-        self.assertNotIn(
-            'National Book Awards',
-            [info.display_name for info in SOURCE_INFOS],
-        )
-        enabled = compute_enabled_source_keys(executable_info_keys, [])
-        self.assertEqual(enabled, tuple(executable_info_keys))
-        self.assertNotIn('national_book_awards', enabled)
-
-    def test_no_production_source_file_or_engine_registration(self):
-        self.assertFalse(
-            (_REPO_ROOT / 'awards' / 'sources' / 'national_book_awards.py').exists()
-        )
-        engine_text = (_REPO_ROOT / 'awards' / 'engine.py').read_text(
-            encoding='utf-8'
-        )
-        cache_text = (_REPO_ROOT / 'awards' / 'cache_control.py').read_text(
-            encoding='utf-8'
-        )
-        registry_text = (_REPO_ROOT / 'awards' / 'source_registry.py').read_text(
-            encoding='utf-8'
-        )
-        info_text = (_REPO_ROOT / 'awards' / 'source_info.py').read_text(
-            encoding='utf-8'
-        )
-        self.assertNotIn('national_book_awards', engine_text)
-        self.assertNotIn('national_book_awards', cache_text)
-        self.assertNotIn('national_book_awards', registry_text)
-        self.assertNotIn('national_book_awards', info_text)
-        self.assertNotIn('unavailable_award_sources', engine_text)
-        self.assertNotIn('unavailable_award_sources', cache_text)
+    def test_collection_has_no_unavailable_sources(self):
+        self.assertIs(unavailable_award_sources(), UNAVAILABLE_AWARD_SOURCES)
+        self.assertEqual(unavailable_award_sources(), ())
 
 
 class UnavailableSourcePresentationTests(unittest.TestCase):
     def test_status_helper_appends_info_indicator_generically(self):
         self.assertEqual(UNAVAILABLE_SOURCE_INFO_INDICATOR, 'ⓘ')
         self.assertEqual(
-            unavailable_source_status_text('Transport blocked'),
-            'Transport blocked  ⓘ',
+            unavailable_source_status_text('Archive incomplete'),
+            'Archive incomplete  ⓘ',
         )
         self.assertEqual(
             unavailable_source_status_text('Deferred'),
@@ -133,9 +67,9 @@ class UnavailableSourcePresentationTests(unittest.TestCase):
         self.assertTrue(html.endswith('</qt>'))
         self.assertIn('<br>', html)
         self.assertGreaterEqual(html.count('<br>'), 3)
-        self.assertIn('National Book Foundation', html)
-        self.assertIn('JavaScript robot challenge', html)
-        self.assertIn('Calibre cannot complete', html)
+        self.assertIn('example award', html)
+        self.assertIn('incomplete archive', html)
+        self.assertIn('still being reviewed', html)
         self.assertIn('revisited', html)
         self.assertNotIn('HTTP', html)
         self.assertNotIn('Cursor', html)

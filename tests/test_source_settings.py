@@ -211,7 +211,6 @@ class SourceInfosPreferenceCompositionTests(unittest.TestCase):
         self.assertEqual(all_keys[0], 'pulitzer')
         self.assertEqual(all_keys[-1], 'cwa_gold_dagger')
         self.assertIn('newbery', all_keys)
-        self.assertEqual(len(all_keys), 30)
         self.assertIn('wolfson_history', all_keys)
         self.assertIn('national_book_critics_circle', all_keys)
         self.assertIn('pen_faulkner', all_keys)
@@ -221,8 +220,8 @@ class SourceInfosPreferenceCompositionTests(unittest.TestCase):
         self.assertIn('edgar', all_keys)
         self.assertIn('romantic_novel_awards', all_keys)
         self.assertIn('international_booker', all_keys)
-        self.assertNotIn('national_book_awards', all_keys)
-        self.assertNotIn(
+        self.assertIn('national_book_awards', all_keys)
+        self.assertIn(
             'national_book_awards',
             compute_enabled_source_keys(all_keys, []),
         )
@@ -287,8 +286,12 @@ class SourceInfosPreferenceCompositionTests(unittest.TestCase):
             all_keys.index('miles_franklin') + 1,
         )
         self.assertEqual(
-            all_keys.index('national_book_critics_circle'),
+            all_keys.index('national_book_awards'),
             all_keys.index('womens_prize_fiction') + 1,
+        )
+        self.assertEqual(
+            all_keys.index('national_book_critics_circle'),
+            all_keys.index('national_book_awards') + 1,
         )
         self.assertEqual(
             all_keys.index('pen_faulkner'),

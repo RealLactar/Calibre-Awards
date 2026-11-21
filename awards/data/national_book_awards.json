@@ -1,0 +1,500 @@
+{
+  "schema": 1,
+  "slates": [
+    {
+      "year": 2018, "category": "Fiction",
+      "source_url": "https://www.nationalbook.org/awards-prizes/national-book-awards-2018/?cat=fiction",
+      "records": [
+        {"status":"Winner","title":"The Friend","authors":["Sigrid Nunez"]},
+        {"status":"Finalist","title":"A Lucky Man","authors":["Jamel Brinkley"]},
+        {"status":"Finalist","title":"Florida","authors":["Lauren Groff"]},
+        {"status":"Finalist","title":"Where the Dead Sit Talking","authors":["Brandon Hobson"]},
+        {"status":"Finalist","title":"The Great Believers","authors":["Rebecca Makkai"]}
+      ]
+    },
+    {
+      "year": 2018, "category": "Nonfiction",
+      "source_url": "https://www.nationalbook.org/awards-prizes/national-book-awards-2018/?cat=nonfiction",
+      "records": [
+        {"status":"Winner","title":"The New Negro: The Life of Alain Locke","authors":["Jeffrey C. Stewart"]},
+        {"status":"Finalist","title":"The Indian World of George Washington: The First President, the First Americans, and the Birth of the Nation","authors":["Colin G. Calloway"]},
+        {"status":"Finalist","title":"American Eden: David Hosack, Botany, and Medicine in the Garden of the Early Republic","authors":["Victoria Johnson"]},
+        {"status":"Finalist","title":"Heartland: A Memoir of Working Hard and Being Broke in the Richest Country on Earth","authors":["Sarah Smarsh"]},
+        {"status":"Finalist","title":"We the Corporations: How American Businesses Won Their Civil Rights","authors":["Adam Winkler"]}
+      ]
+    },
+    {
+      "year": 2018, "category": "Poetry",
+      "source_url": "https://www.nationalbook.org/awards-prizes/national-book-awards-2018/?cat=poetry",
+      "records": [
+        {"status":"Winner","title":"Indecency","authors":["Justin Phillip Reed"],"source_url":"https://www.nationalbook.org/awards-prizes/national-book-awards-2018/"},
+        {"status":"Finalist","title":"Wobble","authors":["Rae Armantrout"],"source_url":"https://www.nationalbook.org/2018-national-book-awards-finalists-announced/"},
+        {"status":"Finalist","title":"American Sonnets for My Past and Future Assassin","authors":["Terrance Hayes"],"source_url":"https://www.nationalbook.org/2018-national-book-awards-finalists-announced/"},
+        {"status":"Finalist","title":"Ghost Of","authors":["Diana Khoi Nguyen"],"source_url":"https://www.nationalbook.org/2018-national-book-awards-finalists-announced/"},
+        {"status":"Finalist","title":"Eye Level","authors":["Jenny Xie"],"source_url":"https://www.nationalbook.org/2018-national-book-awards-finalists-announced/"}
+      ]
+    },
+    {
+      "year": 2018, "category": "Translated Literature",
+      "source_url": "https://www.nationalbook.org/awards-prizes/national-book-awards-2018/?cat=translated-literature",
+      "records": [
+        {"status":"Winner","title":"The Emissary","authors":["Yoko Tawada"],"translators":["Margaret Mitsutani"]},
+        {"status":"Finalist","title":"Disoriental","authors":["Négar Djavadi"],"translators":["Tina Kover"]},
+        {"status":"Finalist","title":"Trick","authors":["Domenico Starnone"],"translators":["Jhumpa Lahiri"]},
+        {"status":"Finalist","title":"Flights","authors":["Olga Tokarczuk"],"translators":["Jennifer Croft"]},
+        {"status":"Finalist","title":"Love","authors":["Hanne Ørstavik"],"translators":["Martin Aitken"]}
+      ]
+    },
+    {
+      "year": 2018, "category": "Young People's Literature",
+      "source_url": "https://www.nationalbook.org/awards-prizes/national-book-awards-2018/?cat=ypl",
+      "records": [
+        {"status":"Winner","title":"The Poet X","authors":["Elizabeth Acevedo"]},
+        {"status":"Finalist","title":"The Assassination of Brangwain Spurge","authors":["M. T. Anderson","Eugene Yelchin"]},
+        {"status":"Finalist","title":"The Truth as Told by Mason Buttle","authors":["Leslie Connor"]},
+        {"status":"Finalist","title":"The Journey of Little Charlie","authors":["Christopher Paul Curtis"]},
+        {"status":"Finalist","title":"Hey, Kiddo","authors":["Jarrett J. Krosoczka"]}
+      ]
+    },
+    {
+      "year": 2019, "category": "Fiction",
+      "source_url": "https://www.nationalbook.org/awards-prizes/national-book-awards-2019/?cat=fiction",
+      "records": [
+        {"status":"Winner","title":"Trust Exercise","authors":["Susan Choi"]},
+        {"status":"Finalist","title":"Sabrina & Corina: Stories","authors":["Kali Fajardo-Anstine"]},
+        {"status":"Finalist","title":"Black Leopard, Red Wolf","authors":["Marlon James"]},
+        {"status":"Finalist","title":"The Other Americans","authors":["Laila Lalami"]},
+        {"status":"Finalist","title":"Disappearing Earth","authors":["Julia Phillips"]}
+      ]
+    },
+    {
+      "year": 2019, "category": "Nonfiction",
+      "source_url": "https://www.nationalbook.org/awards-prizes/national-book-awards-2019/?cat=nonfiction",
+      "records": [
+        {"status":"Winner","title":"The Yellow House","authors":["Sarah M. Broom"]},
+        {"status":"Finalist","title":"Thick: And Other Essays","authors":["Tressie McMillan Cottom"]},
+        {"status":"Finalist","title":"What You Have Heard Is True: A Memoir of Witness and Resistance","authors":["Carolyn Forché"]},
+        {"status":"Finalist","title":"The Heartbeat of Wounded Knee: Native America from 1890 to the Present","authors":["David Treuer"]},
+        {"status":"Finalist","title":"Solitary","authors":["Albert Woodfox","Leslie George"]}
+      ]
+    },
+    {
+      "year": 2019, "category": "Poetry",
+      "source_url": "https://www.nationalbook.org/awards-prizes/national-book-awards-2019/?cat=poetry",
+      "records": [
+        {"status":"Winner","title":"Sight Lines","authors":["Arthur Sze"]},
+        {"status":"Finalist","title":"The Tradition","authors":["Jericho Brown"]},
+        {"status":"Finalist","title":"“I”: New and Selected Poems","authors":["Toi Derricotte"]},
+        {"status":"Finalist","title":"Deaf Republic","authors":["Ilya Kaminsky"]},
+        {"status":"Finalist","title":"Be Recorder","authors":["Carmen Giménez Smith"]}
+      ]
+    },
+    {
+      "year": 2019, "category": "Translated Literature",
+      "source_url": "https://www.nationalbook.org/awards-prizes/national-book-awards-2019/?cat=translated-literature",
+      "records": [
+        {"status":"Winner","title":"Baron Wenckheim’s Homecoming","authors":["László Krasznahorkai"],"translators":["Ottilie Mulzet"]},
+        {"status":"Finalist","title":"Death Is Hard Work","authors":["Khaled Khalifa"],"translators":["Leri Price"]},
+        {"status":"Finalist","title":"The Barefoot Woman","authors":["Scholastique Mukasonga"],"translators":["Jordan Stump"]},
+        {"status":"Finalist","title":"The Memory Police","authors":["Yoko Ogawa"],"translators":["Stephen Snyder"]},
+        {"status":"Finalist","title":"Crossing","authors":["Pajtim Statovci"],"translators":["David Hackston"]}
+      ]
+    },
+    {
+      "year": 2019, "category": "Young People's Literature",
+      "source_url": "https://www.nationalbook.org/awards-prizes/national-book-awards-2019/?cat=ypl",
+      "records": [
+        {"status":"Winner","title":"1919 The Year That Changed America","authors":["Martin W. Sandler"]},
+        {"status":"Finalist","title":"Pet","authors":["Akwaeke Emezi"]},
+        {"status":"Finalist","title":"Look Both Ways: A Tale Told in Ten Blocks","authors":["Jason Reynolds"]},
+        {"status":"Finalist","title":"Patron Saints of Nothing","authors":["Randy Ribay"]},
+        {"status":"Finalist","title":"Thirteen Doorways, Wolves Behind Them All","authors":["Laura Ruby"]}
+      ]
+    },
+    {
+      "year": 2020, "category": "Fiction",
+      "source_url": "https://www.nationalbook.org/awards-prizes/national-book-awards-2020/?cat=fiction",
+      "records": [
+        {"status":"Winner","title":"Interior Chinatown","authors":["Charles Yu"]},
+        {"status":"Finalist","title":"Leave the World Behind","authors":["Rumaan Alam"]},
+        {"status":"Finalist","title":"A Children’s Bible","authors":["Lydia Millet"]},
+        {"status":"Finalist","title":"The Secret Lives of Church Ladies","authors":["Deesha Philyaw"]},
+        {"status":"Finalist","title":"Shuggie Bain","authors":["Douglas Stuart"]}
+      ]
+    },
+    {
+      "year": 2020, "category": "Nonfiction",
+      "source_url": "https://www.nationalbook.org/awards-prizes/national-book-awards-2020/?cat=nonfiction",
+      "records": [
+        {"status":"Winner","title":"The Dead Are Arising: The Life of Malcolm X","authors":["Tamara Payne","Les Payne"]},
+        {"status":"Finalist","title":"Unworthy Republic: The Dispossession of Native Americans and the Road to Indian Territory","authors":["Claudio Saunt"]},
+        {"status":"Finalist","title":"My Autobiography of Carson McCullers","authors":["Jenn Shapland"]},
+        {"status":"Finalist","title":"The Undocumented Americans","authors":["Karla Cornejo Villavicencio"]},
+        {"status":"Finalist","title":"How to Make a Slave and Other Essays","authors":["Jerald Walker"]}
+      ]
+    },
+    {
+      "year": 2020, "category": "Poetry",
+      "source_url": "https://www.nationalbook.org/awards-prizes/national-book-awards-2020/?cat=poetry",
+      "records": [
+        {"status":"Winner","title":"DMZ Colony","authors":["Don Mee Choi"]},
+        {"status":"Finalist","title":"A Treatise on Stars","authors":["Mei-mei Berssenbrugge"]},
+        {"status":"Finalist","title":"Fantasia for the Man in Blue","authors":["Tommye Blount"]},
+        {"status":"Finalist","title":"Borderland Apocrypha","authors":["Anthony Cody"]},
+        {"status":"Finalist","title":"Postcolonial Love Poem","authors":["Natalie Diaz"]}
+      ]
+    },
+    {
+      "year": 2020, "category": "Translated Literature",
+      "source_url": "https://www.nationalbook.org/awards-prizes/national-book-awards-2020/?cat=translated-literature",
+      "records": [
+        {"status":"Winner","title":"Tokyo Ueno Station","authors":["Yu Miri"],"translators":["Morgan Giles"]},
+        {"status":"Finalist","title":"High as the Waters Rise","authors":["Anja Kampmann"],"translators":["Anne Posten"]},
+        {"status":"Finalist","title":"The Family Clause","authors":["Jonas Hassen Khemiri"],"translators":["Alice Menzies"]},
+        {"status":"Finalist","title":"The Bitch","authors":["Pilar Quintana"],"translators":["Lisa Dillman"]},
+        {"status":"Finalist","title":"Minor Detail","authors":["Adania Shibli"],"translators":["Elisabeth Jaquette"]}
+      ]
+    },
+    {
+      "year": 2020, "category": "Young People's Literature",
+      "source_url": "https://www.nationalbook.org/awards-prizes/national-book-awards-2020/?cat=ypl",
+      "records": [
+        {"status":"Winner","title":"King and the Dragonflies","authors":["Kacen Callender"]},
+        {"status":"Finalist","title":"We Are Not Free","authors":["Traci Chee"]},
+        {"status":"Finalist","title":"When Stars Are Scattered","authors":["Omar Mohamed","Victoria Jamieson"]},
+        {"status":"Finalist","title":"The Way Back","authors":["Gavriel Savit"]},
+        {"status":"Finalist","title":"Every Body Looking","authors":["candice iloh"]}
+      ]
+    },
+    {
+      "year": 2021, "category": "Fiction",
+      "source_url": "https://www.nationalbook.org/awards-prizes/national-book-awards-2021/?cat=fiction",
+      "records": [
+        {"status":"Winner","title":"Hell of a Book","authors":["Jason Mott"]},
+        {"status":"Finalist","title":"Cloud Cuckoo Land","authors":["Anthony Doerr"]},
+        {"status":"Finalist","title":"Matrix","authors":["Lauren Groff"]},
+        {"status":"Finalist","title":"Zorrie","authors":["Laird Hunt"]},
+        {"status":"Finalist","title":"The Prophets","authors":["Robert Jones, Jr."]}
+      ]
+    },
+    {
+      "year": 2021, "category": "Nonfiction",
+      "source_url": "https://www.nationalbook.org/awards-prizes/national-book-awards-2021/?cat=nonfiction",
+      "records": [
+        {"status":"Winner","title":"All That She Carried: The Journey of Ashley’s Sack, a Black Family Keepsake","authors":["Tiya Miles"]},
+        {"status":"Finalist","title":"A Little Devil in America: Notes in Praise of Black Performance","authors":["Hanif Abdurraqib"]},
+        {"status":"Finalist","title":"Running Out: In Search of Water on the High Plains","authors":["Lucas Bessire"]},
+        {"status":"Finalist","title":"Tastes Like War: A Memoir","authors":["Grace M. Cho"]},
+        {"status":"Finalist","title":"Covered with Night: A Story of Murder and Indigenous Justice in Early America","authors":["Nicole Eustace"]}
+      ]
+    },
+    {
+      "year": 2021, "category": "Poetry",
+      "source_url": "https://www.nationalbook.org/awards-prizes/national-book-awards-2021/?cat=poetry",
+      "records": [
+        {"status":"Winner","title":"Floaters","authors":["Martín Espada"]},
+        {"status":"Finalist","title":"What Noise Against the Cane","authors":["Desiree C. Bailey"]},
+        {"status":"Finalist","title":"Sho","authors":["Douglas Kearney"]},
+        {"status":"Finalist","title":"A Thousand Times You Lose Your Treasure","authors":["Hoa Nguyen"]},
+        {"status":"Finalist","title":"The Sunflower Cast a Spell to Save Us from the Void","authors":["Jackie Wang"]}
+      ]
+    },
+    {
+      "year": 2021, "category": "Translated Literature",
+      "source_url": "https://www.nationalbook.org/awards-prizes/national-book-awards-2021/?cat=translated-literature",
+      "records": [
+        {"status":"Winner","title":"Winter in Sokcho","authors":["Elisa Shua Dusapin"],"translators":["Aneesa Abbas Higgins"]},
+        {"status":"Finalist","title":"Peach Blossom Paradise","authors":["Ge Fei"],"translators":["Canaan Morse"]},
+        {"status":"Finalist","title":"The Twilight Zone","authors":["Nona Fernández"],"translators":["Natasha Wimmer"]},
+        {"status":"Finalist","title":"When We Cease to Understand the World","authors":["Benjamín Labatut"],"translators":["Adrian Nathan West"]},
+        {"status":"Finalist","title":"Planet of Clay","authors":["Samar Yazbek"],"translators":["Leri Price"]}
+      ]
+    },
+    {
+      "year": 2021, "category": "Young People's Literature",
+      "source_url": "https://www.nationalbook.org/awards-prizes/national-book-awards-2021/?cat=ypl",
+      "records": [
+        {"status":"Winner","title":"Last Night at the Telegraph Club","authors":["Malinda Lo"]},
+        {"status":"Finalist","title":"The Legend of Auntie Po","authors":["Shing Yin Khor"]},
+        {"status":"Finalist","title":"Too Bright to See","authors":["Kyle Lukoff"]},
+        {"status":"Finalist","title":"Revolution in Our Time: The Black Panther Party’s Promise to the People","authors":["Kekla Magoon"]},
+        {"status":"Finalist","title":"Me (Moth)","authors":["Amber McBride"]}
+      ]
+    },
+    {
+      "year": 2022, "category": "Fiction",
+      "source_url": "https://www.nationalbook.org/awards-prizes/national-book-awards-2022/?cat=fiction",
+      "records": [
+        {"status":"Winner","title":"The Rabbit Hutch","authors":["Tess Gunty"]},
+        {"status":"Finalist","title":"The Birdcatcher","authors":["Gayl Jones"]},
+        {"status":"Finalist","title":"The Haunting of Hajji Hotak and Other Stories","authors":["Jamil Jan Kochai"]},
+        {"status":"Finalist","title":"All This Could Be Different","authors":["Sarah Thankam Mathews"]},
+        {"status":"Finalist","title":"The Town of Babylon","authors":["Alejandro Varela"]}
+      ]
+    },
+    {
+      "year": 2022, "category": "Nonfiction",
+      "source_url": "https://www.nationalbook.org/awards-prizes/national-book-awards-2022/?cat=nonfiction",
+      "records": [
+        {"status":"Winner","title":"South to America: A Journey Below the Mason-Dixon to Understand the Soul of a Nation","authors":["Imani Perry"]},
+        {"status":"Finalist","title":"The Man Who Could Move Clouds: A Memoir","authors":["Ingrid Rojas Contreras"]},
+        {"status":"Finalist","title":"The Invisible Kingdom: Reimagining Chronic Illness","authors":["Meghan O’Rourke"]},
+        {"status":"Finalist","title":"Breathless: The Scientific Race to Defeat a Deadly Virus","authors":["David Quammen"]},
+        {"status":"Finalist","title":"His Name Is George Floyd: One Man's Life and the Struggle for Racial Justice","authors":["Robert Samuels","Toluse Olorunnipa"]}
+      ]
+    },
+    {
+      "year": 2022, "category": "Poetry",
+      "source_url": "https://www.nationalbook.org/awards-prizes/national-book-awards-2022/?cat=poetry",
+      "records": [
+        {"status":"Winner","title":"Punks: New & Selected Poems","authors":["John Keene"],"source_url":"https://www.nationalbook.org/books/punks-new-selected-poems/"},
+        {"status":"Finalist","title":"Look at This Blue","authors":["Allison Adelle Hedge Coke"]},
+        {"status":"Finalist","title":"Balladz","authors":["Sharon Olds"]},
+        {"status":"Finalist","title":"Best Barbarian","authors":["Roger Reeves"]},
+        {"status":"Finalist","title":"The Rupture Tense","authors":["Jenny Xie"]}
+      ]
+    },
+    {
+      "year": 2022, "category": "Translated Literature",
+      "source_url": "https://www.nationalbook.org/awards-prizes/national-book-awards-2022/?cat=translated-literature",
+      "records": [
+        {"status":"Winner","title":"Seven Empty Houses","authors":["Samanta Schweblin"],"translators":["Megan McDowell"]},
+        {"status":"Finalist","title":"A New Name: Septology VI-VII","authors":["Jon Fosse"],"translators":["Damion Searls"]},
+        {"status":"Finalist","title":"Kibogo","authors":["Scholastique Mukasonga"],"translators":["Mark Polizzotti"]},
+        {"status":"Finalist","title":"Jawbone","authors":["Mónica Ojeda"],"translators":["Sarah Booker"]},
+        {"status":"Finalist","title":"Scattered All Over the Earth","authors":["Yoko Tawada"],"translators":["Margaret Mitsutani"]}
+      ]
+    },
+    {
+      "year": 2022, "category": "Young People's Literature",
+      "source_url": "https://www.nationalbook.org/awards-prizes/national-book-awards-2022/?cat=ypl",
+      "records": [
+        {"status":"Winner","title":"All My Rage","authors":["Sabaa Tahir"]},
+        {"status":"Finalist","title":"The Ogress and the Orphans","authors":["Kelly Barnhill"]},
+        {"status":"Finalist","title":"The Lesbiana's Guide to Catholic School","authors":["Sonora Reyes"]},
+        {"status":"Finalist","title":"Victory. Stand!: Raising My Fist for Justice","authors":["Tommie Smith","Derrick Barnes"],"source_url":"https://www.nationalbook.org/books/victory-stand-raising-my-fist-for-justice/"},
+        {"status":"Finalist","title":"Maizy Chen’s Last Chance","authors":["Lisa Yee"]}
+      ]
+    },
+    {
+      "year": 2023, "category": "Fiction",
+      "source_url": "https://www.nationalbook.org/awards-prizes/national-book-awards-2023/?cat=fiction",
+      "records": [
+        {"status":"Winner","title":"Blackouts","authors":["Justin Torres"]},
+        {"status":"Finalist","title":"Chain-Gang All-Stars","authors":["Nana Kwame Adjei-Brenyah"]},
+        {"status":"Finalist","title":"Temple Folk","authors":["Aaliyah Bilal"]},
+        {"status":"Finalist","title":"This Other Eden","authors":["Paul Harding"]},
+        {"status":"Finalist","title":"The End of Drum-Time","authors":["Hanna Pylväinen"]}
+      ]
+    },
+    {
+      "year": 2023, "category": "Nonfiction",
+      "source_url": "https://www.nationalbook.org/awards-prizes/national-book-awards-2023/?cat=nonfiction",
+      "records": [
+        {"status":"Winner","title":"The Rediscovery of America: Native Peoples and the Unmaking of U.S. History","authors":["Ned Blackhawk"]},
+        {"status":"Finalist","title":"Liliana’s Invincible Summer: A Sister’s Search for Justice","authors":["Cristina Rivera Garza"]},
+        {"status":"Finalist","title":"Ordinary Notes","authors":["Christina Sharpe"]},
+        {"status":"Finalist","title":"We Could Have Been Friends, My Father and I: A Palestinian Memoir","authors":["Raja Shehadeh"]},
+        {"status":"Finalist","title":"Fire Weather: A True Story from a Hotter World","authors":["John Vaillant"]}
+      ]
+    },
+    {
+      "year": 2023, "category": "Poetry",
+      "source_url": "https://www.nationalbook.org/awards-prizes/national-book-awards-2023/?cat=poetry",
+      "records": [
+        {"status":"Winner","title":"from unincorporated territory [åmot]","authors":["Craig Santos Perez"]},
+        {"status":"Finalist","title":"How to Communicate","authors":["John Lee Clark"]},
+        {"status":"Finalist","title":"suddenly we","authors":["Evie Shockley"]},
+        {"status":"Finalist","title":"Tripas","authors":["Brandon Som"]},
+        {"status":"Finalist","title":"From From","authors":["Monica Youn"]}
+      ]
+    },
+    {
+      "year": 2023, "category": "Translated Literature",
+      "source_url": "https://www.nationalbook.org/awards-prizes/national-book-awards-2023/?cat=translated-literature",
+      "records": [
+        {"status":"Winner","title":"The Words That Remain","authors":["Bruna Dantas Lobato"],"translators":["Stênio Gardel"]},
+        {"status":"Finalist","title":"Cursed Bunny","authors":["Bora Chung"],"translators":["Anton Hur"]},
+        {"status":"Finalist","title":"Beyond the Door of No Return","authors":["David Diop"],"translators":["Sam Taylor"]},
+        {"status":"Finalist","title":"Abyss","authors":["Pilar Quintana"],"translators":["Lisa Dillman"]},
+        {"status":"Finalist","title":"On a Woman’s Madness","authors":["Astrid Roemer"],"translators":["Lucy Scott"]}
+      ]
+    },
+    {
+      "year": 2023, "category": "Young People's Literature",
+      "source_url": "https://www.nationalbook.org/awards-prizes/national-book-awards-2023/?cat=ypl",
+      "records": [
+        {"status":"Winner","title":"A First Time for Everything","authors":["Dan Santat"]},
+        {"status":"Finalist","title":"Gather","authors":["Kenneth M. Cadow"]},
+        {"status":"Finalist","title":"Huda F Cares?","authors":["Huda Fahmy"]},
+        {"status":"Finalist","title":"Big","authors":["Vashti Harrison"]},
+        {"status":"Finalist","title":"The Lost Year: A Survival Story of the Ukrainian Famine","authors":["Katherine Marsh"]}
+      ]
+    },
+    {
+      "year": 2024, "category": "Fiction",
+      "source_url": "https://www.nationalbook.org/awards-prizes/national-book-awards-2024/?cat=fiction",
+      "records": [
+        {"status":"Winner","title":"James","authors":["Percival Everett"]},
+        {"status":"Finalist","title":"Ghostroots","authors":["’Pemi Aguda"]},
+        {"status":"Finalist","title":"Martyr!","authors":["Kaveh Akbar"]},
+        {"status":"Finalist","title":"All Fours","authors":["Miranda July"]},
+        {"status":"Finalist","title":"My Friends","authors":["Hisham Matar"]}
+      ]
+    },
+    {
+      "year": 2024, "category": "Nonfiction",
+      "source_url": "https://www.nationalbook.org/awards-prizes/national-book-awards-2024/?cat=nonfiction",
+      "records": [
+        {"status":"Winner","title":"Soldiers and Kings: Survival and Hope in the World of Human Smuggling","authors":["Jason De León"]},
+        {"status":"Finalist","title":"Circle of Hope: A Reckoning with Love, Power, and Justice in an American Church","authors":["Eliza Griswold"]},
+        {"status":"Finalist","title":"Unshrinking: How to Face Fatphobia","authors":["Kate Manne"]},
+        {"status":"Finalist","title":"Knife: Meditations After an Attempted Murder","authors":["Salman Rushdie"]},
+        {"status":"Finalist","title":"Whiskey Tender","authors":["Deborah Jackson Taffa"]}
+      ]
+    },
+    {
+      "year": 2024, "category": "Poetry",
+      "source_url": "https://www.nationalbook.org/awards-prizes/national-book-awards-2024/?cat=poetry",
+      "records": [
+        {"status":"Winner","title":"Something About Living","authors":["Lena Khalaf Tuffaha"]},
+        {"status":"Finalist","title":"Wrong Norma","authors":["Anne Carson"]},
+        {"status":"Finalist","title":"[...]","authors":["Fady Joudah"]},
+        {"status":"Finalist","title":"mother","authors":["m.s. RedCherries"]},
+        {"status":"Finalist","title":"Modern Poetry","authors":["Diane Seuss"]}
+      ]
+    },
+    {
+      "year": 2024, "category": "Translated Literature",
+      "source_url": "https://www.nationalbook.org/awards-prizes/national-book-awards-2024/?cat=translated-literature",
+      "records": [
+        {"status":"Winner","title":"Taiwan Travelogue","authors":["Yáng Shuāng-zǐ"],"translators":["Lin King"]},
+        {"status":"Finalist","title":"The Book Censor’s Library","authors":["Bothayna Al-Essa"],"translators":["Ranya Abdelrahman","Sawad Hussain"]},
+        {"status":"Finalist","title":"Ædnan","authors":["Linnea Axelsson"],"translators":["Saskia Vogel"]},
+        {"status":"Finalist","title":"The Villain's Dance","authors":["Fiston Mwanza Mujila"],"translators":["Roland Glasser"]},
+        {"status":"Finalist","title":"Where the Wind Calls Home","authors":["Samar Yazbek"],"translators":["Leri Price"]}
+      ]
+    },
+    {
+      "year": 2024, "category": "Young People's Literature",
+      "source_url": "https://www.nationalbook.org/awards-prizes/national-book-awards-2024/?cat=ypl",
+      "records": [
+        {"status":"Winner","title":"Kareem Between","authors":["Shifa Saltagi Safadi"]},
+        {"status":"Finalist","title":"Buffalo Dreamer","authors":["Violet Duncan"]},
+        {"status":"Finalist","title":"The Great Cool Ranch Dorito in the Sky","authors":["Josh Galarza"]},
+        {"status":"Finalist","title":"The First State of Being","authors":["Erin Entrada Kelly"]},
+        {"status":"Finalist","title":"The Unboxing of a Black Girl","authors":["Angela Shanté"]}
+      ]
+    },
+    {
+      "year": 2025, "category": "Fiction",
+      "source_url": "https://www.nationalbook.org/awards-prizes/national-book-awards-2025/?cat=fiction",
+      "records": [
+        {"status":"Winner","title":"The True True Story of Raja the Gullible (and His Mother)","authors":["Rabih Alameddine"]},
+        {"status":"Finalist","title":"A Guardian and a Thief","authors":["Megha Majumdar"]},
+        {"status":"Finalist","title":"The Antidote","authors":["Karen Russell"]},
+        {"status":"Finalist","title":"North Sun: Or, the Voyage of the Whaleship Esther","authors":["Ethan Rutherford"]},
+        {"status":"Finalist","title":"Palaver","authors":["Bryan Washington"]}
+      ]
+    },
+    {
+      "year": 2025, "category": "Nonfiction",
+      "source_url": "https://www.nationalbook.org/awards-prizes/national-book-awards-2025/?cat=nonfiction",
+      "records": [
+        {"status":"Winner","title":"One Day, Everyone Will Have Always Been Against This","authors":["Omar El Akkad"]},
+        {"status":"Finalist","title":"Motherland: A Feminist History of Modern Russia, from Revolution to Autocracy","authors":["Julia Ioffe"]},
+        {"status":"Finalist","title":"Things in Nature Merely Grow","authors":["Yiyun Li"]},
+        {"status":"Finalist","title":"Wards of the State: The Long Shadow of American Foster Care","authors":["Claudia Rowe"]},
+        {"status":"Finalist","title":"When It All Burns: Fighting Fire in a Transformed World","authors":["Jordan Thomas"]}
+      ]
+    },
+    {
+      "year": 2025, "category": "Poetry",
+      "source_url": "https://www.nationalbook.org/awards-prizes/national-book-awards-2025/?cat=poetry",
+      "records": [
+        {"status":"Winner","title":"The Intentions of Thunder: New and Selected Poems","authors":["Patricia Smith"]},
+        {"status":"Finalist","title":"The New Economy","authors":["Gabrielle Calvocoressi"]},
+        {"status":"Finalist","title":"Becoming Ghost","authors":["Cathy Linh Che"]},
+        {"status":"Finalist","title":"Scorched Earth","authors":["Tiana Clark"]},
+        {"status":"Finalist","title":"I Do Know Some Things","authors":["Richard Siken"]}
+      ]
+    },
+    {
+      "year": 2025, "category": "Translated Literature",
+      "source_url": "https://www.nationalbook.org/awards-prizes/national-book-awards-2025/?cat=translated-literature",
+      "records": [
+        {"status":"Winner","title":"We Are Green and Trembling","authors":["Gabriela Cabezón Cámara"],"translators":["Robin Myers"],"source_url":"https://www.nationalbook.org/winners-of-the-2025-national-book-awards-announced/"},
+        {"status":"Finalist","title":"On the Calculation of Volume (Book III)","authors":["Solvej Balle"],"translators":["Sophia Hersi Smith","Jennifer Russell"]},
+        {"status":"Finalist","title":"The Remembered Soldier","authors":["Anjet Daanje"],"translators":["David McKay"]},
+        {"status":"Finalist","title":"We Computers: A Ghazal Novel","authors":["Hamid Ismailov"],"translators":["Shelley Fairweather-Vega"]},
+        {"status":"Finalist","title":"Sad Tiger","authors":["Neige Sinno"],"translators":["Natasha Lehrer"]}
+      ]
+    },
+    {
+      "year": 2025, "category": "Young People's Literature",
+      "source_url": "https://www.nationalbook.org/awards-prizes/national-book-awards-2025/?cat=ypl",
+      "records": [
+        {"status":"Winner","title":"The Teacher of Nomad Land: A World War II Story","authors":["Daniel Nayeri"]},
+        {"status":"Finalist","title":"A World Worth Saving","authors":["Kyle Lukoff"]},
+        {"status":"Finalist","title":"The Leaving Room","authors":["Amber McBride"]},
+        {"status":"Finalist","title":"Truth Is","authors":["Hannah V. Sawyerr"]},
+        {"status":"Finalist","title":"(S)Kin","authors":["Ibi Zoboi"]}
+      ]
+    },
+    {
+      "year": 2026, "category": "Fiction",
+      "source_url": "https://www.nationalbook.org/awards-prizes/national-book-awards-2026/?cat=fiction",
+      "records": [
+        {"status":"Winner","title":"Paradiso 17","authors":["Hannah Lillith Assadi"],"source_url":"https://www.nationalbook.org/awards2026/winners/"},
+        {"status":"Finalist","title":"Dèy","authors":["Edwidge Danticat"]},
+        {"status":"Finalist","title":"Pretend You’re Dead and I Carry You","authors":["Julián Delgado Lopera"]},
+        {"status":"Finalist","title":"Beginning Middle End","authors":["Valeria Luiselli"]},
+        {"status":"Finalist","title":"Mad Eden","authors":["Morgan Thomas"]}
+      ]
+    },
+    {
+      "year": 2026, "category": "Nonfiction",
+      "source_url": "https://www.nationalbook.org/awards-prizes/national-book-awards-2026/?cat=nonfiction",
+      "records": [
+        {"status":"Winner","title":"Huna: A Memoir of Revolution, Prison, and Becoming","authors":["Abdelrahman ElGendy"],"source_url":"https://www.nationalbook.org/awards2026/winners/"},
+        {"status":"Finalist","title":"The Midnight Special: The Secret Prison History of American Music","authors":["Colin Asher"]},
+        {"status":"Finalist","title":"Let the Poets Govern: A Declaration of Freedom","authors":["Camonghne Felix"]},
+        {"status":"Finalist","title":"Mother Tongue","authors":["Sara Nović"]},
+        {"status":"Finalist","title":"Spawning Season: An Experiment in Queer Parenthood","authors":["Joseph Osmundson"]}
+      ]
+    },
+    {
+      "year": 2026, "category": "Poetry",
+      "source_url": "https://www.nationalbook.org/awards-prizes/national-book-awards-2026/?cat=poetry",
+      "records": [
+        {"status":"Winner","title":"Still House in the Desert: An eco-contemplation","authors":["Brenda Hillman"],"source_url":"https://www.nationalbook.org/awards2026/winners/"},
+        {"status":"Finalist","title":"Tree of Knowledge","authors":["Victoria Chang"]},
+        {"status":"Finalist","title":"Hide","authors":["Carolina Ebeid"]},
+        {"status":"Finalist","title":"Exhibit G: Poems, Essays, and Photographs of Gaza","authors":["Fady Joudah"]},
+        {"status":"Finalist","title":"Bramble","authors":["Susan Stewart"]}
+      ]
+    },
+    {
+      "year": 2026, "category": "Translated Literature",
+      "source_url": "https://www.nationalbook.org/awards-prizes/national-book-awards-2026/?cat=translated-literature",
+      "records": [
+        {"status":"Winner","title":"Centroeuropa","authors":["Vicente Luis Mora"],"translators":["Rahul Bery"],"source_url":"https://www.nationalbook.org/awards2026/winners/"},
+        {"status":"Finalist","title":"The School of Night","authors":["Karl Ove Knausgaard"],"translators":["Martin Aitken"]},
+        {"status":"Finalist","title":"Night of a Thousand Hells","authors":["Intan Paramaditha"],"translators":["Stephen J. Epstein","Tiffany Tsao"]},
+        {"status":"Finalist","title":"Pure Men","authors":["Mohamed Mbougar Sarr"],"translators":["Lara Vergnaud"]},
+        {"status":"Finalist","title":"Your Presence Is a Danger to Your Life: Voices of Survival and Witness in Gaza","authors":["Samar Yazbek"],"translators":["Leri Price"]}
+      ]
+    },
+    {
+      "year": 2026, "category": "Young People's Literature",
+      "source_url": "https://www.nationalbook.org/awards-prizes/national-book-awards-2026/?cat=ypl",
+      "records": [
+        {"status":"Winner","title":"The Fight of Our Lives: AIDS in America","authors":["David Levithan","Gabriel Duckels"],"source_url":"https://www.nationalbook.org/awards2026/winners/"},
+        {"status":"Finalist","title":"Holloway","authors":["Elana K. Arnold"]},
+        {"status":"Finalist","title":"When Tomorrow Burns","authors":["Tae Keller"]},
+        {"status":"Finalist","title":"That Which Feeds Us: A Hawaiian Gothic","authors":["Keala Kendall"]},
+        {"status":"Finalist","title":"Shook","authors":["Julian Randall"]}
+      ]
+    }
+  ]
+}

@@ -27,7 +27,7 @@ Book lookup happens only from **Check Awards** in Edit Metadata.
 
 ## Supported awards
 
-The plugin currently has **30 executable award sources**. Category coverage
+The plugin currently has **31 executable award sources**. Category coverage
 is limited to the literary work awards each source currently advertises in
 the plugin. Anthology, editor, artist, publisher, and similar non-work
 honors are omitted where they fall outside those categories.
@@ -55,6 +55,7 @@ scope catalog.
 | Prix Goncourt | Winners from 1903; Finalists from 2018 | Winner; Finalist (official 3ème sélection) |
 | Miles Franklin Literary Award | Production coverage from 2007 | Winner; Finalist when the archive labels the work Finalist, Shortlist, or Shortlisted |
 | Women's Prize for Fiction | Winners from 1996 (including Orange Prize years under the current name); Shortlisted from 2017 | Winner; Shortlisted |
+| National Book Awards | Bundled official archive, 2018–2026, across all five current categories | Winner; Finalist |
 | National Book Critics Circle Awards | Winners from 1975; Finalists from 1976 | Winner; Finalist |
 | PEN/Faulkner Award for Fiction | Winner and Finalist from 1981 | Winner; Finalist |
 | PEN/Hemingway Award for Debut Novel | Winners from 1976; Finalists from 2026 | Winner; Finalist |
@@ -69,12 +70,6 @@ scope catalog.
 | Prix Médicis | Official French, foreign and essay winner history; 2026 first selection; four English mappings | Winner; Selected (REVIEW); specific-volume confirmation |
 
 | CWA Gold Dagger | Main award winners 1955–2026, including the Crossed Red Herrings predecessor; partial candidate coverage 2004–2026 | Winner (checked); Shortlisted, Longlisted, Highly Commended (unchecked REVIEW); other Daggers excluded |
-
-**National Book Awards** is not an executable source. Preferences shows it
-as unavailable (**Transport blocked**) because the current website presents
-an automated-access challenge that the plugin does not bypass. It cannot be
-enabled. This is the current site limitation, not a permanent product
-decision.
 
 ## How to use it
 
@@ -158,8 +153,7 @@ Open **Preferences → Plugins → Calibre Awards → Customize plugin**.
 All** and **Select None** change only the checkboxes in this dialog until
 you apply preferences. A newly added executable source starts enabled unless
 you disable it. If none are enabled, **Check Awards** is hidden in Edit
-Metadata. **National Book Awards** has no enable checkbox because it
-is currently unavailable.
+Metadata.
 
 **Refresh.** Each enabled source has a **Refresh** button. **Refresh all**
 queues requests for the checked executable sources. The buttons show
@@ -245,8 +239,15 @@ remain available offline.
   works. A failed refresh does not discard usable Pulitzer data. Finalist
   records follow Pulitzer's official Finalist terminology from 1980. This is
   not a Wikipedia, Wikidata, or other third-party runtime source.
-- **National Book Awards.** Currently **Transport blocked**. Informational
-  only; it cannot be enabled.
+- **National Book Awards.** The bundled National Book Foundation archive
+  covers Fiction, Nonfiction, Poetry, Translated Literature, and Young
+  People's Literature from 2018 through 2026. Official Winners and
+  Finalists qualify without numeric ranks. Matching requires the archived
+  title and all actual authors. Verified translators may also be present
+  in Calibre's author field. Earlier years, longlists, and person-level
+  honors are outside coverage. Ordinary Python access to the Foundation's
+  results pages returned HTTP 403, so Refresh reloads the bundled data.
+  [Archive provenance](awards/data/national_book_awards_provenance.md).
 - **Edgar Awards.** Bibliographic mystery and crime categories from 1946.
   Award year is the ceremony year. Nominees are official announced slates
   and do not imply rank. Early years are often winner-only. Media, screen,
@@ -476,3 +477,18 @@ archive at finalization. Implementation files are unchanged from the reported
 non-production bibliography fixture, with unchanged parsed evidence.
 Automated fixture, packaged Qt and live-source checks remain separate from
 user desktop confirmations. The public release remains unchanged.
+
+### National Book Awards desktop acceptance
+
+User-confirmed results from Calibre's single-book Edit Metadata workflow for
+*Centroeuropa*.
+
+| Calibre author field | Check Awards result |
+| --- | --- |
+| Vicente Luis Mora | Winner - 2026 National Book Award - Translated Literature |
+| Vicente Luis Mora & Rahul Bery | Winner - 2026 National Book Award - Translated Literature |
+| Rahul Bery only | No award match |
+| Unrelated author | No award match |
+
+The Winner checkbox was selected automatically. Confirming metadata write-back
+saved the selected award, and canceling the edit left the book's metadata unchanged.

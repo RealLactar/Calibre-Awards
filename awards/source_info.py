@@ -29,6 +29,7 @@ from .sources import (
     ipaf,
     locus,
     miles_franklin,
+    national_book_awards,
     national_book_critics_circle,
     nebula,
     newbery,
@@ -480,6 +481,16 @@ SOURCE_INFOS: tuple[SourceInfo, ...] = (
             'Prize for Non-Fiction, Discoveries, and other Women\'s Prize '
             'programmes are excluded.'
         ),
+    ),
+    SourceInfo(
+        key='national_book_awards',
+        display_name='National Book Awards',
+        categories=national_book_awards.CATEGORIES,
+        identity_scopes=('work',),
+        homepage_url=national_book_awards.SOURCE_HOME_URL,
+        description='Official Winners and Finalists in all five categories, 2018–2026.',
+        limitation=('Bundled Foundation archive. Refresh reloads the shipped records. '
+                    'Earlier years, longlists, and person-level honors are outside coverage.'),
     ),
     SourceInfo(
         key='national_book_critics_circle',
