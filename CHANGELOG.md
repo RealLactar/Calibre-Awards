@@ -1,6 +1,10 @@
 # Changelog
 
-## Unreleased
+## 1.0.0 — release candidate
+
+Calibre Awards now checks 31 award sources. Select an alternate lookup title
+for translated editions, review matches and save selected awards to a custom
+column. Existing installations continue to use Title by default.
 
 - Add a Lookup title preference for translated editions. Choose a single-value text column such as Original title. Blank or unavailable values fall back to Title.
 

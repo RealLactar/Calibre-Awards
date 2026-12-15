@@ -1,18 +1,17 @@
 # Calibre Awards
 
-**0.3.0 beta** — a preview release. Coverage and matching will keep changing
-during the 0.x line. Please report mismatches.
+**1.0.0** — Release candidate for testing.
 
-Calibre Awards looks up literary awards for one book from Calibre's
-single-book **Edit Metadata** window. It is not a finished 1.0 product.
+Calibre Awards checks a book against 31 literary award sources from
+Calibre's single-book **Edit Metadata** window.
 
 ## What it does
 
 Calibre Awards adds a **Check Awards** button to Calibre's **single-book
 Edit Metadata** dialog.
 
-Check Awards searches the award sources you have enabled, using the book's
-**Title** and **Author**. **Series** is used where a source supports series
+Check Awards searches the award sources you have enabled, using **Author** and
+the selected **Lookup title** (default **Title**). **Series** is used where a source supports series
 awards. Matching results are shown for review. You can optionally write
 selected award values into a configured Calibre custom column. If no
 executable award source is enabled, **Check Awards** is hidden in Edit
@@ -314,22 +313,22 @@ remain available offline.
 - **Bram Stoker.** Final Ballot only. Preliminary ballot, recommendation
   lists, screenplay, other-media, and person or service honors are excluded.
 - **Unsupported categories.** Anthology, editor, artist, publisher, and
-  similar non-work honors are outside this preview where they are not in a
+  similar non-work honors are excluded where they are not in a
   source's advertised work categories.
 
 ## Installation
 
-Install from the **public release ZIP**, not from a Git checkout.
+Install the packaged plugin ZIP. A GitHub source archive cannot be installed directly.
 
 1. In Calibre, open **Preferences → Plugins**.
 2. Choose **Load plugin from file**.
-3. Select `Calibre-Awards-0.3.0.zip`.
+3. Select `Calibre-Awards-1.0.0.zip`.
 4. Restart Calibre if it asks you to.
 
 Advanced users can install the same ZIP from a command prompt:
 
 ```text
-calibre-customize -a Calibre-Awards-0.3.0.zip
+calibre-customize -a Calibre-Awards-1.0.0.zip
 ```
 
 ## Upgrading
@@ -359,9 +358,8 @@ the first Check Awards search may take longer while those sources load.
 - Internet connection for uncached lookups
 - No extra Python packages to install
 
-Calibre Awards 0.3.0 beta requires Calibre 6.0.0 or later. The 0.3.0 beta
-smoke test was performed using Calibre 9.15.0. That is not a claim that
-only 9.15.0 is supported.
+The plugin declares Calibre 6.0.0 as its minimum. Compatibility with every
+intermediate version has not been verified.
 
 Check Awards uses Calibre's single-book Edit Metadata interface. A future
 Calibre change to that window may require a plugin update.
@@ -389,7 +387,7 @@ results currently come from the Science Fiction Awards Database (SFADB).
 
 ## Feedback / bugs
 
-This is a beta / preview. Please report problems at:
+Please report problems at the following address.
 
 https://github.com/RealLactar/Calibre-Awards/issues
 

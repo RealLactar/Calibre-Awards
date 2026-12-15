@@ -65,5 +65,7 @@ class ReleaseMetadataTests(unittest.TestCase):
         self.assertTrue(headings)
         self.assertEqual(headings[0], version)
         readme = (_REPO_ROOT / 'README.md').read_text(encoding='utf-8')
-        self.assertIn(f'**{version} beta**', readme)
+        self.assertIn(f'**{version}**', readme)
+        self.assertNotIn('0.3.0 beta', readme)
+        self.assertNotIn('Calibre-Awards-0.3.0.zip', readme)
         self.assertIn(f'Calibre-Awards-{version}.zip', readme)
