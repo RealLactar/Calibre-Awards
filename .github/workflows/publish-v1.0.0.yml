@@ -1,0 +1,46 @@
+name: Publish Calibre Awards 1.0.0
+on:
+  push:
+    branches: [publish/v1.0.0]
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    if: github.repository == 'RealLactar/Calibre-Awards' && github.ref == 'refs/heads/publish/v1.0.0'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Verify the installer from the release commit
+        shell: bash
+        run: |
+          curl --fail --silent --show-error --location --retry 2 \
+            'https://raw.githubusercontent.com/RealLactar/Calibre-Awards/dabf6e2126f278c744e2d33369b6b5ecb0a82bdc/dist/Calibre-Awards-1.0.0.zip' \
+            --output Calibre-Awards-1.0.0.zip
+          echo '8afc3a5c0df3486e78fa97f99cd11031da1381d140f5b5ad46da47e0fb6ca266  Calibre-Awards-1.0.0.zip' | sha256sum --check
+          unzip -tq Calibre-Awards-1.0.0.zip
+      - name: Publish v1.0.0 with its installer
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          refs=$(gh api repos/RealLactar/Calibre-Awards/git/matching-refs/tags/v1.0.0 --jq '[.[] | select(.ref == "refs/tags/v1.0.0")] | length')
+          test "$refs" = 0
+          gh release create v1.0.0 Calibre-Awards-1.0.0.zip \
+            --repo RealLactar/Calibre-Awards \
+            --target dabf6e2126f278c744e2d33369b6b5ecb0a82bdc \
+            --title 'Calibre Awards 1.0.0' --latest --notes-file - <<'NOTES'
+          Calibre Awards 1.0.0 is the first stable release. Open one book in calibre’s **Edit metadata** window and click **Check Awards**.
+
+          - Search 31 award sources, including the National Book Awards, Dublin Literary Award and CWA Gold Dagger.
+          - Use **Lookup title** to search a custom column such as **Original title** while keeping the translated title in your library. An empty column falls back to **Title**.
+          - Refresh all enabled sources at once. If an update fails, you can still search the last saved copy.
+          - Hover over a result to see source notes and credits. You decide which awards to save.
+
+          **Installation**
+
+          Download **Calibre-Awards-1.0.0.zip** from Assets below. In calibre 6.0 or later, choose **Preferences → Plugins → Load plugin from file**, select the ZIP and restart calibre. You can install it over an earlier beta.
+
+          [User guide](https://github.com/RealLactar/Calibre-Awards/blob/v1.0.0/README.md) · [Full changelog](https://github.com/RealLactar/Calibre-Awards/blob/v1.0.0/CHANGELOG.md)
+          NOTES
