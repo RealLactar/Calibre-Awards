@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Add a Lookup title preference for translated editions. Choose a single-value text column such as Original title. Blank or unavailable values fall back to Title.
+
 - Add the National Book Awards from a bundled National Book Foundation archive. All five current categories include official Winners and Finalists for 2018–2026. Coverage excludes earlier years, longlists, and person-level honors. Verified translator credits stay separate from authors. Refresh reloads the shipped archive and retains the last valid copy if reloading fails. New coverage requires a plugin update.
 
 - Prix Médicis: report missing, empty, unreadable or invalid packaged title mappings as a clear source error with guidance to reinstall the complete plugin ZIP and restart Calibre, instead of failing while decoding a missing resource. The cause of the reported installed-resource retrieval failure remains unconfirmed.

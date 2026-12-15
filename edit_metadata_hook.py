@@ -31,7 +31,7 @@ from calibre_plugins.calibre_awards.awards.writeback import (
     prepare_append_award_values,
     prepare_replace_award_values,
 )
-from calibre_plugins.calibre_awards.config import prefs
+from calibre_plugins.calibre_awards.config import is_lookup_title_column, prefs
 from calibre_plugins.calibre_awards.awards.rank_cutoff import (
     DEFAULT_MAX_QUALIFYING_RANK,
     normalize_max_qualifying_rank,
@@ -480,6 +480,23 @@ def _find_custom_widget(dialog, lookup_name):
     return None
 
 
+def _lookup_title(dialog):
+    # Read the live editor so pending edits participate without committing them.
+    widget = _find_custom_widget(dialog, prefs['lookup_title_field'])
+    if is_lookup_title_column(getattr(widget, 'col_metadata', None)):
+        getter = getattr(widget, 'getter', None)
+        if callable(getter):
+            try:
+                value = getter()
+            except Exception:
+                # An unavailable custom editor must not block ordinary lookup.
+                value = None
+            if isinstance(value, str) and value.strip():
+                return value.strip()
+    title = dialog.title.current_val
+    return ('' if title is None else str(title)).strip()
+
+
 def _widget_is_eligible_writeback_target(widget, lookup_name):
     # Restrict to widgets that can hold a tag-like list without fighting
     # Calibre's comma-split display. Unsupported column types are skipped.
@@ -654,13 +671,12 @@ def _start_award_lookup(dialog, button):
         )
         return
 
-    title = dialog.title.current_val
+    lookup_title = _lookup_title(dialog)
     author = authors_to_string(dialog.authors.current_val)
     # Optional series is passed through the common lookup interface.
     # Work-only sources accept it but do not use it for matching; series-aware
     # sources such as Hugo may use it for series identity.
     series = dialog.series.current_val
-    lookup_title = ('' if title is None else str(title)).strip()
     lookup_author = ('' if author is None else str(author)).strip()
     lookup_series = ('' if series is None else str(series)).strip()
 

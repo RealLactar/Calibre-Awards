@@ -149,6 +149,13 @@ part of any one stored award string.
 
 Open **Preferences → Plugins → Calibre Awards → Customize plugin**.
 
+**Lookup title.** Keep **Title** (the default) or select a single-value text
+column such as **Original title (#original_title)**. Check Awards uses the
+current value in Edit Metadata, including unsaved edits. It searches one
+title per check. A blank or unavailable field falls back to **Title**.
+The setting applies across libraries by column lookup name. Neither field
+is modified. Author, series and award write-back settings are unchanged.
+
 **Award sources.** Enable or disable individual executable sources. **Select
 All** and **Select None** change only the checkboxes in this dialog until
 you apply preferences. A newly added executable source starts enabled unless

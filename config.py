@@ -67,6 +67,7 @@ _UNAVAILABLE_ITEM_ROLE = Qt.ItemDataRole.UserRole + 1
 # Stored under Calibre's config directory as plugins/calibre_awards.json.
 prefs = JSONConfig('plugins/calibre_awards')
 prefs.defaults['award_output_template'] = DEFAULT_AWARD_OUTPUT_TEMPLATE
+prefs.defaults['lookup_title_field'] = ''
 prefs.defaults['writeback_enabled'] = False
 prefs.defaults['writeback_field'] = ''
 prefs.defaults['writeback_mode'] = WRITEBACK_MODE_APPEND
@@ -117,13 +118,21 @@ def _library_field_metadata():
     return db.field_metadata
 
 
-def _eligible_writeback_fields(field_metadata) -> list[tuple[str, str]]:
+def is_lookup_title_column(meta):
+    return bool(meta and meta.get('datatype') == 'text' and not meta.get('is_multiple'))
+
+
+def _eligible_writeback_fields(field_metadata):
+    return _eligible_fields(field_metadata, _is_eligible_writeback_column)
+
+
+def _eligible_fields(field_metadata, eligible) -> list[tuple[str, str]]:
     if field_metadata is None:
         return []
     custom = field_metadata.custom_field_metadata(include_composites=False)
     items = []
     for lookup_name, meta in custom.items():
-        if not _is_eligible_writeback_column(meta):
+        if not eligible(meta):
             continue
         display_name = meta.get('name') or lookup_name
         items.append((lookup_name, display_name))
@@ -142,6 +151,27 @@ class ConfigWidget(QWidget):
         # Award sources rows until later sources have no visible height.
         layout.setSizeConstraint(QVBoxLayout.SizeConstraint.SetMinimumSize)
         self.setLayout(layout)
+
+        title_group = QGroupBox('Lookup title', self)
+        title_layout = QVBoxLayout(title_group)
+        self.title_combo = QComboBox(title_group)
+        self.title_combo.addItem('Title', '')
+        for key, name in _eligible_fields(_library_field_metadata(), is_lookup_title_column):
+            self.title_combo.addItem(f'{name} ({key})', key)
+        stored = prefs['lookup_title_field']
+        if stored:
+            if self.title_combo.findData(stored) < 0:
+                self.title_combo.addItem(f'{stored} (unavailable in this library)', stored)
+            self.title_combo.setCurrentIndex(self.title_combo.findData(stored))
+        title_layout.addWidget(self.title_combo)
+        title_hint = QLabel(
+            'Choose a single-value text column such as Original title. '
+            'If it is blank or unavailable, Check Awards uses Title. '
+            'Neither title is changed.', title_group,
+        )
+        title_hint.setWordWrap(True)
+        title_layout.addWidget(title_hint)
+        layout.addWidget(title_group)
 
         sources_group = QGroupBox('Award sources', self)
         sources_layout = QVBoxLayout(sources_group)
@@ -591,6 +621,7 @@ class ConfigWidget(QWidget):
         # preferences dialog leaves stored prefs unchanged under that flow.
         template = _award_output_template_from_value(self.template_edit.text())
         self.template_edit.setText(template)
+        prefs['lookup_title_field'] = self.title_combo.currentData() or ''
         prefs['award_output_template'] = template
 
         lookup_name = self._selected_lookup_name()
