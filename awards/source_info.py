@@ -617,72 +617,70 @@ SOURCE_INFOS: tuple[SourceInfo, ...] = (
     SourceInfo(
         key='dublin', display_name=dublin.AWARD_NAME, categories=dublin.CATEGORIES,
         identity_scopes=('work',), homepage_url=dublin.SOURCE_HOME_URL,
-        description='Official Dublin Literary Award winners, shortlisted, longlisted and nominated novels, including English translations.',
-        limitation=('Coverage begins in 1996, including the former International IMPAC Dublin naming. '
-                    'Award years and credited English titles/authors follow the official archive. '
-                    'Nominated, Longlisted and Shortlisted results are shown for REVIEW, unchecked by default. The official 2013 longlist is empty, so that year covers finalists only. Translators are not treated '
-                    'as authors. No ordinal rank is inferred. First download fetches annual pages and complete candidate lists; '
-                    'subsequent lookups use saved data. Failed refresh retains validated fallback.'),
+        description='Novels in the Dublin Literary Award archive, including English translations.',
+        limitation=(
+            'Coverage starts in 1996 and includes the International IMPAC Dublin years. '
+            'The 2013 longlist is empty. That year has one winner and nine other shortlisted novels. '
+            'Nominated, Longlisted and Shortlisted books start unchecked for review. '
+            'Use the English title and the author credited in the archive. '
+            'A translator by themselves will not match.'
+        ),
     ),
     SourceInfo(
         key='akutagawa', display_name=akutagawa.AWARD_NAME, categories=akutagawa.CATEGORIES,
         identity_scopes=('work',), homepage_url=akutagawa.SOURCE_HOME_URL,
-        description='Official Akutagawa Prize winners and documented nominations for Japanese literary fiction.',
-        limitation=('Winner history begins in 1935. Nomination coverage is limited to rounds 162 (2019 second half) '
-                    'and 175 (2026 first half), from complete Bungeishunju announcements. '
-                    'Eight winning works and one nominee have reviewed English title/name mappings; other titles match '
-                    'the original Japanese records only. No automatic translation, author-wide award attribution, '
-                    'collection or expanded-edition matching. Nominations appear unchecked for REVIEW. '
-                    'Official half-year and round are retained; January announcements use the preceding award year. '
-                    'Refresh downloads the official winner archive and documented nomination pages, retaining validated fallback.'),
+        description='Japanese literary fiction. The winners list starts in 1935.',
+        limitation=(
+            'Nominations cover rounds 162 (second half of 2019) and 175 (first half of 2026). '
+            'January announcements count toward the previous award year. '
+            'You can search 12 works by English title. For the rest, use the Japanese title and author. '
+            'A later collection or expanded edition may have a different title.'
+        ),
     ),
     SourceInfo(
         key='naoki', display_name=naoki.AWARD_NAME, categories=naoki.CATEGORIES,
         identity_scopes=('work',), homepage_url=naoki.SOURCE_HOME_URL,
-        description='Official Naoki Prize winners and documented nominations for Japanese entertainment fiction.',
-        limitation=('Winner history begins in 1935. Nomination coverage is limited to round 175 (2026 first half). '
-                    'Two winning works have reviewed English title/name mappings; other entries require original Japanese identities. '
-                    'Multi-story citations remain intact; individual stories and translated collections are not inferred. '
-                    'No automatic translation or author-wide awards. Nominations appear unchecked for REVIEW. '
-                    'Official year and half are retained. Refresh keeps validated fallback on failure. '
-                    'The separate High School Students’ Naoki Prize is excluded.'),
+        description='Japanese popular fiction. The winners list starts in 1935.',
+        limitation=(
+            'Nominations cover round 175 (first half of 2026). '
+            'You can search 5 works by English title. For the rest, use the Japanese title and author. '
+            'Where the prize names several stories together, they share one entry. '
+            'The High School Students’ Naoki Prize is a separate award.'
+        ),
     ),
     SourceInfo(
         key='mao_dun', display_name=mao_dun.AWARD_NAME, categories=mao_dun.CATEGORIES,
         identity_scopes=('work',), homepage_url=mao_dun.SOURCE_HOME_URL,
-        description='Official Mao Dun Literature Prize novels, honorary awards and documented nominees.',
-        limitation=('Reviewed editions 1–11 (award years 1982–2023); actual award years are distinct from eligibility periods. '
-                    'Nominations are limited to edition 11 (2023). Two English winning-work mappings are reviewed; '
-                    'other entries require original Chinese identities. No automatic translation or author-wide awards. '
-                    'Honorary awards remain distinct and unchecked for REVIEW; nominees also start unchecked. '
-                    'Explicit awarded volumes, trilogies and revised editions require identity confirmation. '
-                    'New editions, nomination coverage and English mappings require a reviewed plugin update. '
-                    'Refresh downloads official records and retains validated fallback on failure.'),
+        description='Chinese novels from the first 11 editions of the Mao Dun Literature Prize (1982–2023).',
+        limitation=(
+            'The year shown is the award year. Nominations cover only the 11th edition (2023). '
+            'You can search 4 works by English title. For the rest, use the Chinese title and author. '
+            'Nominees and honorary awards start unchecked. Check the volume or edition before '
+            'saving a match for part of a trilogy or a revised text.'
+        ),
     ),
     SourceInfo(
         key='medicis', display_name=medicis.AWARD_NAME, categories=medicis.CATEGORIES,
         identity_scopes=('work',), homepage_url=medicis.SOURCE_HOME_URL,
-        description='Official Médicis French, foreign and essay winners and documented selected novels.',
-        limitation=('Winner history begins in 1958 (French), 1970 (foreign), and 1985 (essay); '
-                    'the official archive omits essay results for 1988 and 1993. Joint winners are retained. '
-                    'Candidate coverage is limited to the 2026 first selection: 18 French and 17 foreign novels, '
-                    'shown unchecked for REVIEW as Selected, with the actual selection round retained. '
-                    'One English title mapping is verified: The Mars Room / Rachel Kushner; other works require '
-                    'French source titles. No automatic translation, ordinal rank or author-wide awards. '
-                    'Specific volumes require confirmation. Refresh retains validated fallback; new selection rounds '
-                    'and mappings require a reviewed plugin update.'),
+        description='Prix Médicis winners in French fiction, foreign fiction and essays.',
+        limitation=(
+            'French winners start in 1958, foreign winners in 1970 and essays in 1985. '
+            'The archive skips essays for 1988 and 1993. It lists joint winners separately. '
+            'The first selection for 2026 includes 18 French and 17 foreign novels. '
+            'These appear as Selected and start unchecked. You can search 4 works by English title. '
+            'For other books, use the French title. Check the volume when the prize names one.'
+        ),
     ),
     SourceInfo(
         key='cwa_gold_dagger', display_name=cwa_gold_dagger.AWARD_NAME,
         categories=cwa_gold_dagger.CATEGORIES, identity_scopes=('work',),
         homepage_url=cwa_gold_dagger.SOURCE_HOME_URL,
-        description='Official main CWA Gold Dagger crime novels and its continuous Crossed Red Herrings predecessor.',
-        limitation=('Verified winner coverage is 1955–2026, combining the Gold archive, predecessor filter '
-                    'and the individual 2021 winner page omitted from the archive. Explicit Shortlisted, '
-                    'Longlisted and Highly Commended distinctions are REVIEW, unchecked; candidate history is partial. '
-                    'The undated Bluebird, Bluebird shortlist record is excluded; no year is guessed. '
-                    'Original credits are retained; the 1963 winner has a verified record-specific John le Carré alias. Other Daggers '
-                    '(including non-fiction and translation-specific awards) are excluded. '
-                    'Unpublished future-year results are not inferred. Refresh retains validated fallback on failure.'),
+        description='Crime Writers’ Association Gold Dagger winners and the earlier Crossed Red Herrings award.',
+        limitation=(
+            'Winners cover 1955–2026, including the 2021 winner listed on its own page. '
+            'Coverage of Shortlisted, Longlisted and Highly Commended books is partial. They start unchecked. '
+            'The undated shortlist entry for Bluebird, Bluebird is omitted. '
+            'The 1963 winner also matches John le Carré. Other Daggers are separate awards.'
+        ),
     ),
 )

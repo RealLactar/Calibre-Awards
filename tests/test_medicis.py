@@ -127,7 +127,6 @@ class MedicisTests(unittest.TestCase):
             self.assertEqual(len(m.lookup('The Mars Room', 'Rachel Kushner')), 1)
         self.assertEqual(path.read_bytes(), before)
         self.assertTrue(cache.source_refresh_pending('medicis'))
-        cache_control.prepare_source_lookup('medicis')
         with patch.object(m, '_fetch_html', side_effect=self.fetch):
             self.assertEqual(len(m.lookup('The Mars Room', 'Rachel Kushner')), 1)
         self.assertFalse(cache.source_refresh_pending('medicis'))

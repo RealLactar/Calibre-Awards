@@ -270,6 +270,22 @@ class SixIssueTests(unittest.TestCase):
         with patch.object(b,'_fetch_html',side_effect=lambda u:BH[u]):
             self.assertFalse(engine.lookup_awards('Nothing','Nobody',enabled_source_keys=['balrog']).diagnostics)
 
+    def test_incomplete_lookup_explains_missing_results(self):
+        failure = engine.SourceFailure('Example', 'TimeoutError', 'offline')
+        diagnostic = engine.SourceDiagnostic('Example', 'missing years')
+        for report in (engine.AwardLookupReport((), (failure,)),
+                       engine.AwardLookupReport((), (), (diagnostic,))):
+            labels, _ = render_actual_dialog(report)
+            self.assertTrue(any('available data' in text for text in labels))
+
+    def test_notes_appear_once_in_the_tooltip(self):
+        for details in ((), ('Joint winner',)):
+            result = replace(DR[0], notes='Joint winner', source_details=details)
+            _, box = render_actual_match_row(
+                engine.assess_award_result(result), result.work_title, result.work_author
+            )
+            self.assertEqual(box.setToolTip.call_args.args[0].count('Joint winner'), 1)
+
     def test_A5_actual_dialog_shows_failed_refresh_with_empty_and_matching_fallback(self):
         self.save_balrog()
         cache_control.refresh_award_source_cache('balrog')

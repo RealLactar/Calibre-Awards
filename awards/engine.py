@@ -59,6 +59,16 @@ class LookupProgress:
 def _source_update_diagnostic(source, slot):
     if isinstance(slot, SourceFailure):
         return None
+    # A missing status report must never discard a successful lookup.
+    try:
+        return _read_source_status(source)
+    except Exception as exc:
+        return SourceDiagnostic(
+            source.display_name, f'Could not check update status ({type(exc).__name__}).'
+        )
+
+
+def _read_source_status(source):
     messages = []
     coverage = getattr(source.lookup, 'coverage_diagnostic', None)
     if coverage is not None:
@@ -66,8 +76,10 @@ def _source_update_diagnostic(source, slot):
         if note:
             messages.append(note)
     if cache.source_refresh_pending(source.key):
-        messages.append('Requested refresh did not complete for all source data; retained data was used. '
-                        'The update remains pending and will be retried.')
+        messages.append(
+            'Requested refresh did not complete. Previously retained data was used. '
+            'The update remains pending until the next search.'
+        )
     return SourceDiagnostic(source.display_name, ' '.join(messages)) if messages else None
 
 
@@ -145,10 +157,7 @@ def _lookup_one_source(
         with cache.bind_lookup_budget(budget):
             return _lookup_one_source(source, title, author, series)
     try:
-        from .cache_control import prepare_source_lookup
-        prepare_source_lookup(source.key)
-        results = source.lookup(title, author, series=series)
-        return results
+        return source.lookup(title, author, series=series)
     except Exception as exc:
         # Isolate the source: other scheduled lookups still complete.
         return SourceFailure(

@@ -28,6 +28,10 @@ class NormalizeMaxQualifyingRankTests(unittest.TestCase):
         self.assertEqual(normalize_max_qualifying_rank(10), 10)
         self.assertEqual(normalize_max_qualifying_rank(100), 100)
 
+    def test_non_decimal_digits_and_overlong_values(self):
+        for text in ('²', '9' * 5000):
+            self.assertEqual(normalize_max_qualifying_rank(text), 5)
+
     def test_none_falls_back_to_default(self):
         self.assertEqual(normalize_max_qualifying_rank(None), 5)
 

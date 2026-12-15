@@ -199,9 +199,3 @@ def refresh_award_source_cache(source_key: str) -> bool:
         module = globals()[key]
         reset = pulitzer.mark_official_refresh_requested if key == 'pulitzer' else reset
         cache.try_reset_source_runtime(module, reset)
-
-
-def prepare_source_lookup(source_key):
-    """Retry pending entries in the background even if RAM contains fallback."""
-    # Retrieval guards reconsider pending requests on background workers.
-    return None

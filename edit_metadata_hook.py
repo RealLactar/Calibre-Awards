@@ -1,13 +1,9 @@
-# Isolated runtime hook for Calibre's undocumented single-book Edit Metadata UI.
-# Calibre does not offer Check Awards as a normal InterfaceAction inside that
-# window, so this module wraps MetadataSingleDialogBase.setupUi. Installed
-# Calibre source files are not modified. Undocumented dialog attributes used
-# here are the repair point if a future Calibre layout changes.
-#
-# Network lookup runs on a QThread; widgets stay on the GUI thread. This
-# module must not call Calibre DB APIs. Write-back updates Edit Metadata
-# custom-column widgets via setter() so Calibre's OK commits and Cancel
-# discards with the rest of the metadata edits.
+"""Add Check Awards to calibre's single-book editor.
+
+calibre has no public hook for this button. Keep the layout and widget
+access here so a change to the editor only needs fixing in one place.
+The worker receives plain strings. Only the GUI thread touches the editor.
+"""
 
 from functools import wraps
 import time
@@ -54,24 +50,18 @@ from qt.core import (
 
 BUTTON_OBJECT_NAME = 'calibre_awards_check_awards_button'
 _PATCH_ATTR = '_calibre_awards_setupui_patch'
-# Per-dialog: one lookup at a time. Stays True until the worker finishes,
-# including after the user cancels waiting.
+# Cancel stops waiting. The same editor stays busy until the worker exits.
 _RUNNING_ATTR = '_calibre_awards_lookup_running'
 _LATER_SEARCH_PROGRESS_DELAY_MS = 500
 
-# Process-level strong refs: a QThread Python wrapper can be collected while
-# the native thread is still running if nothing owns it. Cleanup removes
-# entries after finished.
+# Keep the Python wrappers alive even if the editor closes during a lookup.
 _ACTIVE_THREADS = set()
 _THREAD_CLEANUP_RECEIVER = None
 _FIRST_SEARCH_STARTED = False
 
 
 class _AwardLookupThread(QThread):
-    """Run awards.engine.lookup_awards() off the GUI thread.
-
-    Emits progress/results/errors for GUI objects. Does not touch widgets.
-    """
+    """Search in the background and send progress and results to the editor."""
 
     succeeded = pyqtSignal(object)
     failed = pyqtSignal(str)
@@ -85,7 +75,7 @@ class _AwardLookupThread(QThread):
         enabled_source_keys=(),
         max_qualifying_rank=DEFAULT_MAX_QUALIFYING_RANK,
     ):
-        # Intentionally unparented: must outlive the Edit Metadata dialog.
+        # Closing Edit Metadata must leave the worker alive.
         super().__init__(None)
         self._title = title
         self._author = author
@@ -118,12 +108,7 @@ class _AwardLookupThread(QThread):
 
 
 def _prepare_wrapping_label(label):
-    """Keep wrapped QLabel text from being clipped.
-
-    Word wrap uses Qt height-for-width. A Preferred vertical policy lets
-    the layout keep the single-line height and clip the extra lines.
-    Minimum vertical policy keeps the wrapped height.
-    """
+    """Let Qt reserve the full height of a wrapped label."""
     label.setWordWrap(True)
     label.setSizePolicy(
         QSizePolicy.Policy.Preferred,
@@ -141,8 +126,6 @@ class _LookupProgressDialog(QDialog):
         super().__init__(parent)
         self.setWindowTitle('Calibre Awards')
         self.setModal(True)
-        # Title-bar close is off so Cancel is the only waiting-time escape.
-        # closeEvent still ignores while _waiting: one cancel path, not two.
         self.setWindowFlag(Qt.WindowType.WindowCloseButtonHint, False)
         self._waiting = True
         self._canceled = False
@@ -154,7 +137,7 @@ class _LookupProgressDialog(QDialog):
         layout.setSizeConstraint(QVBoxLayout.SizeConstraint.SetMinimumSize)
 
         if show_first_search_warning:
-            heading = QLabel('FIRST AWARD SEARCH THIS SESSION', self)
+            heading = QLabel('First award search this session', self)
             heading_font = QFont(heading.font())
             heading_font.setBold(True)
             heading.setFont(heading_font)
@@ -162,13 +145,13 @@ class _LookupProgressDialog(QDialog):
             layout.addWidget(_prepare_wrapping_label(heading))
 
             intro = QLabel(
-                'Award data must be loaded from several websites.', self
+                'Checking the award sources you selected.', self
             )
             layout.addWidget(_prepare_wrapping_label(intro))
 
             warning = QLabel(
-                'This first search may take 10-20 seconds, and longer if an '
-                'award website is responding slowly.',
+                'The first search can take a while, especially if an award '
+                'website is slow to respond.',
                 self,
             )
             warning_font = QFont(warning.font())
@@ -178,8 +161,7 @@ class _LookupProgressDialog(QDialog):
             layout.addWidget(_prepare_wrapping_label(warning))
 
             later = QLabel(
-                'Progress is shown below. Later searches this session '
-                'should be much faster.',
+                'Later searches can reuse the data already loaded.',
                 self,
             )
             layout.addWidget(_prepare_wrapping_label(later))
@@ -258,13 +240,15 @@ class _LookupProgressDialog(QDialog):
             # Queued progress can arrive after the progress dialog is gone.
             pass
 
-    def cancel_waiting(self):
-        """Stop displaying this lookup without stopping the worker.
+    def reject(self):
+        # Esc normally hides a QDialog without going through the Cancel button.
+        if self._waiting:
+            self.cancel_waiting()
+        else:
+            super().reject()
 
-        Cancel means the user no longer wants progress, selection, or error
-        UI. The QThread and in-flight urllib requests continue until they
-        finish. The dialog running flag stays set until handle_finished.
-        """
+    def cancel_waiting(self):
+        """Dismiss the search and ignore its results while requests finish."""
         if self._canceled or not self._waiting:
             return
         self._canceled = True
@@ -287,7 +271,6 @@ class _LookupProgressDialog(QDialog):
         self.close()
 
     def closeEvent(self, event):
-        # While waiting, ignore close so Cancel stays the only escape path.
         if self._waiting:
             event.ignore()
             return
@@ -295,12 +278,7 @@ class _LookupProgressDialog(QDialog):
 
 
 class _LookupUiReceiver(QObject):
-    """GUI-thread receiver for lookup results; parented to Edit Metadata.
-
-    _canceled (user no longer waiting) is independent of worker finish.
-    A canceled lookup still runs to completion; handle_finished then
-    clears the running flag and re-enables Check Awards.
-    """
+    """Show results only while the editor still holds the book we searched."""
 
     def __init__(
         self,
@@ -312,12 +290,28 @@ class _LookupUiReceiver(QObject):
         progress_dialog=None,
     ):
         super().__init__(parent)
+        self._book_id = getattr(parent, 'book_id', None)
         self._button = button
         self._lookup_title = lookup_title
         self._lookup_author = lookup_author
         self._lookup_series = lookup_series
         self._progress = progress_dialog
         self._canceled = False
+
+    def _still_current(self, dialog):
+        # The editor can switch books before the delayed progress window opens.
+        # Two editions can have the same title, author and series.
+        if self._canceled or dialog is None:
+            return False
+        try:
+            return (
+                getattr(dialog, 'book_id', None) == self._book_id
+                and _lookup_inputs(dialog) == (
+                    self._lookup_title, self._lookup_author, self._lookup_series
+                )
+            )
+        except (AttributeError, RuntimeError):
+            return False
 
     def mark_canceled(self):
         self._canceled = True
@@ -336,7 +330,7 @@ class _LookupUiReceiver(QObject):
             return
         self._close_progress()
         dialog = self.parent()
-        if dialog is None:
+        if not self._still_current(dialog):
             return
         try:
             template = _award_output_template()
@@ -346,7 +340,6 @@ class _LookupUiReceiver(QObject):
             status_text = _writeback_status_text(
                 dialog, can_write=write_enabled
             )
-            # Display assessments and default selections; write-back is opt-in.
             selection = AwardSelectionDialog(
                 dialog,
                 report,
@@ -357,13 +350,17 @@ class _LookupUiReceiver(QObject):
                 write_enabled=write_enabled,
                 lookup_series=self._lookup_series,
             )
-            if selection.exec() != QDialog.DialogCode.Accepted:
-                return
+            try:
+                if selection.exec() != QDialog.DialogCode.Accepted:
+                    return
+                if not self._still_current(dialog):
+                    return
+                selected = selection.selected_assessments()
+            finally:
+                selection.deleteLater()
             try:
                 writeback_status = _apply_selected_award_writeback(
-                    dialog,
-                    selection.selected_assessments(),
-                    template,
+                    dialog, selected, template,
                 )
             except RuntimeError:
                 raise
@@ -387,7 +384,7 @@ class _LookupUiReceiver(QObject):
             return
         self._close_progress()
         dialog = self.parent()
-        if dialog is None:
+        if not self._still_current(dialog):
             return
         try:
             error_dialog(
@@ -481,7 +478,7 @@ def _find_custom_widget(dialog, lookup_name):
 
 
 def _lookup_title(dialog):
-    # Read the live editor so pending edits participate without committing them.
+    # Read from the widget so unsaved changes count.
     widget = _find_custom_widget(dialog, prefs['lookup_title_field'])
     if is_lookup_title_column(getattr(widget, 'col_metadata', None)):
         getter = getattr(widget, 'getter', None)
@@ -489,7 +486,7 @@ def _lookup_title(dialog):
             try:
                 value = getter()
             except Exception:
-                # An unavailable custom editor must not block ordinary lookup.
+                # A missing or incompatible column falls back to Title.
                 value = None
             if isinstance(value, str) and value.strip():
                 return value.strip()
@@ -498,8 +495,7 @@ def _lookup_title(dialog):
 
 
 def _widget_is_eligible_writeback_target(widget, lookup_name):
-    # Restrict to widgets that can hold a tag-like list without fighting
-    # Calibre's comma-split display. Unsupported column types are skipped.
+    # Names and tags use different separators in calibre.
     if widget is None or _widget_lookup_name(widget) != lookup_name:
         return False
     if not callable(getattr(widget, 'getter', None)):
@@ -618,7 +614,7 @@ def _apply_selected_award_writeback(dialog, selected_assessments, template):
         prepared = prepare_append_award_values(existing, new_values)
 
     if prepared.values != existing:
-        # Widget only; Calibre OK commits, Cancel discards with other edits.
+        # Leave saving and discarding changes to calibre’s OK and Cancel buttons.
         widget.setter(prepared.values)
         if mode == 'replace':
             count = len(prepared.values)
@@ -639,17 +635,17 @@ def _apply_selected_award_writeback(dialog, selected_assessments, template):
 
 
 def _enabled_lookup_source_keys():
-    """Return enabled executable source keys.
-
-    The same tuple decides whether Check Awards is shown and which sources
-    a lookup may start.
-    """
-    # Resolve prefs here. The engine gets an explicit tuple; sources do not
-    # read plugin preferences themselves.
+    """Use the same selection for the button and the search."""
     return compute_enabled_source_keys(
         tuple(source.key for source in AWARD_SOURCES),
         prefs['disabled_source_keys'],
     )
+
+
+def _lookup_inputs(dialog):
+    author = authors_to_string(dialog.authors.current_val)
+    series = dialog.series.current_val
+    return (_lookup_title(dialog), (author or '').strip(), (series or '').strip())
 
 
 def _start_award_lookup(dialog, button):
@@ -658,9 +654,7 @@ def _start_award_lookup(dialog, button):
         return
 
     enabled_keys = _enabled_lookup_source_keys()
-    # Empty tuple means none. Do not coerce to None (None means all sources).
-    # No worker or network activity in this case.
-    # Still reached if Preferences changes while Edit Metadata stays open.
+    # Preferences may have changed since the editor opened.
     if enabled_keys == ():
         info_dialog(
             dialog,
@@ -671,14 +665,7 @@ def _start_award_lookup(dialog, button):
         )
         return
 
-    lookup_title = _lookup_title(dialog)
-    author = authors_to_string(dialog.authors.current_val)
-    # Optional series is passed through the common lookup interface.
-    # Work-only sources accept it but do not use it for matching; series-aware
-    # sources such as Hugo may use it for series identity.
-    series = dialog.series.current_val
-    lookup_author = ('' if author is None else str(author)).strip()
-    lookup_series = ('' if series is None else str(series)).strip()
+    lookup_title, lookup_author, lookup_series = _lookup_inputs(dialog)
 
     is_first_search = not _FIRST_SEARCH_STARTED
     _FIRST_SEARCH_STARTED = True
@@ -714,9 +701,12 @@ def _start_award_lookup(dialog, button):
 
     thread.progress.connect(progress.handle_progress)
     progress.waiting_canceled.connect(receiver.mark_canceled)
+    dialog.finished.connect(progress.cancel_waiting)
     thread.succeeded.connect(receiver.handle_succeeded)
     thread.failed.connect(receiver.handle_failed)
     thread.finished.connect(receiver.handle_finished)
+    thread.finished.connect(progress.deleteLater)
+    thread.finished.connect(receiver.deleteLater)
     thread.finished.connect(cleanup.handle_finished)
 
     _ACTIVE_THREADS.add(thread)
@@ -748,11 +738,7 @@ def _inject_check_awards_button(dialog):
 
 
 def install_edit_metadata_hook():
-    """Wrap MetadataSingleDialogBase.setupUi once; safe to call repeatedly.
-
-    Repeated wrapping would nest patches. After the original setupUi, inject
-    Check Awards if the dialog exposes the expected button-box layout.
-    """
+    """Add the button once, even if calibre initializes the plugin again."""
     original = MetadataSingleDialogBase.setupUi
     if getattr(original, _PATCH_ATTR, False):
         return

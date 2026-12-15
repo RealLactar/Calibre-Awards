@@ -38,6 +38,21 @@ def _source(key: str, display_name: str, lookup) -> AwardSource:
 
 
 class EngineSourceIsolationTests(unittest.TestCase):
+    def test_status_failure_preserves_results(self):
+        def lookup(*args, **kwargs):
+            return [_result()]
+
+        def unavailable():
+            raise RuntimeError('cache reset')
+
+        lookup.coverage_diagnostic = unavailable
+        report = _lookup_awards_from_sources(
+            'Beloved', 'Toni Morrison', [_source('test', 'Test', lookup)]
+        )
+        self.assertEqual([a.result for a in report.assessments], [_result()])
+        self.assertFalse(report.failures)
+        self.assertIn('update status', report.diagnostics[0].message)
+
     def test_all_registered_sources_are_attempted(self):
         attempted: list[str] = []
         lock = threading.Lock()

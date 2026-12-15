@@ -1,8 +1,4 @@
-"""Calibre-free normalization for the explicit ordinal rank cutoff preference.
-
-This helper is for persisted/user-facing values. Qualification APIs validate
-strictly and do not call it.
-"""
+"""Read the rank preference. The qualifier validates its own inputs separately."""
 
 DEFAULT_MAX_QUALIFYING_RANK = 5
 MIN_MAX_QUALIFYING_RANK = 1
@@ -10,13 +6,7 @@ MAX_MAX_QUALIFYING_RANK = 100
 
 
 def normalize_max_qualifying_rank(value) -> int:
-    """Return a cutoff in 1..100, or DEFAULT_MAX_QUALIFYING_RANK.
-
-    Accepted: int 1..100, and a clean integer string such as "10" in that
-    range (JSONConfig may store numbers as strings). Bool is not an int.
-    None, garbage, 0, 101, and other out-of-range values fall back to 5.
-    Out-of-range values are not clamped to the nearest bound.
-    """
+    """Accept whole numbers from 1 to 100, including values saved as strings."""
     if isinstance(value, bool) or value is None:
         return DEFAULT_MAX_QUALIFYING_RANK
     if isinstance(value, int):
@@ -26,9 +16,13 @@ def normalize_max_qualifying_rank(value) -> int:
     if isinstance(value, str):
         text = value.strip()
         digits = text[1:] if text.startswith('-') else text
-        if not text or not digits.isdigit():
+        if not text or not digits.isdecimal():
             return DEFAULT_MAX_QUALIFYING_RANK
-        parsed = int(text)
+        try:
+            parsed = int(text)
+        except ValueError:
+            # Python limits the length of decimal strings it will convert.
+            return DEFAULT_MAX_QUALIFYING_RANK
         if MIN_MAX_QUALIFYING_RANK <= parsed <= MAX_MAX_QUALIFYING_RANK:
             return parsed
         return DEFAULT_MAX_QUALIFYING_RANK

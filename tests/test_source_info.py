@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import json
+from pathlib import Path
 import unittest
 from urllib.parse import urlparse
 from unittest.mock import patch
@@ -133,6 +135,15 @@ class SourceInfoRegistryConsistencyTests(unittest.TestCase):
             tuple(source.display_name for source in AWARD_SOURCES),
         )
         self.assertEqual(len(SOURCE_INFOS), len(AWARD_SOURCES))
+
+    def test_english_title_counts_match_the_bundled_lists(self):
+        data = Path(__file__).resolve().parents[1] / 'awards' / 'data'
+        for key in ('akutagawa', 'naoki', 'mao_dun', 'medicis'):
+            with self.subTest(key=key):
+                records = json.loads((data / f'{key}_mappings.json').read_text(encoding='utf-8'))
+                if isinstance(records, dict):
+                    records = records['mappings']
+                self.assertIn(f'search {len(records)} works by English title', _info(key).limitation)
 
     def test_keys_are_unique(self):
         keys = [info.key for info in SOURCE_INFOS]

@@ -24,11 +24,7 @@ from qt.core import (
 
 
 class AwardSelectionDialog(QDialog):
-    """Review matched assessments; write-back happens only after accept.
-
-    Qualification supplies the default checkbox state. The user still chooses
-    which rows to write. This dialog does not rewrite qualification decisions.
-    """
+    """Let the reader change the suggested selections before writing awards."""
 
     def __init__(
         self,
@@ -70,6 +66,10 @@ class AwardSelectionDialog(QDialog):
 
         if report.assessments:
             status_message = status_text
+        elif report.failures or getattr(report, 'diagnostics', ()):
+            status_message = (
+                'No matches in the available data. See the source details below.'
+            )
         else:
             status_message = (
                 'No matching award records were found. Nothing will be changed.'
@@ -166,7 +166,6 @@ class _AwardMatchRow(QWidget):
         lookup_series='',
     ):
         QWidget.__init__(self, parent)
-        # Keep the engine's qualification decision; the checkbox is only UI.
         self.assessment = assessment
         layout = QVBoxLayout()
         layout.setContentsMargins(0, 0, 0, 8)
@@ -174,11 +173,9 @@ class _AwardMatchRow(QWidget):
 
         result = assessment.result
         formatted = format_award_result(result, template)
-        self.checkbox = QCheckBox(formatted, self)
-        # QUALIFIES is the default checked recommendation unless identity
-        # confirmation is required. When write-back selection is enabled,
-        # REVIEW / DOES_NOT_QUALIFY rows are not forbidden; disabled
-        # write-back disables the checkboxes.
+        # Qt treats a single ampersand as a keyboard shortcut.
+        self.checkbox = QCheckBox(formatted.replace('&', '&&'), self)
+        # A possible author match always needs the reader's confirmation.
         confirmation_required = (
             getattr(result, 'identity_confirmation_required', False) is True
         )
@@ -199,6 +196,8 @@ class _AwardMatchRow(QWidget):
         details.extend(match_row_scope_lines(result, lookup_title, lookup_author, lookup_series))
         details.extend(detail for detail in (getattr(result, 'source_details', ()) or ())
                        if isinstance(detail, str) and detail.strip())
+        if result.notes and result.notes.strip():
+            details.append(result.notes.strip())
         decision_name = assessment.qualification.decision.name
         reason = (assessment.qualification.reason or '').strip()
         details.append(f'{decision_name} - {reason}' if reason else decision_name)
@@ -216,8 +215,7 @@ class _AwardMatchRow(QWidget):
             _apply_possible_author_match_style(warn)
             layout.addWidget(warn)
 
-        # Keep the actionable review state visible, but routine provenance,
-        # scope captions and qualification prose belong in the row tooltip.
+        # Show review flags even when the reader never opens the tooltip.
         if assessment.qualification.decision is not QualificationDecision.QUALIFIES:
             decision = QLabel(decision_name.replace('_', ' '), self)
             decision.setTextFormat(Qt.PlainText)

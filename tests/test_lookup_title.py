@@ -73,3 +73,83 @@ class LookupTitleTests(unittest.TestCase):
         }
         choices = self.helpers['_eligible_fields'](fields, self.helpers['is_lookup_title_column'])
         self.assertEqual(choices, [('#original', 'Original title')])
+
+
+class LookupLifetimeTests(unittest.TestCase):
+    def setUp(self):
+        class Receiver:
+            def __init__(self, parent):
+                self._parent = parent
+
+            def parent(self):
+                return self._parent
+
+        self.dialog = SimpleNamespace(
+            title=SimpleNamespace(current_val='A book'), book_id=21,
+            authors=SimpleNamespace(current_val=['A writer']),
+            series=SimpleNamespace(current_val=''),
+        )
+        tree = ast.parse((ROOT / 'edit_metadata_hook.py').read_text(encoding='utf-8'))
+        tree.body = [node for node in tree.body if
+                     isinstance(node, (ast.ClassDef, ast.FunctionDef)) and node.name in
+                     {'_lookup_inputs', '_LookupUiReceiver', '_LookupProgressDialog'}]
+        self.selection = Mock()
+        self.write = Mock(return_value='')
+        self.error = Mock()
+        namespace = dict(
+            QObject=Receiver, QDialog=SimpleDialog, pyqtSignal=Mock(),
+            authors_to_string=' & '.join, _lookup_title=lambda d: d.title.current_val,
+            _award_output_template=Mock(), _writeback_can_write=Mock(return_value=True),
+            _writeback_status_text=Mock(), AwardSelectionDialog=self.selection,
+            _apply_selected_award_writeback=self.write, error_dialog=self.error,
+        )
+        exec(compile(tree, 'edit_metadata_hook.py', 'exec'), namespace)
+        self.progress_class = namespace['_LookupProgressDialog']
+        self.receiver = namespace['_LookupUiReceiver'](
+            Mock(), 'A book', 'A writer', '', self.dialog, Mock()
+        )
+        self.report = SimpleNamespace(assessments=('award',))
+        self.selection.return_value.exec.return_value = 1
+
+    def test_same_book_can_accept_results(self):
+        self.receiver.handle_succeeded(self.report)
+        self.write.assert_called_once()
+
+    def test_different_edition_with_identical_metadata(self):
+        self.dialog.book_id += 1
+        self.receiver.handle_succeeded(self.report)
+        self.receiver.handle_failed('offline')
+        self.selection.assert_not_called()
+        self.error.assert_not_called()
+
+    def test_edited_search_inputs_suppress_results(self):
+        for field, value in (('title', 'Other'), ('authors', ['Other']), ('series', 'Other')):
+            widget = getattr(self.dialog, field)
+            before, widget.current_val = widget.current_val, value
+            self.receiver.handle_succeeded(self.report)
+            widget.current_val = before
+        self.selection.assert_not_called()
+
+    def test_recheck_after_the_selection_dialog(self):
+        def accept():
+            self.dialog.book_id += 1
+            return 1
+
+        self.selection.return_value.exec.side_effect = accept
+        self.receiver.handle_succeeded(self.report)
+        self.selection.assert_called_once()
+        self.write.assert_not_called()
+
+    def test_escape_discards_results(self):
+        progress = Mock(_waiting=True, _canceled=False)
+        progress.waiting_canceled.emit.side_effect = self.receiver.mark_canceled
+        progress.cancel_waiting.side_effect = lambda: self.progress_class.cancel_waiting(progress)
+        self.progress_class.reject(progress)
+        self.receiver.handle_succeeded(self.report)
+        self.receiver.handle_failed('offline')
+        self.selection.assert_not_called()
+        self.error.assert_not_called()
+
+
+class SimpleDialog:
+    DialogCode = SimpleNamespace(Accepted=1)

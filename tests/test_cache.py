@@ -55,6 +55,38 @@ class CacheTestCase(unittest.TestCase):
         cache.set_cache_directory(self.cache_dir)
 
 
+class DamagedCacheTests(CacheTestCase):
+    def test_invalid_json_is_a_miss_for_archives_and_entries(self):
+        self._configure()
+        entry = cache._entry_cache_path(self.cache_dir, 'hugo', 'year', '2023')
+        entry.parent.mkdir(parents=True)
+        for data in (b'\xff', b'[' * 5000 + b']' * 5000):
+            (self.cache_dir / 'nebula.json').write_bytes(data)
+            entry.write_bytes(data)
+            self.assertIsNone(cache.load_source_cache('nebula', 1))
+            self.assertIsNone(cache.load_cache_entry('hugo', 'year', '2023', 1))
+
+    def test_boolean_format_version_is_invalid(self):
+        self._configure()
+        _save()
+        path = self.cache_dir / 'nebula.json'
+        payload = json.loads(path.read_bytes())
+        payload['cache_format_version'] = True
+        path.write_text(json.dumps(payload), encoding='utf-8')
+        self.assertIsNone(cache.load_source_cache('nebula', 1))
+
+    def test_utc_conversion_out_of_range(self):
+        self.assertFalse(cache.cache_is_fresh({
+            'generated_at': '0001-01-01T00:00:00+01:00', 'ttl_seconds': 3600,
+        }))
+
+    def test_expiry_out_of_range(self):
+        for ttl in (10 ** 80, 3600):
+            self.assertFalse(cache.cache_is_fresh({
+                'generated_at': '9999-12-31T23:59:59Z', 'ttl_seconds': ttl,
+            }))
+
+
 class CacheConfigurationTests(CacheTestCase):
     def test_unconfigured_load_is_none(self):
         self.assertIsNone(cache.load_source_cache('nebula', 1))

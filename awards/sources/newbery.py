@@ -985,10 +985,9 @@ def _load_historical_fallback():
 
 
 def _coverage_diagnostic():
-    if (
-        _listing_records_cache is not None
-        and max(r.award_year for r in _listing_records_cache) < ARCHIVE_MAX_YEAR
-    ):
+    # Refresh can replace the cache while another lookup reads its status.
+    records = _listing_records_cache
+    if records and max(r.award_year for r in records) < ARCHIVE_MAX_YEAR:
         return (
             'Incomplete Newbery coverage: retained historical 1930–2023 fallback; '
             'the 2024–2026 update did not complete.'

@@ -1,18 +1,11 @@
-# Build a clean Calibre Awards ZIP from an explicit runtime allowlist, then
-# install that exact ZIP with calibre-customize -a.
-# Filter SyntaxWarning noise from unrelated installed plugins only.
-# Never suppress warnings from calibre_awards itself.
-# Preserve calibre-customize's exit code.
+# Package the plugin, install it and return the installer's exit code.
 
 Set-StrictMode -Version Latest
 $ErrorActionPreference = 'Stop'
 
 Set-Location -LiteralPath $PSScriptRoot
 
-# Runtime allowlist: only these files and directories ship in the public ZIP.
-# Add a new runtime module or resource here when install-time code needs it.
-# Tests, README, AGENTS.md, and this script stay off the list so later
-# development files cannot leak into a release.
+# Include only files calibre needs at runtime.
 $RuntimeRootFiles = @(
     '__init__.py',
     'ui.py',
@@ -153,14 +146,13 @@ try {
         Remove-Item -LiteralPath $zipPath -Force
     }
 
-    $stageForPython = $stage.Replace('\', '/')
-    $zipForPython = $zipPath.Replace('\', '/')
+    # Pass paths as arguments so apostrophes in folder names stay literal.
     python -c @"
 import os
+import sys
 import zipfile
 
-src = r'$stageForPython'
-dest = r'$zipForPython'
+src, dest = sys.argv[1:]
 with zipfile.ZipFile(dest, 'w', zipfile.ZIP_DEFLATED) as zf:
     for root, dirs, files in os.walk(src):
         dirs[:] = [d for d in dirs if d != '__pycache__' and not d.startswith('.')]
@@ -170,7 +162,7 @@ with zipfile.ZipFile(dest, 'w', zipfile.ZIP_DEFLATED) as zf:
             path = os.path.join(root, name)
             arc = os.path.relpath(path, src).replace(os.sep, '/')
             zf.write(path, arc)
-"@
+"@ $stage $zipPath
     if ($LASTEXITCODE -ne 0) {
         throw "Failed to write $zipName"
     }
@@ -181,7 +173,7 @@ with zipfile.ZipFile(dest, 'w', zipfile.ZIP_DEFLATED) as zf:
     $ErrorActionPreference = 'Continue'
     $calibreCustomize = (Get-Command calibre-customize -ErrorAction Stop).Source
     $process = Start-Process -FilePath $calibreCustomize `
-        -ArgumentList '-a', $zipPath `
+        -ArgumentList '-a', ('"{0}"' -f $zipPath) `
         -WorkingDirectory $PSScriptRoot `
         -RedirectStandardOutput $stdoutFile `
         -RedirectStandardError $stderrFile `

@@ -190,12 +190,8 @@ def load_source_cache(
         return None
     path = _cache_path(directory, source_key)
     try:
-        raw = path.read_text(encoding='utf-8')
-    except OSError:
-        return None
-    try:
-        payload = json.loads(raw)
-    except json.JSONDecodeError:
+        payload = json.loads(path.read_text(encoding='utf-8'))
+    except (OSError, ValueError, RecursionError):
         return None
     return _observe_payload(_validated_payload(payload, source_key, source_cache_version))
 
@@ -274,12 +270,8 @@ def load_cache_entry(
     if path is None:
         return None
     try:
-        raw = path.read_text(encoding='utf-8')
-    except OSError:
-        return None
-    try:
-        payload = json.loads(raw)
-    except json.JSONDecodeError:
+        payload = json.loads(path.read_text(encoding='utf-8'))
+    except (OSError, ValueError, RecursionError):
         return None
     return _observe_payload(_validated_keyed_payload(
         payload,
@@ -439,7 +431,10 @@ def cache_is_fresh(payload: dict, *, now: datetime | None = None) -> bool:
     current = _require_utc_datetime(now, field_name='now') if now is not None else (
         datetime.now(timezone.utc)
     )
-    return current < generated + timedelta(seconds=ttl)
+    try:
+        return current < generated + timedelta(seconds=ttl)
+    except OverflowError:
+        return False
 
 
 def _configured_directory() -> Path | None:
@@ -581,11 +576,11 @@ def _parse_generated_at(value) -> datetime | None:
         text = text[:-1] + '+00:00'
     try:
         parsed = datetime.fromisoformat(text)
-    except ValueError:
+        if parsed.tzinfo is None:
+            return None
+        return parsed.astimezone(timezone.utc)
+    except (ValueError, OverflowError):
         return None
-    if parsed.tzinfo is None:
-        return None
-    return parsed.astimezone(timezone.utc)
 
 
 def _cache_path(directory: Path, source_key: str) -> Path:
@@ -739,7 +734,8 @@ def _validated_payload(
         return None
     if set(payload) != _ENVELOPE_FIELDS:
         return None
-    if payload.get('cache_format_version') != CACHE_FORMAT_VERSION:
+    version = payload.get('cache_format_version')
+    if not _is_usable_version(version) or version != CACHE_FORMAT_VERSION:
         return None
     if payload.get('source_key') != source_key:
         return None
@@ -785,7 +781,8 @@ def _validated_keyed_payload(
         return None
     if set(payload) != _KEYED_ENVELOPE_FIELDS:
         return None
-    if payload.get('cache_format_version') != CACHE_FORMAT_VERSION:
+    version = payload.get('cache_format_version')
+    if not _is_usable_version(version) or version != CACHE_FORMAT_VERSION:
         return None
     if payload.get('source_key') != source_key:
         return None
@@ -850,7 +847,7 @@ def _read_refresh_targets(source_key):
         if not isinstance(targets, list) or not all(isinstance(t, str) for t in targets):
             return set()
         return set(targets)
-    except (OSError, ValueError, TypeError, KeyError):
+    except (OSError, ValueError, TypeError, KeyError, RecursionError):
         return set()
 
 
@@ -945,7 +942,7 @@ def _refresh_generation(source_key):
         return _memory_refresh_generations.get(source_key)
     try:
         return json.loads(_refresh_path(directory, source_key).read_text(encoding='utf-8')).get('generation')
-    except (OSError, ValueError, AttributeError):
+    except (OSError, ValueError, AttributeError, RecursionError):
         return None
 
 

@@ -8,17 +8,14 @@ from calibre_plugins.calibre_awards.supported_sources_dialog import (
 
 
 class CalibreAwardsAction(InterfaceAction):
-    """Toolbar/menu action for Supported Award Sources help.
-
-    Check Awards is injected into the single-book Edit Metadata dialog by
-    edit_metadata_hook, not by this action.
-    """
+    """Open the source list from the toolbar or menu."""
 
     name = 'Calibre Awards'
     action_spec = ('Calibre Awards', None, 'Show supported award sources', None)
 
     def genesis(self):
-        icon = get_icons('images/calibre_awards.png', 'Calibre Awards')
+        # calibre supplies get_icons when it imports the plugin ZIP.
+        icon = get_icons('images/calibre_awards.png', 'Calibre Awards')  # noqa: F821
         self.qaction.setIcon(icon)
         menuless = getattr(self, 'menuless_qaction', None)
         if menuless is not None:
@@ -26,13 +23,11 @@ class CalibreAwardsAction(InterfaceAction):
         self.qaction.triggered.connect(self.show_supported_sources)
 
     def initialization_complete(self):
-        # Install after Calibre's GUI exists; the wrapper is idempotent.
         install_edit_metadata_hook()
         self._configure_award_cache()
 
     def _configure_award_cache(self):
-        # Persistent archives live beside plugin prefs, not in the plugin ZIP.
-        # Failure here must not prevent Check Awards (RAM-only fallback).
+        # Searches still work in memory if the cache directory is unavailable.
         try:
             from calibre.utils.config import config_dir
             from calibre_plugins.calibre_awards.awards.cache import (
