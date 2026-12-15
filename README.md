@@ -1,6 +1,6 @@
 # Calibre Awards
 
-**1.0.0** · Release candidate
+**1.0.0** · December 15, 2026
 
 Open a book in calibre’s **Edit metadata** window and click **Check Awards**.
 You’ll see which prizes the book won and where it made a shortlist or appeared
@@ -15,7 +15,7 @@ it came from and why the plugin selected it.
 Calibre Awards runs on calibre 6.0 or later on Windows, macOS and Linux.
 You don’t need any extra Python packages.
 
-1. Download the plugin ZIP, `Calibre-Awards-1.0.0.zip`. Leave it zipped.
+1. Download [Calibre-Awards-1.0.0.zip](https://raw.githubusercontent.com/RealLactar/Calibre-Awards/main/dist/Calibre-Awards-1.0.0.zip) and leave it zipped.
    GitHub’s **Download ZIP** contains the source tree and won’t install as a plugin.
 2. In calibre, open **Preferences → Plugins → Load plugin from file**.
 3. Select the ZIP and restart calibre.
