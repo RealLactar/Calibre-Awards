@@ -1,8 +1,5 @@
-"""Official Romantic Novelists' Association RoNA source.
-
-Winners come from the server-rendered /past-winners archive. Shortlists
-come from official RNA news announcements from 2018 onward. Industry,
-Joan Hessayon, Elizabeth Goudge, and person/service honors are excluded.
+"""Read Romantic Novelists’ Association winners from /past-winners and shortlists from
+the news archive.
 """
 
 from __future__ import annotations
@@ -276,7 +273,7 @@ _CATEGORY_MATCH_ALIASES = {
     ),
 }
 
-# MATCH-ONLY. Does not rewrite stored or emitted author credits.
+# Use these aliases for matching and keep the published credit.
 # 2025 Historical Winner: the winner announcement credits
 # "Elena Collins (Judy Leigh)" while the Winners Archive credits
 # "Elena Collins". Overlay/lookup identity uses this exact pair only.
@@ -1690,9 +1687,7 @@ def _combine_all_records(
     return tuple(_dedupe_records(_merge_status(combined)))
 
 
-# ---------------------------------------------------------------------------
 # Cache / RAM
-# ---------------------------------------------------------------------------
 
 _winners_cache: tuple[_ParsedRecord, ...] | None = None
 _news_index_cache: _NewsIndex | None = None
@@ -2146,7 +2141,6 @@ def lookup(title: str, author: str, series: str | None = None) -> list[AwardResu
     return matches
 
 
-# Coordinate RAM freshness and explicit refresh on retrieval workers.
 import sys as _runtime_sys
 from ..cache import source_runtime_guard as _runtime_guard
 lookup = _runtime_guard(_runtime_sys.modules[__name__], lookup)

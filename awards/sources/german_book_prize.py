@@ -1,11 +1,7 @@
-"""Deutscher Buchpreis official HTML source.
+"""Look up Deutscher Buchpreis winners and shortlisted titles.
 
-Historical facts come from /archiv/jahr/YYYY/. Current-year facts prefer that
-archive page when it exists; otherwise /nominiert/. Longlist is ignored.
-
-Parsed facts are persisted as keyed cache entries: one archive-index payload
-and one payload per award year. Historical years reuse stale disk without
-claiming the shared refresh slot. Current year may optionally refresh.
+The archive has a page for each year. Until this year’s page appears,
+use /nominiert/. Cache the index and each year separately.
 """
 
 from __future__ import annotations
@@ -167,7 +163,7 @@ def _utc_now() -> datetime:
 
 
 def _current_calendar_year() -> int:
-    """UTC calendar year. Tests may patch _utc_now or this helper."""
+    """Use UTC so the year changes at the same time for every lookup."""
     return _utc_now().year
 
 
@@ -196,10 +192,6 @@ def _year_entry_key(year: int) -> str:
 def _classes(attr: dict[str, str]) -> set[str]:
     return {part for part in attr.get('class', '').split() if part}
 
-
-# ---------------------------------------------------------------------------
-# HTTP
-# ---------------------------------------------------------------------------
 
 def _read_response_body(response) -> str:
     return response.read().decode('utf-8', errors='replace')
@@ -261,9 +253,7 @@ def _reset_runtime_state() -> None:
         _year_records_cache.clear()
 
 
-# ---------------------------------------------------------------------------
 # Official identity and URLs
-# ---------------------------------------------------------------------------
 
 def _require_official_identity(html: str, *, page_kind: str) -> None:
     folded = html.casefold()
@@ -308,9 +298,7 @@ def _source_url_is_nominiert(source_url: str) -> bool:
     return source_url == CURRENT_NOMINEES_URL
 
 
-# ---------------------------------------------------------------------------
 # Archive-index discovery
-# ---------------------------------------------------------------------------
 
 class _ArchiveIndexParser(HTMLParser):
     """Collect unique /archiv/jahr/YYYY/ links, ignoring fragments and chrome."""
@@ -388,9 +376,7 @@ def _validate_discovered_years(
         )
 
 
-# ---------------------------------------------------------------------------
 # Year-page / nominees HTML parser
-# ---------------------------------------------------------------------------
 
 class _PrizePageParser(HTMLParser):
     """Parse Winner/Shortlist facts from an official year or nominees page.
@@ -908,9 +894,7 @@ def parse_nominiert_page(
     return tuple(records)
 
 
-# ---------------------------------------------------------------------------
 # Acquisition
-# ---------------------------------------------------------------------------
 
 def _completed_years(current_year: int) -> tuple[int, ...]:
     return tuple(range(ARCHIVE_MIN_YEAR, current_year))
@@ -996,9 +980,7 @@ def _acquire_complete_records() -> tuple[_ParsedRecord, ...]:
     return _sort_records(records)
 
 
-# ---------------------------------------------------------------------------
 # Persistent keyed cache
-# ---------------------------------------------------------------------------
 
 def _is_positive_year(value) -> bool:
     return isinstance(value, int) and not isinstance(value, bool) and value > 0
@@ -1463,10 +1445,6 @@ def _get_archive_records() -> tuple[_ParsedRecord, ...]:
     return assembled
 
 
-# ---------------------------------------------------------------------------
-# Normalization / matching
-# ---------------------------------------------------------------------------
-
 def _normalize_text(value: str) -> str:
     text = unicodedata.normalize('NFKC', value)
     text = (
@@ -1536,7 +1514,6 @@ def lookup(title: str, author: str, series: str | None = None) -> list[AwardResu
     return matches
 
 
-# Coordinate RAM freshness and explicit refresh on retrieval workers.
 import sys as _runtime_sys
 from ..cache import source_runtime_guard as _runtime_guard
 lookup = _runtime_guard(_runtime_sys.modules[__name__], lookup)

@@ -1,41 +1,27 @@
-# Diagram Prize reviewed historical facts
+# Diagram Prize for Oddest Title of the Year
 
-Reviewed 2026-10-03. Source:
-https://en.wikipedia.org/wiki/Bookseller/Diagram_Prize_for_Oddest_Title_of_the_Year
-Organizer archive (registration required):
-https://www.thebookseller.com/features/diagram-prize-previous-winners
-Latest winner announcement:
-https://www.thebookseller.com/comment/the-pornographic-delicatessen-triumphs-in-the-tightest-race-in-diagram-prize-history
+The [historical list](https://en.wikipedia.org/wiki/Bookseller/Diagram_Prize_for_Oddest_Title_of_the_Year) supplied 42 annual winners with named authors
+or editors between 1979 and 2025. The results link back to that list.
+[The Bookseller’s archive](https://www.thebookseller.com/features/diagram-prize-previous-winners) requires registration.
+The [latest winner announcement](https://www.thebookseller.com/comment/the-pornographic-delicatessen-triumphs-in-the-tightest-race-in-diagram-prize-history) available for the 3 October 2026
+check covered 2025. Refresh reloads the list included with the plugin.
 
-42 annual winning book titles, with identified authors/editors, 1979–2025.
-Only factual title/credit/year data is bundled; no source descriptions or
-book excerpts are copied. Results explicitly name and link the secondary
-historical archive, rather than implying the full facts were retrieved from
-the registration-gated organizer archive. No network requests occur.
+## Dates and gaps
 
-1978, 1981 and 1982 are omitted because the winner list credits Various authors.
-1987, 1991 and 2017 are no-award years. Shortlists and the 1993/2008 Diagram
-of Diagrams anniversary awards are not annual winners and are excluded.
-Award year is retained, not announcement year (e.g. Cooking with Poo: 2011,
-announced March 2012). No 2026 winner was verified at review time.
+- The list credits “Various authors” in 1978, 1981 and 1982. Those entries lack a name to match against.
+- There was no award in 1987, 1991 or 2017.
+- Shortlists and the 1993 and 2008 Diagram of Diagrams anniversary prizes are separate from the annual winners.
+- *Cooking with Poo* won for 2011. The announcement followed in March 2012.
 
-Author/editor credits are not nominators or publishers. The published name
-Pat Califia is retained for 1990. All credited coauthors are required; order
-and the Calibre ampersand separator are normalized. No publisher/author
-substitution, fuzzy title matching, arbitrary subtitle stripping or single
-coauthor match is permitted. Institution of Mechanical Engineers is the
-explicit corporate credit for Designing High Performance Stiffened Structures.
+## Titles and credits
 
-Four explicitly documented full-title aliases are accepted: American Bottom
-Archaeology, Bombproof Your Horse, How to Poo on a Date, and the organizer's
-2025 spelling documented below. Other titles
-must match the listed winning title, including its subtitle where listed.
-Refresh clears RAM and reloads the bundled archive. Updates require a plugin
-update. Award category is unset because this is a single title prize.
+A joint credit requires all the authors in any order. The 1990 entry keeps
+the published name Pat Califia. The Institution of Mechanical Engineers
+receives the credit for *Designing High Performance Stiffened Structures*.
 
-Review follow-up 2026-10-03: accept the exact organizer voting-page title
-"The Pornographic Delicatessen: Mid-century Montreal's Erotic Art, Media, and Spaces"
-as a 2025 alias. Canonical title and attribution are unchanged. Evidence URL:
-https://www.thebookseller.com/dynamic-forms/dynamic-forms?DynamicFormScreen=EntryForm&ccs=194&cl=25
-The task's reviewer supplied this verified spelling; our follow-up retrieval
-returned HTTP 429. No generic accent stripping or subtitle removal is used.
+Four entries accept an alternate title. Three are *American Bottom Archaeology*,
+*Bombproof Your Horse* and *How to Poo on a Date*. The fourth uses the exact
+spelling recorded from the organizer’s [2025 ballot](https://www.thebookseller.com/dynamic-forms/dynamic-forms?DynamicFormScreen=EntryForm&ccs=194&cl=25),
+*The Pornographic Delicatessen: Mid-century Montreal's Erotic Art, Media, and Spaces*.
+A repeat request for the ballot returned HTTP 429. This spelling applies only
+to that book. Other entries require the subtitle when the list gives one.

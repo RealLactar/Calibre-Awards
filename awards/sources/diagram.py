@@ -1,8 +1,4 @@
-"""Reviewed annual Diagram Prize winners; offline historical archive.
-
-The prize recognizes a book title. It does not evaluate literary quality.
-Facts and scope are documented in data/diagram_provenance.md.
-"""
+"""Annual Diagram Prize winners. See data/diagram_provenance.md for gaps in the list."""
 from __future__ import annotations
 import re
 import threading

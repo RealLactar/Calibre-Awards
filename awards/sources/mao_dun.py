@@ -1,4 +1,4 @@
-"""Official Mao Dun winners, honorary awards and reviewed nomination editions."""
+"""Mao Dun Literature Prize winners, honorary awards and published nominations."""
 from __future__ import annotations
 import json
 import re
@@ -300,7 +300,6 @@ def _fetch_html(url):
         raise MaoDunSourceError(f'Mao Dun source unavailable: {url}: {exc}') from exc
 
 
-# Coordinate RAM freshness and explicit refresh on retrieval workers.
 import sys as _runtime_sys
 from ..cache import source_runtime_guard as _runtime_guard
 lookup = _runtime_guard(_runtime_sys.modules[__name__], lookup)

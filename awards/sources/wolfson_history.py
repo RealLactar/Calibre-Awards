@@ -1,8 +1,4 @@
-"""Official Wolfson History Prize archive source.
-
-One HTTP GET of the published all-winners page. Lifetime contribution
-honors are skipped. JavaScript is not required. Year pages are not fetched.
-"""
+"""Read book prizes from the Wolfson all-winners page, skipping lifetime contribution honours."""
 
 from __future__ import annotations
 
@@ -33,7 +29,7 @@ SHORTLIST_START_YEAR = 2017
 ABSENT_YEAR = 1988
 ANCHOR_YEARS = (1972, 1979, 2007, 2016, 2017, 2025)
 CACHE_VERSION = 1
-# 7-day base plus an explicit stagger. Do not derive from AWARD_SOURCES order.
+# Stagger weekly updates so several archives don’t expire together.
 CACHE_BASE_TTL_SECONDS = 7 * 24 * 60 * 60
 CACHE_REFRESH_OFFSET_SECONDS = 20 * 60 * 60
 CACHE_TTL_SECONDS = CACHE_BASE_TTL_SECONDS + CACHE_REFRESH_OFFSET_SECONDS
@@ -118,10 +114,6 @@ def _class_set(attrs: list[tuple[str, str | None]]) -> set[str]:
     return set()
 
 
-# ---------------------------------------------------------------------------
-# HTTP
-# ---------------------------------------------------------------------------
-
 def _read_response_body(response) -> str:
     return response.read().decode('utf-8', errors='replace')
 
@@ -173,14 +165,7 @@ def _load_live_archive() -> tuple[_ParsedRecord, ...]:
 
 
 def _get_archive_records() -> tuple[_ParsedRecord, ...]:
-    """Return records: RAM, then disk, then live fetch/parse/validate.
-
-    A fresh disk cache is used immediately. A stale-but-valid disk cache
-    live-refreshes only if this lookup still has a stale-refresh slot;
-    otherwise the stale archive is used with no network. A missing or
-    invalid cache still live-fetches. A failed optional refresh leaves a
-    good snapshot in place and does not rewrite its timestamp.
-    """
+    """Try memory and disk first. If a refresh fails, keep the last complete archive."""
     global _archive_records_cache
     with _cache_lock:
         if _archive_records_cache is not None:
@@ -207,10 +192,6 @@ def _get_archive_records() -> tuple[_ParsedRecord, ...]:
         _archive_records_cache = live
         return live
 
-
-# ---------------------------------------------------------------------------
-# HTML parsing
-# ---------------------------------------------------------------------------
 
 def _is_contribution_title(title: str) -> bool:
     """True for the official lifetime-honor label, not a book with a subtitle."""
@@ -440,9 +421,7 @@ def _parse_archive_html(
     return records, tuple(parser.years)
 
 
-# ---------------------------------------------------------------------------
 # Validation
-# ---------------------------------------------------------------------------
 
 def _counts_for_year(
     records: tuple[_ParsedRecord, ...],
@@ -598,10 +577,6 @@ def _validate_cached_archive(records: tuple[_ParsedRecord, ...]) -> None:
     _validate_archive(records, years)
 
 
-# ---------------------------------------------------------------------------
-# Persistent parsed-archive cache
-# ---------------------------------------------------------------------------
-
 def _record_to_cache_dict(record: _ParsedRecord) -> dict:
     return {
         'award_year': record.award_year,
@@ -708,9 +683,7 @@ def _save_persistent_archive(records: tuple[_ParsedRecord, ...]) -> None:
         pass
 
 
-# ---------------------------------------------------------------------------
 # Lookup
-# ---------------------------------------------------------------------------
 
 def _titles_match(query_title: str, record_title: str) -> bool:
     return _match_title(query_title) == _match_title(record_title)
@@ -757,7 +730,6 @@ def lookup(title: str, author: str, series: str | None = None) -> list[AwardResu
     return matches
 
 
-# Coordinate RAM freshness and explicit refresh on retrieval workers.
 import sys as _runtime_sys
 from ..cache import source_runtime_guard as _runtime_guard
 lookup = _runtime_guard(_runtime_sys.modules[__name__], lookup)

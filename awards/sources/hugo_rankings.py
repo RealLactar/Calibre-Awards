@@ -1,14 +1,5 @@
-"""Curated Hugo Best Novel ordinal placements.
-
-These records are transcribed from official Hugo final-ballot statistics.
-They enrich an already-established live HTML Winner/Finalist result with
-rank, an optional tie note, and the exact statistics document URL.
-
-Absence of a row means rank is unknown, not that the work was not a
-finalist. Ordinary Hugo history-page list order must never be converted
-into rank. Shared ranks require tied=True on every sharing row.
-source_url identifies the official statistics document that establishes
-the rank.
+"""Best Novel ranks and ties transcribed from Hugo final ballots. Missing entries have
+no known rank.
 """
 
 from __future__ import annotations

@@ -1,9 +1,4 @@
-"""Plain-text award values for display and write-back.
-
-This layer formats a result; it does not explain GUI identity scope.
-Series and author awards annotate the category so a stored value is not
-mistaken for a book-level award.
-"""
+"""Format entries for the editor. The category carries the name of a winning author or series."""
 
 from __future__ import annotations
 
@@ -41,7 +36,6 @@ def _nonempty_text(value) -> str | None:
 
 
 def _format_placement(result) -> str:
-    # Rank is the stored ordinal; status is used only when rank is absent.
     rank = getattr(result, 'rank', None)
     if rank is not None:
         return _ordinal(rank)
@@ -66,12 +60,7 @@ def _format_award(result) -> str:
 
 
 def _format_category(result) -> str:
-    """Return category text, or empty when the award has no category.
-
-    Category is optional. None or blank is omitted from display rather than
-    rendered as a missing-field diagnostic. Year, award name, and placement
-    remain required diagnostics when absent.
-    """
+    """Add the series or author when the award covers more than the book."""
     category = _nonempty_text(getattr(result, 'category', None))
     identity_kind = getattr(result, 'identity_kind', 'work')
     if identity_kind == 'series':
@@ -104,13 +93,7 @@ def format_award_result(
     result,
     template: str = DEFAULT_AWARD_OUTPUT_TEMPLATE,
 ) -> str:
-    """Format one AwardResult using a placeholder template.
-
-    Known placeholders in the original template are substituted exactly once.
-    Placeholder-looking text inside substituted values is left unchanged.
-    An absent optional category does not render a diagnostic marker or a
-    dangling separator.
-    """
+    """Fill the template, dropping an empty category and its separator."""
     category_text = _format_category(result)
     values = {
         '<placement>': _format_placement(result),

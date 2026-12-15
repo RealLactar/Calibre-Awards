@@ -1,4 +1,4 @@
-"""Reviewed publisher/author edition evidence, exercised through production lookups."""
+"""Check English titles against the corresponding award records."""
 import json
 import unittest
 from dataclasses import asdict

@@ -1,11 +1,4 @@
-"""Official PEN/Hemingway Award for Debut Novel source.
-
-Historical Winners come from the PEN/Faulkner landing Past Winners list
-for 1976-2025. Modern years use verified Winner and Finalists announcement
-HTML. Longlist is ignored. Other PEN/Faulkner Foundation honors and prior
-administrator secondary distinctions are excluded. REST is discovery-only
-for years after the verified map.
-"""
+"""Read the 1976–2025 PEN/Hemingway winners list and later winner and finalist announcements."""
 
 from __future__ import annotations
 
@@ -188,7 +181,7 @@ def _utc_now() -> datetime:
 
 
 def _current_calendar_year() -> int:
-    """UTC calendar year. Tests may patch _utc_now or this helper."""
+    """Use UTC so the year changes at the same time for every lookup."""
     return _utc_now().year
 
 
@@ -1335,7 +1328,6 @@ def lookup(title: str, author: str, series: str | None = None) -> list[AwardResu
     return matches
 
 
-# Coordinate RAM freshness and explicit refresh on retrieval workers.
 import sys as _runtime_sys
 from ..cache import source_runtime_guard as _runtime_guard
 lookup = _runtime_guard(_runtime_sys.modules[__name__], lookup)

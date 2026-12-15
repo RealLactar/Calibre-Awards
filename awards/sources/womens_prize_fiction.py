@@ -1,10 +1,4 @@
-"""Official Women's Prize for Fiction winners and shortlists.
-
-Winners come from two HTTP GETs: previous-prizes cards plus the current
-prize page. Shortlisted records for 2017-present come from first-party
-announcement pages, cached per year. Longlist is ignored. Historical
-Orange Prize years use the current award name.
-"""
+"""Combine the current and past winners pages with annual shortlist announcements from 2017."""
 
 from __future__ import annotations
 
@@ -36,7 +30,7 @@ PREVIOUS_PRIZES_URL = (
 )
 ARCHIVE_MIN_YEAR = 1996
 CACHE_VERSION = 1
-# 7-day base plus an explicit stagger. Do not derive from AWARD_SOURCES order.
+# Stagger weekly updates so several archives don’t expire together.
 CACHE_BASE_TTL_SECONDS = 7 * 24 * 60 * 60
 CACHE_REFRESH_OFFSET_SECONDS = 10 * 60 * 60
 CACHE_TTL_SECONDS = CACHE_BASE_TTL_SECONDS + CACHE_REFRESH_OFFSET_SECONDS
@@ -216,7 +210,7 @@ def _utc_now() -> datetime:
 
 
 def _current_calendar_year() -> int:
-    """UTC calendar year. Tests may patch _utc_now or this helper."""
+    """Use UTC so the year changes at the same time for every lookup."""
     return _utc_now().year
 
 
@@ -228,10 +222,6 @@ def _collapse_ws(text: str) -> str:
     )
     return re.sub(r'\s+', ' ', text).strip()
 
-
-# ---------------------------------------------------------------------------
-# HTTP
-# ---------------------------------------------------------------------------
 
 def _read_response_body(response) -> str:
     return response.read().decode('utf-8', errors='replace')
@@ -274,9 +264,7 @@ def _reset_runtime_state() -> None:
         _shortlist_year_cache = {}
 
 
-# ---------------------------------------------------------------------------
 # URLs
-# ---------------------------------------------------------------------------
 
 def _official_library_url(href: str | None) -> str | None:
     if not href or not href.strip():
@@ -345,10 +333,6 @@ def _source_url_is_usable(source_url: str) -> bool:
 def _class_tokens(value: str) -> frozenset[str]:
     return frozenset(value.split())
 
-
-# ---------------------------------------------------------------------------
-# HTML parsing
-# ---------------------------------------------------------------------------
 
 class _PreviousPrizesParser(HTMLParser):
     """Collect newest-first winner cards from the official book-grid."""
@@ -1302,10 +1286,6 @@ def _validate_cached_coverage(
         )
 
 
-# ---------------------------------------------------------------------------
-# Persistent parsed-archive cache
-# ---------------------------------------------------------------------------
-
 def _record_to_cache_dict(record: _ParsedRecord) -> dict:
     return {
         'award_year': record.award_year,
@@ -1457,7 +1437,7 @@ def _load_live_archive() -> tuple[_ParsedRecord, ...]:
 
 
 def _get_archive_records() -> tuple[_ParsedRecord, ...]:
-    """Return records: RAM, then disk, then live fetch/parse/validate."""
+    """Try memory and disk first. If a refresh fails, keep the last complete archive."""
     global _archive_records_cache
     with _cache_lock:
         if _archive_records_cache is not None:
@@ -1900,10 +1880,6 @@ def _merge_winners_and_shortlisted(
     )
 
 
-# ---------------------------------------------------------------------------
-# Normalization / matching
-# ---------------------------------------------------------------------------
-
 def _normalize_text(value: str) -> str:
     text = unicodedata.normalize('NFKC', value)
     text = (
@@ -1959,10 +1935,6 @@ def _to_award_result(record: _ParsedRecord) -> AwardResult:
     )
 
 
-# ---------------------------------------------------------------------------
-# Public lookup
-# ---------------------------------------------------------------------------
-
 def lookup(title: str, author: str, series: str | None = None) -> list[AwardResult]:
     """Look up Women's Prize for Fiction winners and shortlisted works."""
     cleaned_title = title.strip()
@@ -1982,7 +1954,6 @@ def lookup(title: str, author: str, series: str | None = None) -> list[AwardResu
     return matches
 
 
-# Coordinate RAM freshness and explicit refresh on retrieval workers.
 import sys as _runtime_sys
 from ..cache import source_runtime_guard as _runtime_guard
 lookup = _runtime_guard(_runtime_sys.modules[__name__], lookup)

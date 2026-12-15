@@ -1,4 +1,4 @@
-"""Offline coverage for the Women's Prize for Fiction Phase-1 parsers."""
+"""Offline coverage for the Women's Prize for Fiction parsers."""
 
 from __future__ import annotations
 

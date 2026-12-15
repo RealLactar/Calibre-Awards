@@ -95,11 +95,7 @@ def _source_group(info, parent):
 
 
 class SupportedSourcesDialog(QDialog):
-    """Catalog of every registered source, ignoring enable/disable prefs.
-
-    Opening this dialog does no award lookup. Official-site links open
-    externally. Disabling a source skips Check Awards, not this help.
-    """
+    """Show every supported source, including any the reader has turned off."""
 
     def __init__(self, parent=None):
         QDialog.__init__(self, parent)

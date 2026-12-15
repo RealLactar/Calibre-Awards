@@ -1,4 +1,4 @@
-"""Offline coverage for Locus persistent annual-page cache (Phase L2)."""
+"""Offline coverage for Locus persistent annual-page cache."""
 
 from __future__ import annotations
 

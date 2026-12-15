@@ -1,9 +1,4 @@
-"""GUI identity and scope captions. Separate from formatter write-back values.
-
-These helpers explain whether a result is for the current book, a series, an
-author, or a work explicitly cited by the award source. They do not match
-titles or qualify awards.
-"""
+"""Labels, selection defaults and identity warnings for Check Awards."""
 
 from __future__ import annotations
 
@@ -66,19 +61,12 @@ def format_cited_work_caption() -> str:
 
 
 def is_cited_work_result(result) -> bool:
-    """True when the looked-up work is explicitly cited by the source.
-
-    Caption text and notes are display only; they must not be used as the
-    marker. The flag does not change who received the award.
-    """
+    """A citation can name a book even when the prize went to its author."""
     return getattr(result, 'is_specifically_cited_work', False) is True
 
 
 def format_possible_author_match_warning(result, lookup_author: str) -> str | None:
-    """Return a GUI warning when identity confirmation is required.
-
-    Driven by identity_confirmation_required, not by matching note text.
-    """
+    """Explain what needs confirmation and show both authors when the names differ."""
     if getattr(result, 'identity_confirmation_required', False) is not True:
         return None
     source_author = (getattr(result, 'work_author', '') or '').strip()
@@ -95,11 +83,7 @@ def default_award_row_checked(
     qualifies: bool,
     identity_confirmation_required: bool,
 ) -> bool:
-    """Return whether an award row should start checked.
-
-    Qualification recommends a row. Identity confirmation withholds
-    automatic selection even when the result QUALIFIES.
-    """
+    """Leave uncertain matches unchecked even when the award qualifies."""
     if identity_confirmation_required:
         return False
     return bool(qualifies)
@@ -122,11 +106,7 @@ def match_row_scope_lines(
     lookup_author: str,
     lookup_series: str = '',
 ) -> tuple[str, ...]:
-    """Return extra award-row lines for identity scope.
-
-    Author awards never compare the Calibre book title to work_title.
-    Series awards compare Calibre series identity, not the book title.
-    """
+    """Explain which work, series or author the source recognized."""
     warning = format_possible_author_match_warning(result, lookup_author)
     prefix = (warning,) if warning is not None else ()
     kind = result_identity_kind(result)
@@ -173,12 +153,7 @@ def source_identity_if_different(
     source_title: str,
     source_author: str,
 ) -> str | None:
-    """Return the compact source identity only when it visibly differs.
-
-    Comparison strips surrounding whitespace and otherwise requires an exact
-    visible-string match. Matching-engine normalization is not applied, so a
-    spelling the matcher treated as equivalent can still be shown.
-    """
+    """Show the original credit when its spelling differs from the lookup."""
     if (
         lookup_title.strip() == source_title.strip()
         and lookup_author.strip() == source_author.strip()

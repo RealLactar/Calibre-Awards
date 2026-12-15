@@ -1,12 +1,5 @@
-"""Calibre Awards preferences stored with JSONConfig.
-
-disabled_source_keys is an opt-out list so a newly registered source starts
-enabled for existing installations. Checkboxes follow SOURCE_INFOS; unknown
-stored keys have no checkbox until the next save rewrites the list from the
-current controls. Template and write-back settings are separate from source
-enablement. Select All / Select None and Restore rank & output defaults
-change only this widget; Apply/OK in Calibre's preference dialog is what
-persists.
+"""Settings for the single-book editor. calibre saves the form on Apply or OK.
+Refresh queues an update immediately, even if the user later cancels the form.
 """
 
 from calibre.gui2 import error_dialog, question_dialog
@@ -146,9 +139,7 @@ class ConfigWidget(QWidget):
     def __init__(self):
         QWidget.__init__(self)
         layout = QVBoxLayout()
-        # Calibre wraps this widget in a QScrollArea with setWidgetResizable.
-        # Without a minimum-size constraint, a restored short dialog compresses
-        # Award sources rows until later sources have no visible height.
+        # Keep the last rows visible when calibre restores a short preferences window.
         layout.setSizeConstraint(QVBoxLayout.SizeConstraint.SetMinimumSize)
         self.setLayout(layout)
 
@@ -460,7 +451,6 @@ class ConfigWidget(QWidget):
         return WRITEBACK_MODE_APPEND
 
     def select_all_sources(self):
-        # Widget state only; persistence waits for Calibre to accept/apply.
         for checkbox in self.source_checkboxes.values():
             checkbox.setChecked(True)
 
@@ -469,15 +459,11 @@ class ConfigWidget(QWidget):
             checkbox.setChecked(False)
 
     def restore_qualification_and_output_defaults(self):
-        # Open-form only. Persistence still happens through save_settings(),
-        # so Calibre's Apply/OK/Cancel behavior remains intact.
         self.max_rank_spin.setValue(DEFAULT_MAX_QUALIFYING_RANK)
         self.template_edit.setText(DEFAULT_AWARD_OUTPUT_TEMPLATE)
 
     def _on_refresh_cached_source(self, source_key: str, display_name: str):
-        # Immediate maintenance: does not wait for Apply/OK and is not undone
-        # by Canceling Preferences. Checkbox enablement is a separate
-        # preference persisted only from save_settings(). No network here.
+        # Cancel can discard checkbox changes, but a queued refresh takes effect immediately.
         confirmed = question_dialog(
             self,
             source_cache_refresh_confirm_title(display_name),
@@ -617,8 +603,6 @@ class ConfigWidget(QWidget):
         return True
 
     def save_settings(self):
-        # Persist when Calibre accepts/applies this widget. Canceling the
-        # preferences dialog leaves stored prefs unchanged under that flow.
         template = _award_output_template_from_value(self.template_edit.text())
         self.template_edit.setText(template)
         prefs['lookup_title_field'] = self.title_combo.currentData() or ''
@@ -633,7 +617,7 @@ class ConfigWidget(QWidget):
         prefs['writeback_field'] = lookup_name
         prefs['writeback_mode'] = self._selected_mode()
         prefs['max_qualifying_rank'] = int(self.max_rank_spin.value())
-        # Rebuild from current SOURCE_INFOS; stale stored keys are dropped.
+        # Drop saved keys for sources that have since been removed.
         prefs['disabled_source_keys'] = [
             info.key
             for info in SOURCE_INFOS

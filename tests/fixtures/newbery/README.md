@@ -1,5 +1,10 @@
-# Newbery fixtures
+# Newbery test pages
 
-annual-2024.html, annual-2025.html and annual-2026.html are structural excerpts captured from the official ALA Youth Media Award announcement URLs documented in awards/data/newbery_provenance.md on 2026-10-07. They retain the original h1 and the Newbery HTML through the neighboring Caldecott heading delimiter. Navigation, advertising, unrelated awards and scripts were omitted. The fragments are source-grounded excerpts, not complete downloaded pages. Their identities are independently cross-checked against page 1 of the March 2026 ALA cumulative PDF.
+`annual-2024.html` through `annual-2026.html` contain the headings and
+Newbery sections of the ALA announcements saved on 7 October 2026. Each
+excerpt ends at the Caldecott heading so the parser can test where to stop.
+The [source notes](../../../awards/data/newbery_provenance.md) link to the
+announcements and the March 2026 ALA list used to check the credits.
 
-Older listing/detail excerpts predate this extension. Historical synthetic test helpers remain clearly synthetic; their purpose is parser/cache control-flow verification, not evidence for the historical catalog. Production live verification retrieved all three original ALA historical listing pages.
+Earlier years use listing and winner-page excerpts. The tests also build
+small examples to exercise the parser and cache independently of the archive.

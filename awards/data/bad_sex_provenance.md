@@ -1,21 +1,17 @@
-# Bad Sex in Fiction historical facts
+# Bad Sex in Fiction Award
 
-Reviewed 2026-10-03. The source ships factual titles, authors and award years,
-not copyrighted excerpts. 28 book winners cover each year 1993–2019.
+The plugin includes 28 winning books from 1993 through 2019. The two 2019
+winners have separate entries. Shortlists and John Updike’s lifetime award
+fall outside this list. The organizers cancelled the 2020 award.
 
-Official source: https://literaryreview.co.uk/bad-sex-in-fiction-award
-Historical supplement: https://en.wikipedia.org/wiki/Literary_Review
-Corroboration: https://de.wikipedia.org/wiki/Bad_Sex_in_Fiction_Award
+## Why *The Stonebreakers* appears under 1994
 
-The official overview lists selected years only and labels Philip Hook’s
-The Stonebreakers as 1995. The historical sources agree on 1994 for that work
-and 1995 for Philip Kerr’s Gridiron. These two records and omitted early years
-explicitly retain the historical secondary source in their result attribution.
-Other listed winners retain Literary Review attribution. 2019 joint winners
-are separate title/author records. No rank is inferred. The official 2020
-cancellation produces no result. No claims are made about awards after 2020.
-Shortlists and John Updike’s author lifetime honor are deliberately excluded.
+[Literary Review](https://literaryreview.co.uk/bad-sex-in-fiction-award) lists only some years and dates Philip Hook’s
+book to 1995. The [English](https://en.wikipedia.org/wiki/Literary_Review) and [German](https://de.wikipedia.org/wiki/Bad_Sex_in_Fiction_Award) historical lists
+agree on 1994 for *The Stonebreakers* and 1995 for Philip Kerr’s *Gridiron*.
+Both records credit the historical source, as do early winners missing from
+the magazine’s list. The other records credit *Literary Review*.
 
-The website rejects unattended Python access with HTTP 403. This source uses
-the bundled reviewed archive exclusively and performs no network requests.
-Refresh clears RAM and reloads this archive; new coverage requires a plugin update.
+On 3 October 2026 the magazine’s website returned HTTP 403 to a direct
+Python request. Lookups use the list supplied with the plugin. Refresh
+reloads that copy.

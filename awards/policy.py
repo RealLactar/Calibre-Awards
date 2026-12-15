@@ -1,15 +1,11 @@
-"""Award-specific inclusion rules, kept separate from factual AwardResult data."""
+"""Rules for deciding which distinctions count for a particular award."""
 
 from dataclasses import dataclass
 
 
 @dataclass(frozen=True, slots=True)
 class AwardPolicy:
-    """Documented semantics for one award, optional category, and year range.
-
-    qualifying_statuses / nonqualifying_statuses never invent an ordinal rank.
-    Rank on the AwardResult, when present, is evaluated by the qualifier.
-    """
+    """Rules for an award, optionally limited to a category or span of years."""
 
     award_name: str
     category: str | None = None

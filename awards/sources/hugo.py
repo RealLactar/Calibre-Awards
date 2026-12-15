@@ -1,9 +1,7 @@
-"""Official Hugo Awards written-work and series source (thehugoawards.org).
+"""Read Hugo winners and finalists from the year pages at thehugoawards.org.
 
-The WordPress pages API is the archive. Ordinary year pages establish
-Winner/Finalist status, not ordinal placement. Curated statistics ranks are
-applied later only when they match that live record exactly. A validated
-parsed archive may also be loaded from the injected persistent cache.
+Only add a Best Novel rank when the year, title and author match the
+published ballot statistics. The order of names on the page can vary.
 """
 
 from __future__ import annotations
@@ -35,7 +33,7 @@ ARCHIVE_FIELDS = 'title,link,slug,content'
 
 SOURCE_KEY = 'hugo'
 CACHE_VERSION = 1
-# 7-day base plus an explicit stagger. Do not derive from AWARD_SOURCES order.
+# Stagger weekly updates so several archives don’t expire together.
 CACHE_BASE_TTL_SECONDS = 7 * 24 * 60 * 60
 CACHE_REFRESH_OFFSET_SECONDS = 2 * 60 * 60
 CACHE_TTL_SECONDS = CACHE_BASE_TTL_SECONDS + CACHE_REFRESH_OFFSET_SECONDS
@@ -213,10 +211,6 @@ _ARCHIVE_FIRST_REGULAR_YEAR = 1953
 _ARCHIVE_SKIPPED_REGULAR_YEARS = frozenset({1954})
 
 
-# ---------------------------------------------------------------------------
-# HTTP retrieval
-# ---------------------------------------------------------------------------
-
 def _archive_url() -> str:
     query = urlencode(
         {
@@ -271,9 +265,7 @@ def _fetch_archive_response() -> tuple[int, dict[str, str], str]:
     return int(status), headers, body
 
 
-# ---------------------------------------------------------------------------
 # Archive validation and year-page filtering
-# ---------------------------------------------------------------------------
 
 def _usable_title(item: object) -> str | None:
     if not isinstance(item, dict):
@@ -372,10 +364,6 @@ def _regular_year_from_title(title: str) -> int | None:
         return None
     return int(match.group(1))
 
-
-# ---------------------------------------------------------------------------
-# HTML parsing
-# ---------------------------------------------------------------------------
 
 def _collapse_ws(text: str) -> str:
     return re.sub(r'\s+', ' ', text).strip()
@@ -1172,10 +1160,6 @@ def _records_from_archive_items(items: list[dict]) -> tuple[_ParsedRecord, ...]:
     return tuple(records)
 
 
-# ---------------------------------------------------------------------------
-# Cache
-# ---------------------------------------------------------------------------
-
 _archive_records_cache: tuple[_ParsedRecord, ...] | None = None
 _cache_lock = threading.RLock()
 
@@ -1188,13 +1172,7 @@ def _reset_runtime_state() -> None:
 
 
 def _get_archive_records() -> tuple[_ParsedRecord, ...]:
-    """Return records: RAM, then disk, then live fetch/parse/validate.
-
-    A fresh disk cache is used immediately. A stale-but-valid disk cache
-    live-refreshes only if this lookup still has a stale-refresh slot;
-    otherwise the stale archive is used with no network. A missing or
-    invalid cache still live-fetches.
-    """
+    """Try memory and disk first. If a refresh fails, keep the last complete archive."""
     global _archive_records_cache
     with _cache_lock:
         if _archive_records_cache is not None:
@@ -1221,10 +1199,6 @@ def _get_archive_records() -> tuple[_ParsedRecord, ...]:
         _archive_records_cache = live
         return live
 
-
-# ---------------------------------------------------------------------------
-# Normalization / matching
-# ---------------------------------------------------------------------------
 
 def _normalize_text(value: str) -> str:
     text = unicodedata.normalize('NFKC', value)
@@ -1520,10 +1494,6 @@ def _to_award_result(record: _ParsedRecord) -> AwardResult:
     )
 
 
-# ---------------------------------------------------------------------------
-# Persistent archive cache
-# ---------------------------------------------------------------------------
-
 def _record_to_cache_dict(record: _ParsedRecord) -> dict:
     return {
         'award_year': record.award_year,
@@ -1716,10 +1686,6 @@ def _load_live_archive() -> tuple[_ParsedRecord, ...]:
     return records
 
 
-# ---------------------------------------------------------------------------
-# Public lookup
-# ---------------------------------------------------------------------------
-
 def lookup(
     title: str,
     author: str,
@@ -1759,7 +1725,6 @@ def lookup(
     return matches
 
 
-# Coordinate RAM freshness and explicit refresh on retrieval workers.
 import sys as _runtime_sys
 from ..cache import source_runtime_guard as _runtime_guard
 lookup = _runtime_guard(_runtime_sys.modules[__name__], lookup)

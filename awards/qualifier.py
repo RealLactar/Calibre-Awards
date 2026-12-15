@@ -1,9 +1,4 @@
-"""Inclusion decisions for factual AwardResult records.
-
-Rank is authoritative only when the source supplied it. Status words such as
-finalist or nominee never become an inferred ordinal. A caller-supplied
-policy must apply to the result before any of those rules run.
-"""
+"""Apply an award’s rules. Only an explicit rank can be compared with the rank cutoff."""
 
 from dataclasses import dataclass
 from enum import Enum
@@ -116,13 +111,7 @@ def qualify_award_result(
     *,
     max_qualifying_rank: int = DEFAULT_MAX_QUALIFYING_RANK,
 ) -> QualificationResult:
-    """Decide inclusion for one AwardResult without modifying it or the policy.
-
-    Order: apply the supplied policy if any, then explicit rank, then Winner,
-    then policy status lists, then REVIEW. An explicit rank qualifies at or
-    below max_qualifying_rank and does not otherwise. Winner qualifies without
-    inventing a place. Policy status lists do not override an explicit rank.
-    """
+    """Check the policy’s scope first. A published rank takes precedence over the status label."""
     if policy is not None:
         _ensure_policy_applies(result, policy)
     cutoff = _require_max_qualifying_rank(max_qualifying_rank)

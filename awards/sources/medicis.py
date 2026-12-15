@@ -1,4 +1,4 @@
-"""Official Médicis winners and explicitly documented selection rounds."""
+"""Read Prix Médicis winners and the novels named in the first selection."""
 from __future__ import annotations
 import json
 import re
@@ -292,7 +292,6 @@ def _fetch_html(url):
         raise MedicisSourceError(f'Médicis source unavailable: {url}: {exc}') from exc
 
 
-# Coordinate RAM freshness and explicit refresh on retrieval workers.
 import sys as _runtime_sys
 from ..cache import source_runtime_guard as _runtime_guard
 lookup = _runtime_guard(_runtime_sys.modules[__name__], lookup)

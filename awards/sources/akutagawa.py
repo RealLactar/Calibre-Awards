@@ -1,7 +1,4 @@
-"""Official Akutagawa winners and explicitly documented nomination rounds.
-
-English matching uses reviewed title/author mappings, never automatic translation.
-"""
+"""Akutagawa Prize winners and nominations. English titles come from the translation list."""
 from __future__ import annotations
 import json
 import re
@@ -164,7 +161,7 @@ def _parse_winners(html):
                 else:
                     title_node = _one(titles, 'work title')
                     source_title = title_node.text()
-                    # Only explicitly marked pronunciation spans are omitted from the matching title.
+                    # Drop pronunciation guides but keep the base characters.
                     def content(node):
                         return ''.join(content(a) if isinstance(a, _Node) else a for a in node.children
                                        if not isinstance(a, _Node) or not a.has('small'))
@@ -360,7 +357,6 @@ def lookup(title, author, series=None):
     return results
 
 
-# Coordinate RAM freshness and explicit refresh on retrieval workers.
 import sys as _runtime_sys
 from ..cache import source_runtime_guard as _runtime_guard
 lookup = _runtime_guard(_runtime_sys.modules[__name__], lookup)

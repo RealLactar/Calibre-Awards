@@ -1,8 +1,7 @@
-"""Reviewed historical Bad Sex in Fiction winners; no network required.
+"""Bad Sex in Fiction winners included with the plugin.
 
-Literary Review's public archive is incomplete and labels The Stonebreakers
-1995. The historical winners list identifies it as 1994 (1995: Gridiron).
-See data/bad_sex_provenance.md for provenance and scope.
+Literary Review lists The Stonebreakers under 1995. The winners list puts it
+in 1994 and Gridiron in 1995. See data/bad_sex_provenance.md for the sources.
 """
 import re
 import threading

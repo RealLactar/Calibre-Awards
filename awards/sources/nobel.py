@@ -1,11 +1,4 @@
-"""Official Nobel Prize in Literature source (api.nobelprize.org).
-
-Literature prizes are author-level. A finite reviewed mapping marks queries
-whose Calibre title is explicitly cited in the official motivation; those
-results remain identity_kind='author'. Motivation prose is not parsed into
-titles. A validated laureate archive may also be loaded from the injected
-persistent cache.
-"""
+"""Look up Nobel laureates. A book named in a prize citation is still part of an author award."""
 
 from __future__ import annotations
 
@@ -39,7 +32,7 @@ LAUREATE_FALLBACK_URL = 'https://www.nobelprize.org/laureate/{id}'
 
 SOURCE_KEY = 'nobel'
 CACHE_VERSION = 2
-# 7-day base plus an explicit stagger. Do not derive from AWARD_SOURCES order.
+# Stagger weekly updates so several archives don’t expire together.
 CACHE_BASE_TTL_SECONDS = 7 * 24 * 60 * 60
 CACHE_REFRESH_OFFSET_SECONDS = 4 * 60 * 60
 CACHE_TTL_SECONDS = CACHE_BASE_TTL_SECONDS + CACHE_REFRESH_OFFSET_SECONDS
@@ -76,7 +69,7 @@ class _CitedWorkMapping:
     title_aliases: tuple[str, ...]
 
 
-# Finite reviewed specifically-cited works. No live title extraction.
+# Only flag books named in the prize citation.
 # Sholokhov 1965 is omitted: "his epic of the Don" is not an explicit title.
 _CITED_WORKS: tuple[_CitedWorkMapping, ...] = (
     _CitedWorkMapping(
@@ -645,9 +638,7 @@ def _load_live_archive() -> tuple[_Laureate, ...]:
     )
 
 
-# ---------------------------------------------------------------------------
 # Persistent laureate archive cache
-# ---------------------------------------------------------------------------
 
 def _record_to_cache_dict(record: _Laureate) -> dict:
     prize = record.prize
@@ -882,13 +873,7 @@ def _save_persistent_archive(records: tuple[_Laureate, ...]) -> None:
 
 
 def _get_laureates() -> tuple[_Laureate, ...]:
-    """Return laureates: RAM, then disk, then live fetch/parse/validate.
-
-    A fresh disk cache is used immediately. A stale-but-valid disk cache
-    live-refreshes only if this lookup still has a stale-refresh slot;
-    otherwise the stale archive is used with no network. A missing or
-    invalid cache still live-fetches.
-    """
+    """Keep the saved laureates available while checking for updates."""
     global _laureates_cache
     with _cache_lock:
         if _laureates_cache is not None:
@@ -1034,7 +1019,6 @@ def lookup(
     return matches
 
 
-# Coordinate RAM freshness and explicit refresh on retrieval workers.
 import sys as _runtime_sys
 from ..cache import source_runtime_guard as _runtime_guard
 lookup = _runtime_guard(_runtime_sys.modules[__name__], lookup)

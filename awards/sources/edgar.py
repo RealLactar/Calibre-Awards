@@ -1,10 +1,4 @@
-"""Official Mystery Writers of America Edgar Awards database source.
-
-Covers bibliographic work categories from the server-rendered
-Participants Database at edgarawards.com. Media, person/service, design,
-and Special Edgars rows are ignored. Unknown future categories fail closed
-without discarding the rest of the archive.
-"""
+"""Read book and story awards from the Mystery Writers of America’s Edgar Awards database."""
 
 from __future__ import annotations
 
@@ -31,7 +25,7 @@ SOURCE_HOME_URL = 'https://edgarawards.com/'
 SEARCH_DATABASE_URL = 'https://edgarawards.com/search-the-database/'
 MIN_SUPPORTED_YEAR = 1946
 CACHE_VERSION = 1
-# 7-day base plus an explicit stagger. Do not derive from AWARD_SOURCES order.
+# Stagger weekly updates so several archives don’t expire together.
 CACHE_BASE_TTL_SECONDS = 7 * 24 * 60 * 60
 CACHE_REFRESH_OFFSET_SECONDS = 17 * 60 * 60
 CACHE_TTL_SECONDS = CACHE_BASE_TTL_SECONDS + CACHE_REFRESH_OFFSET_SECONDS
@@ -253,10 +247,6 @@ def _split_presented_title(title: str) -> tuple[str, str | None]:
     return story, venue or None
 
 
-# ---------------------------------------------------------------------------
-# HTTP
-# ---------------------------------------------------------------------------
-
 def _read_response_body(response) -> str:
     return response.read().decode('utf-8', errors='replace')
 
@@ -318,10 +308,6 @@ def _reset_runtime_state() -> None:
         _archive_records_cache = None
         _live_page_count_holder[0] = None
 
-
-# ---------------------------------------------------------------------------
-# HTML parsing
-# ---------------------------------------------------------------------------
 
 def _is_challenge_or_error_html(html: str) -> bool:
     lowered = html.casefold()
@@ -623,10 +609,6 @@ def _latest_year_state(records: tuple[_ParsedRecord, ...]) -> str:
     return 'absent'
 
 
-# ---------------------------------------------------------------------------
-# Persistent parsed-archive cache
-# ---------------------------------------------------------------------------
-
 def _record_to_cache_dict(record: _ParsedRecord) -> dict:
     return {
         'award_year': record.award_year,
@@ -776,14 +758,7 @@ def _load_live_archive() -> tuple[_ParsedRecord, ...]:
 
 
 def _get_archive_records() -> tuple[_ParsedRecord, ...]:
-    """Return records: RAM, then disk, then live fetch/parse/validate.
-
-    A fresh disk cache is used immediately. A stale-but-valid disk cache
-    live-refreshes only if this lookup still has a stale-refresh slot;
-    otherwise the stale archive is used with no network. A missing or
-    invalid cache still live-fetches. A failed optional refresh leaves a
-    good snapshot in place and does not rewrite its timestamp.
-    """
+    """Try memory and disk first. If a refresh fails, keep the last complete archive."""
     global _archive_records_cache
     with _cache_lock:
         if _archive_records_cache is not None:
@@ -812,10 +787,6 @@ def _get_archive_records() -> tuple[_ParsedRecord, ...]:
         _archive_records_cache = live
         return live
 
-
-# ---------------------------------------------------------------------------
-# Normalization / matching
-# ---------------------------------------------------------------------------
 
 def _normalize_text(value: str) -> str:
     text = unicodedata.normalize('NFKC', value)
@@ -881,7 +852,6 @@ def lookup(title: str, author: str, series: str | None = None) -> list[AwardResu
     return matches
 
 
-# Coordinate RAM freshness and explicit refresh on retrieval workers.
 import sys as _runtime_sys
 from ..cache import source_runtime_guard as _runtime_guard
 lookup = _runtime_guard(_runtime_sys.modules[__name__], lookup)

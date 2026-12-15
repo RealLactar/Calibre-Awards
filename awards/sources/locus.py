@@ -1,10 +1,6 @@
-"""Science Fiction Awards Database Locus Awards source.
+"""Find Locus nominations on SFADB author pages and confirm them on each year’s results page.
 
-The SFADB author page is discovery only. The annual Locus_Awards_YYYY page
-establishes the authoritative rank from explicit ``li value`` attributes;
-visual list order is not placement. Discovery and annual results are
-cross-checked. Qualification is not applied here. Validated author discovery pages and
-annual pages may also be loaded from the injected persistent cache.
+Use the explicit value on a list item for the placing. Page order alone is unreliable.
 """
 
 from __future__ import annotations
@@ -205,10 +201,6 @@ def _reset_runtime_state() -> None:
     _lookup_refresh_state.optional_claimed = False
 
 
-# ---------------------------------------------------------------------------
-# HTTP retrieval
-# ---------------------------------------------------------------------------
-
 def _build_opener() -> urllib.request.OpenerDirector:
     return urllib.request.build_opener(
         urllib.request.HTTPCookieProcessor(CookieJar())
@@ -326,13 +318,7 @@ def _utc_now() -> datetime:
 
 
 def _current_calendar_year() -> int:
-    """UTC calendar year. Tests may patch _utc_now or this helper.
-
-    An annual page is current/active when award_year >= this value, so a
-    next-year SFADB page published before January 1 is still treated as
-    active. Shortly after January 1 the previous award year becomes
-    historical and will not auto-refresh.
-    """
+    """Use UTC so the year changes at the same time for every lookup."""
     return _utc_now().year
 
 
@@ -351,11 +337,7 @@ def _begin_lookup_refresh_gate() -> None:
 
 
 def _try_claim_optional_refresh() -> bool:
-    """Claim at most one optional Locus refresh for this lookup.
-
-    Also consumes the shared engine stale-refresh slot when a budget is
-    active. Without a budget, Locus still refreshes at most once per lookup.
-    """
+    """Reserve the optional Locus refresh for this search."""
     if cache.source_refresh_pending(SOURCE_KEY):
         return True
     if getattr(_lookup_refresh_state, 'optional_claimed', False):
@@ -399,10 +381,6 @@ def _canonical_author_url(url: str) -> str | None:
         return None
     return urljoin(SFADB_ORIGIN, quote(slug, safe='_-'))
 
-
-# ---------------------------------------------------------------------------
-# Normalization / matching
-# ---------------------------------------------------------------------------
 
 def _collapse_ws(text: str) -> str:
     return re.sub(r'\s+', ' ', text).strip()
@@ -473,11 +451,7 @@ def _is_initial_token(token: str) -> bool:
 
 
 def _omitted_middle_initial_candidate(left: str, right: str) -> bool:
-    """True when names differ only by omitted interior initials.
-
-    Future bounded source-identity rules such as suffix differences
-    (Jr., Sr., II, III, IV) belong at this candidate-matching boundary.
-    """
+    """Check for a missing interior initial before asking the reader to confirm a match."""
     if _authors_equivalent(left, right):
         return False
     a = _author_tokens(left)
@@ -654,9 +628,7 @@ def _work_authors_from_links(
     return linked
 
 
-# ---------------------------------------------------------------------------
 # Author-page parsing (discovery only)
-# ---------------------------------------------------------------------------
 
 def _extract_leading_quoted_title(text: str) -> str | None:
     """Return a complete leading double-quoted title, or None.
@@ -1021,8 +993,7 @@ def _resolve_author_page(
         try:
             page = _load_live_author_page(opener, canonical_url)
         except _EmptyAuthorResponse:
-            # One author/slug says nothing about source availability. The
-            # loader logged it; try remaining slugs without publishing a cache.
+            # One empty author page can be a bad spelling. Try the other slugs.
             continue
         if page is None:
             continue
@@ -1081,8 +1052,7 @@ def _explicit_author_absence(body: str) -> bool:
     parser = _AuthorAbsenceParser()
     parser.feed(body)
     parser.close()
-    # These are deliberately exact explicit messages, not a generic "not found"
-    # search, HTTP status inference, or an assumption about Anne Carson.
+    # Only SFADB's own empty-result messages establish that the author is absent.
     problem = re.search(
         r'access denied|captcha|cloudflare|just a moment|server error|account suspended',
         ' '.join([parser.title] + parser.messages),
@@ -1112,8 +1082,7 @@ def _load_live_author_page(
             f'SFADB author page returned an empty response (HTTP 200): '
             f'{canonical_url}; author absence could not be established; not cached'
         )
-        # Calibre's debug log captures plugin stdout. Do not promote this
-        # individual indeterminate lookup to a main-dialog source problem.
+        # Log this author page in calibre's debug output while other lookups continue.
         print(f'[Calibre Awards] {message}')
         raise _EmptyAuthorResponse(message)
     page = _parse_author_page(body, canonical_url)
@@ -1127,9 +1096,7 @@ def _load_live_author_page(
     )
 
 
-# ---------------------------------------------------------------------------
 # Annual-page parsing (authoritative ranks)
-# ---------------------------------------------------------------------------
 
 class _AnnualPageParser(HTMLParser):
     """Parse SFADB annual Locus categoryblock / ol / li value lists.
@@ -1418,9 +1385,7 @@ def _parse_annual_page(
     return tuple(unique)
 
 
-# ---------------------------------------------------------------------------
-# Persistent annual-page cache (Phase L2)
-# ---------------------------------------------------------------------------
+# Cache each Locus year separately.
 
 def _award_year_from_canonical_annual_url(url: str) -> int | None:
     canonical = _canonical_annual_url(url)
@@ -1923,10 +1888,6 @@ def _to_award_result(
     )
 
 
-# ---------------------------------------------------------------------------
-# Public lookup
-# ---------------------------------------------------------------------------
-
 def lookup(title: str, author: str, series: str | None = None) -> list[AwardResult]:
     """Look up Locus Award book-category results from SFADB."""
     cleaned_title = title.strip()
@@ -2026,7 +1987,6 @@ def lookup(title: str, author: str, series: str | None = None) -> list[AwardResu
     return matches
 
 
-# Coordinate RAM freshness and explicit refresh on retrieval workers.
 import sys as _runtime_sys
 from ..cache import source_runtime_guard as _runtime_guard
 lookup = _runtime_guard(_runtime_sys.modules[__name__], lookup)

@@ -1,14 +1,7 @@
-"""Official International Booker Prize archive source.
+"""International Booker winners and shortlists for translated books from 2016.
 
-One HTTP GET of the published International Booker winners/shortlist archive.
-Longlist rows are ignored except to harvest same-document canonical book URLs.
-JavaScript is not required.
-
-Covers the modern work-level prize from 2016 through 2026 only.
-2005-2015 was a biennial author/body-of-work prize and is not emitted.
-2027 is the first Bukhman International Booker Prize cycle and is not
-emitted until that naming and competitive-data question is solved separately.
-This module does not cover the ordinary English-language Booker Prize.
+The earlier biennial prize was for an author’s body of work. A longlist row
+can supply a book link even when only the shortlist and winner are shown.
 """
 
 from __future__ import annotations
@@ -40,7 +33,7 @@ ARCHIVE_MIN_YEAR = 2016
 ARCHIVE_MAX_YEAR = 2026
 SUPPORTED_YEARS = frozenset(range(ARCHIVE_MIN_YEAR, ARCHIVE_MAX_YEAR + 1))
 CACHE_VERSION = 1
-# 7-day base plus an explicit stagger. Do not derive from AWARD_SOURCES order.
+# Stagger weekly updates so several archives don’t expire together.
 CACHE_BASE_TTL_SECONDS = 7 * 24 * 60 * 60
 CACHE_REFRESH_OFFSET_SECONDS = 19 * 60 * 60
 CACHE_TTL_SECONDS = CACHE_BASE_TTL_SECONDS + CACHE_REFRESH_OFFSET_SECONDS
@@ -123,10 +116,6 @@ def _year_is_supported(award_year: int) -> bool:
     return award_year in SUPPORTED_YEARS
 
 
-# ---------------------------------------------------------------------------
-# HTTP
-# ---------------------------------------------------------------------------
-
 def _read_response_body(response) -> str:
     return response.read().decode('utf-8', errors='replace')
 
@@ -176,14 +165,7 @@ def _load_live_archive() -> tuple[_ParsedRecord, ...]:
 
 
 def _get_archive_records() -> tuple[_ParsedRecord, ...]:
-    """Return records: RAM, then disk, then live fetch/parse/validate.
-
-    A fresh disk cache is used immediately. A stale-but-valid disk cache
-    live-refreshes only if this lookup still has a stale-refresh slot;
-    otherwise the stale archive is used with no network. A missing or
-    invalid cache still live-fetches. A failed optional refresh leaves a
-    good snapshot in place and does not rewrite its timestamp.
-    """
+    """Try memory and disk first. If a refresh fails, keep the last complete archive."""
     global _archive_records_cache
     with _cache_lock:
         if _archive_records_cache is not None:
@@ -210,10 +192,6 @@ def _get_archive_records() -> tuple[_ParsedRecord, ...]:
         _archive_records_cache = live
         return live
 
-
-# ---------------------------------------------------------------------------
-# HTML parsing
-# ---------------------------------------------------------------------------
 
 def _collapse_ws(text: str) -> str:
     return re.sub(r'\s+', ' ', text).strip()
@@ -681,10 +659,6 @@ def _validate_cached_archive(records: tuple[_ParsedRecord, ...]) -> None:
     _validate_archive(records)
 
 
-# ---------------------------------------------------------------------------
-# Persistent parsed-archive cache
-# ---------------------------------------------------------------------------
-
 def _record_to_cache_dict(record: _ParsedRecord) -> dict:
     return {
         'award_year': record.award_year,
@@ -802,10 +776,6 @@ def _save_persistent_archive(records: tuple[_ParsedRecord, ...]) -> None:
         pass
 
 
-# ---------------------------------------------------------------------------
-# Normalization / matching
-# ---------------------------------------------------------------------------
-
 def _normalize_text(value: str) -> str:
     text = unicodedata.normalize('NFKC', value)
     text = (
@@ -855,10 +825,6 @@ def _to_award_result(record: _ParsedRecord) -> AwardResult:
     )
 
 
-# ---------------------------------------------------------------------------
-# Public lookup
-# ---------------------------------------------------------------------------
-
 def lookup(title: str, author: str, series: str | None = None) -> list[AwardResult]:
     """Look up International Booker Prize results for a title and author."""
     cleaned_title = title.strip()
@@ -875,7 +841,6 @@ def lookup(title: str, author: str, series: str | None = None) -> list[AwardResu
     return matches
 
 
-# Coordinate RAM freshness and explicit refresh on retrieval workers.
 import sys as _runtime_sys
 from ..cache import source_runtime_guard as _runtime_guard
 lookup = _runtime_guard(_runtime_sys.modules[__name__], lookup)

@@ -1,10 +1,4 @@
-"""Official Horror Writers Association Bram Stoker Award Winners and Finalists.
-
-Covers bibliographic work categories on HWA HTML year-census pages from 1987
-through the latest completed publication-year cycle. Preliminary Ballot,
-recommendation lists, screenplay, other-media, and person/service honors are
-ignored. Historical category names are preserved.
-"""
+"""Use the Horror Writers Association’s final ballot and winners for each publication year."""
 
 from __future__ import annotations
 
@@ -1818,7 +1812,6 @@ def lookup(title: str, author: str, series: str | None = None) -> list[AwardResu
     return matches
 
 
-# Coordinate RAM freshness and explicit refresh on retrieval workers.
 import sys as _runtime_sys
 from ..cache import source_runtime_guard as _runtime_guard
 lookup = _runtime_guard(_runtime_sys.modules[__name__], lookup)

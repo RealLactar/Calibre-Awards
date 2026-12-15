@@ -1,4 +1,4 @@
-"""Work-level National Book Awards from reviewed Foundation records."""
+"""National Book Foundation winners and finalists packaged with the plugin."""
 
 from __future__ import annotations
 

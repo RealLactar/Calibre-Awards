@@ -1,11 +1,4 @@
-"""Official World Fantasy Award Novel, Novella, Short Fiction, and Collection source.
-
-The official archive is assembled from multiple official pages because no
-single page is historically complete. Convention and later annual pages
-repair gaps or bad rows in the master tables. Validation against known
-baselines fails loudly if the site silently loses decades. A validated
-parsed archive may also be loaded from the injected persistent cache.
-"""
+"""World Fantasy Award winners and nominees in Novel, Novella, Short Fiction and Collection."""
 
 from __future__ import annotations
 
@@ -43,7 +36,7 @@ ANNUAL_2025_URL = 'https://worldfantasy.org/2025-wfc-nominations-and-winners/'
 
 SOURCE_KEY = 'world_fantasy'
 CACHE_VERSION = 1
-# 7-day base plus an explicit stagger. Do not derive from AWARD_SOURCES order.
+# Stagger weekly updates so several archives don’t expire together.
 CACHE_BASE_TTL_SECONDS = 7 * 24 * 60 * 60
 CACHE_REFRESH_OFFSET_SECONDS = 1 * 60 * 60
 CACHE_TTL_SECONDS = CACHE_BASE_TTL_SECONDS + CACHE_REFRESH_OFFSET_SECONDS
@@ -236,10 +229,6 @@ _CATEGORY_FIRST_YEAR = {
 }
 
 
-# ---------------------------------------------------------------------------
-# HTTP retrieval
-# ---------------------------------------------------------------------------
-
 def _build_opener() -> urllib.request.OpenerDirector:
     return urllib.request.build_opener(
         urllib.request.HTTPCookieProcessor(CookieJar())
@@ -314,13 +303,7 @@ def _reset_runtime_state() -> None:
 
 
 def _get_records() -> tuple[_ParsedRecord, ...]:
-    """Return records: RAM, then disk, then live fetch/parse/validate.
-
-    A fresh disk cache is used immediately. A stale-but-valid disk cache
-    live-refreshes only if this lookup still has a stale-refresh slot;
-    otherwise the stale archive is used with no network. A missing or
-    invalid cache still live-fetches.
-    """
+    """Try memory and disk first. If a refresh fails, keep the last complete archive."""
     global _records_cache
     with _cache_lock:
         if _records_cache is not None:
@@ -348,9 +331,7 @@ def _get_records() -> tuple[_ParsedRecord, ...]:
         return live
 
 
-# ---------------------------------------------------------------------------
 # Text helpers
-# ---------------------------------------------------------------------------
 
 def _collapse_ws(text: str) -> str:
     return re.sub(r'\s+', ' ', text).strip()
@@ -474,9 +455,7 @@ def _resolve_table_category(raw_category: str, year: int) -> str | None:
     return None
 
 
-# ---------------------------------------------------------------------------
 # Table parsing
-# ---------------------------------------------------------------------------
 
 class _SortableTableParser(HTMLParser):
     """Collect cell text from the first HTML table."""
@@ -600,9 +579,7 @@ def _table_works(html: str) -> list[_TableWork]:
     ]
 
 
-# ---------------------------------------------------------------------------
 # Annual-page parsing
-# ---------------------------------------------------------------------------
 
 def _parse_by_or_comma_citation(text: str) -> tuple[str, str] | None:
     cleaned = _clean_author(_WINNER_PREFIX_RE.sub('', _collapse_ws(text)))
@@ -943,9 +920,7 @@ def _parse_2025_html(html: str) -> list[_ParsedRecord]:
     return _records_from_list(parser.records, 2025, ANNUAL_2025_URL)
 
 
-# ---------------------------------------------------------------------------
 # Merge
-# ---------------------------------------------------------------------------
 
 def _make_record(
     award_year: int,
@@ -1392,10 +1367,6 @@ def _build_records_from_pages(
     return merged
 
 
-# ---------------------------------------------------------------------------
-# Normalization / matching
-# ---------------------------------------------------------------------------
-
 def _normalize_text(value: str) -> str:
     text = unicodedata.normalize('NFKC', value)
     text = (
@@ -1478,10 +1449,6 @@ def _to_award_result(record: _ParsedRecord) -> AwardResult:
         notes=None,
     )
 
-
-# ---------------------------------------------------------------------------
-# Persistent archive cache
-# ---------------------------------------------------------------------------
 
 def _record_to_cache_dict(record: _ParsedRecord) -> dict:
     return {
@@ -1732,10 +1699,6 @@ def _load_live_archive() -> tuple[_ParsedRecord, ...]:
     return records
 
 
-# ---------------------------------------------------------------------------
-# Public lookup
-# ---------------------------------------------------------------------------
-
 def lookup(title: str, author: str, series: str | None = None) -> list[AwardResult]:
     """Look up World Fantasy Award Novel, Novella, Short Fiction, and Collection results."""
     cleaned_title = title.strip()
@@ -1765,7 +1728,6 @@ def lookup(title: str, author: str, series: str | None = None) -> list[AwardResu
     return matches
 
 
-# Coordinate RAM freshness and explicit refresh on retrieval workers.
 import sys as _runtime_sys
 from ..cache import source_runtime_guard as _runtime_guard
 lookup = _runtime_guard(_runtime_sys.modules[__name__], lookup)

@@ -1,9 +1,4 @@
-"""Orchestrate concurrent award-source lookup, then qualify the facts.
-
-Sources return AwardResult objects only. Qualification and policy selection
-happen here after retrieval so a parser never writes Calibre metadata and a
-failed source cannot erase successful results from the others.
-"""
+"""Search award sources concurrently and report matches in the order shown in preferences."""
 
 from __future__ import annotations
 
@@ -102,12 +97,7 @@ def assess_award_result(
 
 
 def _award_sources_for_keys(enabled_source_keys) -> tuple[AwardSource, ...]:
-    """Select registered sources by key, preserving AWARD_SOURCES order.
-
-    None means every registered source. An empty collection means none.
-    Those must not be collapsed with `enabled or None`, which would treat
-    "user disabled every source" as "run them all". Unknown keys are ignored.
-    """
+    """None means all sources. An empty selection means the reader turned them all off."""
     if enabled_source_keys is None:
         return AWARD_SOURCES
     allowed = frozenset(enabled_source_keys)
@@ -123,12 +113,7 @@ def lookup_awards(
     enabled_source_keys=None,
     max_qualifying_rank: int = DEFAULT_MAX_QUALIFYING_RANK,
 ) -> AwardLookupReport:
-    """Search configured award sources and return assessments plus failures.
-
-    enabled_source_keys=None uses every registered source. An empty collection
-    uses none. Unknown keys are ignored. Order follows AWARD_SOURCES.
-    max_qualifying_rank is passed only to qualification, not to sources.
-    """
+    """Search the enabled sources and apply the rank cutoff to the matches."""
     cleaned_title = title.strip()
     cleaned_author = author.strip()
     if not cleaned_title:
@@ -159,7 +144,6 @@ def _lookup_one_source(
     try:
         return source.lookup(title, author, series=series)
     except Exception as exc:
-        # Isolate the source: other scheduled lookups still complete.
         return SourceFailure(
             source_name=source.display_name,
             error_type=type(exc).__name__,
@@ -175,15 +159,7 @@ def _lookup_awards_from_sources(
     on_progress: ProgressCallback | None = None,
     max_qualifying_rank: int = DEFAULT_MAX_QUALIFYING_RANK,
 ) -> AwardLookupReport:
-    """Run the given sources concurrently and qualify their factual results.
-
-    Progress totals count this iterable only. Results are assembled in the
-    iterable's order, which for production is AWARD_SOURCES order, so network
-    timing cannot reshuffle the report or later write-back.
-
-    One lookup_refresh_budget covers the whole concurrent pass: at most one
-    participating source may live-refresh a stale-but-valid archive cache.
-    """
+    """Run sources in parallel. All workers in this search share one optional refresh."""
     source_list = tuple(sources)
     total = len(source_list)
     with cache.lookup_refresh_budget() as budget:
@@ -196,7 +172,7 @@ def _lookup_awards_from_sources(
                 )
             )
 
-        # Index by source-list position; as_completed order is not report order.
+        # Keep the list in display order even when the last source finishes first.
         slots: list[list[AwardResult] | SourceFailure | None] = [None] * total
         if total:
             max_workers = total

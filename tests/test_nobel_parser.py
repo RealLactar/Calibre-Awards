@@ -889,7 +889,7 @@ class CitedWorkTests(NobelTestCase):
         )
 
     def test_markens_grode_without_oe_does_not_invent_an_alias(self):
-        # ø does not decompose under Phase B ASCII folding, so this stays
+        # ø does not decompose during ASCII folding, so this stays
         # uncited rather than inventing a Grode alias.
         self._assert_one_author_award(
             _lookup('Markens Grode', 'Knut Hamsun'),
@@ -898,7 +898,7 @@ class CitedWorkTests(NobelTestCase):
         )
 
     def test_reymont_ascii_l_stroke_is_not_folded(self):
-        # ł does not decompose under Phase B ASCII folding.
+        # ł does not decompose during ASCII folding.
         self.assertEqual(
             _lookup('The Peasants', 'Wladyslaw Reymont'),
             [],

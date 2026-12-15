@@ -1,9 +1,4 @@
-"""Informational award sources that are not executable.
-
-These entries appear in Preferences so users can see a considered award that
-cannot currently run. They are not lookup sources: they have no checkbox,
-Refresh action, engine registration, or enablement preference.
-"""
+"""Source notices that appear in preferences without a checkbox or refresh button."""
 
 from __future__ import annotations
 

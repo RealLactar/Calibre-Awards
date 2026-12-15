@@ -1,11 +1,8 @@
-"""Official ALA John Newbery Medal HTML archive source.
+"""Newbery Medal winners and Honor Books from the American Library Association.
 
-Listing pages cover 1930-2023; annual ALA announcements supply 2024-2026.
-Historical author confirmation is lazy: only title candidates fetch a
-/winner/... page. Announcement authors are separately credited in HTML.
-1922-1929 remains out of scope.
-A validated listing archive may also be loaded from the injected persistent
-cache. Winner-page authors stay RAM-only.
+The 1930–2023 listings sometimes need an author check on a separate winner
+page. Fetch it only for a matching title and keep those credits in memory.
+The 2024–2026 announcements include the authors on the page.
 """
 
 from __future__ import annotations
@@ -68,7 +65,7 @@ _REVIEWED_HONOR_COUNTS = {2024: 5, 2025: 4, 2026: 4}
 
 SOURCE_KEY = 'newbery'
 CACHE_VERSION = 2
-# 7-day base plus an explicit stagger. Do not derive from AWARD_SOURCES order.
+# Stagger weekly updates so several archives don’t expire together.
 CACHE_BASE_TTL_SECONDS = 7 * 24 * 60 * 60
 CACHE_REFRESH_OFFSET_SECONDS = 3 * 60 * 60
 CACHE_TTL_SECONDS = CACHE_BASE_TTL_SECONDS + CACHE_REFRESH_OFFSET_SECONDS
@@ -597,10 +594,6 @@ def _record_authors_match(
     )
 
 
-# ---------------------------------------------------------------------------
-# HTTP retrieval
-# ---------------------------------------------------------------------------
-
 def _build_opener() -> urllib.request.OpenerDirector:
     return urllib.request.build_opener(
         urllib.request.HTTPCookieProcessor(CookieJar())
@@ -642,9 +635,7 @@ def _fetch_html(opener: urllib.request.OpenerDirector, url: str) -> str:
     return html
 
 
-# ---------------------------------------------------------------------------
 # Archive validation and listing cache
-# ---------------------------------------------------------------------------
 
 _listing_records_cache: tuple[_ListingRecord, ...] | None = None
 _detail_author_cache: dict[str, str] = {}
@@ -775,9 +766,7 @@ def _load_live_archive() -> tuple[_ListingRecord, ...]:
     return _load_listing_records()
 
 
-# ---------------------------------------------------------------------------
 # Persistent listing cache
-# ---------------------------------------------------------------------------
 
 def _record_to_cache_dict(record: _ListingRecord) -> dict:
     return {
@@ -978,8 +967,8 @@ def _load_historical_fallback():
     )
     if payload.get('coverage') != coverage:
         return None
-    # Coverage expansion is logically stale even if the old timestamp is fresh.
-    # The observed payload remains in RAM freshness state, enabling later retry.
+    # A recent timestamp can still belong to the older list ending in 2023.
+    # Expire it so the next eligible search retries the missing years.
     payload['ttl_seconds'] = 0
     return tuple(rows), payload
 
@@ -1010,14 +999,7 @@ def _save_persistent_archive(records: tuple[_ListingRecord, ...]) -> None:
 
 
 def _get_listing_records() -> tuple[_ListingRecord, ...]:
-    """Return records: RAM, then disk, then live historical/annual HTML.
-
-    A fresh disk cache is used immediately. A stale-but-valid disk cache
-    live-refreshes only if this lookup still has a stale-refresh slot;
-    otherwise the stale listing is used with no listing HTTP. A missing or
-    invalid cache still live-fetches. Winner-page authors are never loaded
-    here.
-    """
+    """Use a saved Newbery list if the full update fails. Flag older lists that end in 2023."""
     global _listing_records_cache
     with _cache_lock:
         if _listing_records_cache is not None:
@@ -1125,7 +1107,6 @@ def lookup(
         matches.append(_to_award_result(record, official_author))
     return matches
 
-# Coordinate RAM freshness and explicit refresh on retrieval workers.
 import sys as _runtime_sys
 from ..cache import source_runtime_guard as _runtime_guard
 lookup = _runtime_guard(_runtime_sys.modules[__name__], lookup)

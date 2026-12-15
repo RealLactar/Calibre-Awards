@@ -1,3 +1,7 @@
-# Reviewed title-mapping evidence
+# English editions
 
-reviewed-2026-10-07.json records independent expected title/author, official award identity, edition scope, translation credits and primary evidence URLs reviewed on 7 October 2026. It paraphrases catalog/title/copyright facts rather than reproducing copyrighted text. Official award rows come from the existing four source HTML fixture sets. Tests run offline through production lookups and isolated caches. See awards/data/english_title_mapping_review_2026-10-07.md for exclusions.
+`reviewed-2026-10-07.json` gives the expected title, author, award record,
+edition, translator credits and sources for each English lookup. The tests
+compare these with the saved Japanese, Chinese and French prize pages.
+The [edition notes](../../../awards/data/english_title_mapping_review_2026-10-07.md)
+explain which titles still need a closer look.

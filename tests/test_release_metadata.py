@@ -1,4 +1,4 @@
-"""Release-gate checks for version text and the user-facing source catalog."""
+"""Keep the README, changelog and plugin in sync."""
 
 from __future__ import annotations
 
@@ -21,9 +21,10 @@ def _readme_award_table_names(readme: str) -> list[str]:
     section = readme.split('## Supported awards', 1)[1]
     section = section.split('\n## ', 1)[0]
     names = []
-    for line in section.splitlines():
+    table = section.split('| Award source |', 1)[1].split('\n', 1)[1]
+    for line in table.splitlines():
         if not line.startswith('|'):
-            continue
+            break
         label = line.strip().strip('|').split('|', 1)[0].strip()
         if not label or label == 'Award source' or set(label) <= set('-: '):
             continue
@@ -35,7 +36,7 @@ class ReleaseMetadataTests(unittest.TestCase):
     def test_readme_executable_catalog_matches_registry(self):
         readme = (_REPO_ROOT / 'README.md').read_text(encoding='utf-8')
         stated = re.search(
-            r'\*\*(\d+) executable award sources\*\*',
+            r'\*\*(\d+) award sources\*\*',
             readme,
         )
         self.assertIsNotNone(stated)
@@ -43,6 +44,16 @@ class ReleaseMetadataTests(unittest.TestCase):
         registered = [source.display_name for source in AWARD_SOURCES]
         self.assertEqual(int(stated.group(1)), len(AWARD_SOURCES))
         self.assertEqual(names, registered)
+
+    def test_local_documentation_links_resolve(self):
+        docs = [_REPO_ROOT / 'README.md', _REPO_ROOT / 'CHANGELOG.md']
+        for folder in ('awards/data', 'tests/fixtures'):
+            docs.extend((_REPO_ROOT / folder).rglob('*.md'))
+        for doc in docs:
+            for link in re.findall(r'\]\(([^)]+)\)', doc.read_text(encoding='utf-8')):
+                target = link.partition('#')[0]
+                if target and '://' not in target:
+                    self.assertTrue((doc.parent / target).exists(), f'{doc.name} links to {target}')
 
     def test_source_info_user_text_has_no_roadmap_phase_wording(self):
         for info in SOURCE_INFOS:

@@ -1,9 +1,4 @@
-"""Official Miles Franklin Literary Award history-page source.
-
-One HTTP GET of Perpetual's judges-and-history-of-recipients archive.
-Coverage begins in 2007. Longlist-only and unlabeled mixed-list works are
-ignored. JavaScript is not required. Insights/PDF pages are not used.
-"""
+"""Use Perpetual’s Miles Franklin history. A mixed list needs explicit finalist labels."""
 
 from __future__ import annotations
 
@@ -34,7 +29,7 @@ HISTORY_URL = (
 )
 ARCHIVE_MIN_YEAR = 2007
 CACHE_VERSION = 1
-# 7-day base plus an explicit stagger. Do not derive from AWARD_SOURCES order.
+# Stagger weekly updates so several archives don’t expire together.
 CACHE_BASE_TTL_SECONDS = 7 * 24 * 60 * 60
 CACHE_REFRESH_OFFSET_SECONDS = 9 * 60 * 60
 CACHE_TTL_SECONDS = CACHE_BASE_TTL_SECONDS + CACHE_REFRESH_OFFSET_SECONDS
@@ -175,7 +170,7 @@ def _utc_now() -> datetime:
 
 
 def _current_calendar_year() -> int:
-    """UTC calendar year. Tests may patch _utc_now or this helper."""
+    """Use UTC so the year changes at the same time for every lookup."""
     return _utc_now().year
 
 
@@ -192,10 +187,6 @@ def _collapse_ws(text: str) -> str:
     )
     return re.sub(r'\s+', ' ', text).strip()
 
-
-# ---------------------------------------------------------------------------
-# HTTP
-# ---------------------------------------------------------------------------
 
 def _read_response_body(response) -> str:
     return response.read().decode('utf-8', errors='replace')
@@ -235,10 +226,6 @@ def _reset_runtime_state() -> None:
     with _cache_lock:
         _archive_records_cache = None
 
-
-# ---------------------------------------------------------------------------
-# HTML parsing
-# ---------------------------------------------------------------------------
 
 class _HistoryParser(HTMLParser):
     """Collect year-h2 containers as ordered paragraph text."""
@@ -799,10 +786,6 @@ def _validate_cached_coverage(
             )
 
 
-# ---------------------------------------------------------------------------
-# Persistent parsed-archive cache
-# ---------------------------------------------------------------------------
-
 def _record_to_cache_dict(record: _ParsedRecord) -> dict:
     return {
         'award_year': record.award_year,
@@ -953,14 +936,7 @@ def _load_live_archive() -> tuple[_ParsedRecord, ...]:
 
 
 def _get_archive_records() -> tuple[_ParsedRecord, ...]:
-    """Return records: RAM, then disk, then live fetch/parse/validate.
-
-    A fresh disk cache is used immediately. A stale-but-valid disk cache
-    live-refreshes only if this lookup still has a stale-refresh slot;
-    otherwise the stale archive is used with no network. A missing or
-    invalid cache still live-fetches. A failed optional refresh leaves a
-    good snapshot in place and does not rewrite its timestamp.
-    """
+    """Try memory and disk first. If a refresh fails, keep the last complete archive."""
     global _archive_records_cache
     with _cache_lock:
         if _archive_records_cache is not None:
@@ -989,10 +965,6 @@ def _get_archive_records() -> tuple[_ParsedRecord, ...]:
         _archive_records_cache = live
         return live
 
-
-# ---------------------------------------------------------------------------
-# Normalization / matching
-# ---------------------------------------------------------------------------
 
 def _normalize_text(value: str) -> str:
     text = unicodedata.normalize('NFKC', value)
@@ -1042,10 +1014,6 @@ def _to_award_result(record: _ParsedRecord) -> AwardResult:
     )
 
 
-# ---------------------------------------------------------------------------
-# Public lookup
-# ---------------------------------------------------------------------------
-
 def lookup(title: str, author: str, series: str | None = None) -> list[AwardResult]:
     """Look up Miles Franklin Literary Award results for a title and author."""
     cleaned_title = title.strip()
@@ -1062,7 +1030,6 @@ def lookup(title: str, author: str, series: str | None = None) -> list[AwardResu
     return matches
 
 
-# Coordinate RAM freshness and explicit refresh on retrieval workers.
 import sys as _runtime_sys
 from ..cache import source_runtime_guard as _runtime_guard
 lookup = _runtime_guard(_runtime_sys.modules[__name__], lookup)

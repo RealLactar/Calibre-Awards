@@ -2,14 +2,13 @@ from calibre.customize import InterfaceActionBase
 
 
 class CalibreAwardsPlugin(InterfaceActionBase):
-    """Installable InterfaceActionBase plugin; UI lives in actual_plugin."""
+    """Load the GUI only when calibre needs it."""
 
     name = 'Calibre Awards'
     description = 'Find literary awards associated with books and stories'
     supported_platforms = ['windows', 'osx', 'linux']
     author = 'Agris Taurins'
     version = (1, 0, 0)
-    # Compatibility metadata for Calibre's plugin loader.
     minimum_calibre_version = (6, 0, 0)
     actual_plugin = 'calibre_plugins.calibre_awards.ui:CalibreAwardsAction'
 

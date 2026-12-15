@@ -1,4 +1,4 @@
-"""Winners, shortlists, longlists and nominations from the official Dublin Literary Award year pages."""
+"""Read each Dublin Literary Award list in full. The year pages show only a preview."""
 
 from __future__ import annotations
 
@@ -27,13 +27,13 @@ CATEGORIES = ('Novel',)
 CACHE_VERSION = 2
 CACHE_TTL_SECONDS = 7 * 86400 + 21 * 3600
 TIMEOUT_SECONDS = 20
-# Reviewed distinct work counts, including the separate 2017/2018 winners.
+# Count each work once, including the separate 2017 and 2018 winners.
 _MIN_YEAR_RECORDS = dict(zip(range(1996, 2027), (
     7, 8, 10, 8, 6, 6, 7, 8, 10, 10, 10, 8, 8, 8, 8, 10,
     10, 10, 10, 10, 10, 10, 10, 10, 10, 6, 6, 6, 6, 6, 6,
 )))
-# Reviewed complete-archive minimums guard against silently accepting previews.
-# The official 2013 longlist is empty: only its ten finalists are available.
+# Reject a preview if it falls short of the full list.
+# The empty 2013 longlist leaves the winner and nine other shortlisted books.
 _MIN_YEAR_CANDIDATES = dict(zip(range(1996, 2027), (
     126, 113, 83, 100, 100, 98, 123, 123, 117, 146, 132, 138, 137, 146, 155, 162,
     144, 10, 152, 141, 159, 147, 150, 141, 157, 49, 79, 70, 70, 71, 69,
@@ -384,7 +384,6 @@ def lookup(title, author, series=None):
     return [r for r in _get_records() if _key(title) == _key(r.work_title) and _key(author) == _key(r.work_author)]
 
 
-# Coordinate RAM freshness and explicit refresh on retrieval workers.
 import sys as _runtime_sys
 from ..cache import source_runtime_guard as _runtime_guard
 lookup = _runtime_guard(_runtime_sys.modules[__name__], lookup)

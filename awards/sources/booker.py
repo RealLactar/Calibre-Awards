@@ -1,8 +1,5 @@
-"""Official Booker Prize archive source (The Booker Prize only).
-
-One HTTP GET of the published winners/shortlist/longlist archive. Longlist
-rows are ignored. JavaScript is not required. This module does not cover
-the International Booker Prize.
+"""Read Booker winners and shortlists from the archive. International Booker has a
+separate list.
 """
 
 from __future__ import annotations
@@ -32,7 +29,7 @@ SOURCE_HOME_URL = (
 )
 ARCHIVE_MIN_YEAR = 1969
 CACHE_VERSION = 1
-# 7-day base plus an explicit stagger. Do not derive from AWARD_SOURCES order.
+# Stagger weekly updates so several archives don’t expire together.
 CACHE_BASE_TTL_SECONDS = 7 * 24 * 60 * 60
 CACHE_REFRESH_OFFSET_SECONDS = 6 * 60 * 60
 CACHE_TTL_SECONDS = CACHE_BASE_TTL_SECONDS + CACHE_REFRESH_OFFSET_SECONDS
@@ -100,7 +97,7 @@ def _utc_now() -> datetime:
 
 
 def _current_calendar_year() -> int:
-    """UTC calendar year. Tests may patch _utc_now or this helper."""
+    """Use UTC so the year changes at the same time for every lookup."""
     return _utc_now().year
 
 
@@ -113,10 +110,6 @@ def _completed_year_winner_count_is_valid(count: int) -> bool:
     """Historical completed years may have one Winner or two joint Winners."""
     return count in (1, 2)
 
-
-# ---------------------------------------------------------------------------
-# HTTP
-# ---------------------------------------------------------------------------
 
 def _read_response_body(response) -> str:
     return response.read().decode('utf-8', errors='replace')
@@ -167,14 +160,7 @@ def _load_live_archive() -> tuple[_ParsedRecord, ...]:
 
 
 def _get_archive_records() -> tuple[_ParsedRecord, ...]:
-    """Return records: RAM, then disk, then live fetch/parse/validate.
-
-    A fresh disk cache is used immediately. A stale-but-valid disk cache
-    live-refreshes only if this lookup still has a stale-refresh slot;
-    otherwise the stale archive is used with no network. A missing or
-    invalid cache still live-fetches. A failed optional refresh leaves a
-    good snapshot in place and does not rewrite its timestamp.
-    """
+    """Try memory and disk first. If a refresh fails, keep the last complete archive."""
     global _archive_records_cache
     with _cache_lock:
         if _archive_records_cache is not None:
@@ -201,10 +187,6 @@ def _get_archive_records() -> tuple[_ParsedRecord, ...]:
         _archive_records_cache = live
         return live
 
-
-# ---------------------------------------------------------------------------
-# HTML parsing
-# ---------------------------------------------------------------------------
 
 def _collapse_ws(text: str) -> str:
     return re.sub(r'\s+', ' ', text).strip()
@@ -500,10 +482,6 @@ def _validate_cached_archive(records: tuple[_ParsedRecord, ...]) -> None:
     _validate_archive(records)
 
 
-# ---------------------------------------------------------------------------
-# Persistent parsed-archive cache
-# ---------------------------------------------------------------------------
-
 def _record_to_cache_dict(record: _ParsedRecord) -> dict:
     return {
         'award_year': record.award_year,
@@ -617,10 +595,6 @@ def _save_persistent_archive(records: tuple[_ParsedRecord, ...]) -> None:
         pass
 
 
-# ---------------------------------------------------------------------------
-# Normalization / matching
-# ---------------------------------------------------------------------------
-
 def _normalize_text(value: str) -> str:
     text = unicodedata.normalize('NFKC', value)
     text = (
@@ -668,10 +642,6 @@ def _to_award_result(record: _ParsedRecord) -> AwardResult:
     )
 
 
-# ---------------------------------------------------------------------------
-# Public lookup
-# ---------------------------------------------------------------------------
-
 def lookup(title: str, author: str, series: str | None = None) -> list[AwardResult]:
     """Look up Booker Prize results for a title and author."""
     cleaned_title = title.strip()
@@ -688,7 +658,6 @@ def lookup(title: str, author: str, series: str | None = None) -> list[AwardResu
     return matches
 
 
-# Coordinate RAM freshness and explicit refresh on retrieval workers.
 import sys as _runtime_sys
 from ..cache import source_runtime_guard as _runtime_guard
 lookup = _runtime_guard(_runtime_sys.modules[__name__], lookup)

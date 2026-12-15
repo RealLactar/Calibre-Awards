@@ -1,9 +1,7 @@
-"""Balrog literary awards from the public ISFDB copy at stoecker.eu.
+"""Balrog literary awards, 1979–1985, from the public ISFDB copy at stoecker.eu.
 
-The original award ran from 1979 through 1985. Only title-bearing literary
-categories are included; person, film, publication and achievement awards
-are excluded. ISFDB data is licensed CC BY 4.0; every result retains the
-retrieved year-page URL and database attribution.
+The ISFDB team licenses the data under CC BY 4.0. Each result credits the
+database and links to the year page used for the match.
 """
 
 from __future__ import annotations
@@ -228,7 +226,6 @@ def lookup(title, author, series=None):
     return [r for r in _get_records() if _key(r.work_title) == _key(title) and _key(r.work_author) == _key(author)]
 
 
-# Coordinate RAM freshness and explicit refresh on retrieval workers.
 import sys as _runtime_sys
 from ..cache import source_runtime_guard as _runtime_guard
 lookup = _runtime_guard(_runtime_sys.modules[__name__], lookup)

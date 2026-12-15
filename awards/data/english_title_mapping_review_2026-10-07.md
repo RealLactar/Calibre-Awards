@@ -1,181 +1,120 @@
-# Reviewed English-title expansion — 7 October 2026
+# English titles for Japanese, Chinese and French awards
 
-This pass adds eleven exact work/name mappings to four existing sources. Evidence was read live from publisher catalogs, an official author bibliography and publisher-provided edition pages. Tests use existing official award HTML fixtures and isolated disk caches; they are not live award retrieval. No translations, ranks, or author-wide awards are inferred. Translators remain separate from authors.
+The prize archive establishes which book won. The sources below connect
+that record to a particular English title and author. A match applies to
+that work alone. A translator’s name can help identify the edition, but
+the search still needs the author.
 
-## Starting inventory
+The lists cover 25 works as of 7 October 2026. There are 12 for the
+[Akutagawa Prize](akutagawa_provenance.md), 5 for the [Naoki Prize](naoki_provenance.md),
+4 for the [Mao Dun Literature Prize](mao_dun_provenance.md) and 4 for the
+[Prix Médicis](medicis_provenance.md). The plugin applies these names at
+lookup time, so an existing cache can use an updated list.
 
-Starting main/HEAD: a4adec8c9db74c6922ffb275ec1df9c47cbe568d (Newbery through 2026). Working tree was clean. The compatible local Newbery commit was pushed normally; origin/main now contains it. The mapping changes remain uncommitted. Public release unchanged.
+## Original 14 titles
 
-| Source | Existing English lookup | Existing evidence |
+*Deadline* is a nominee. Masaya Chiba gives the English title on his
+website, which leaves the publication of an English translation open.
+
+| Source | English title and author | Sources |
 |---|---|---|
-| akutagawa | Convenience Store Woman / Sayaka Murata | [evidence 1](https://groveatlantic.com/book/convenience-store-woman/) |
-| akutagawa | The Hole / Hiroko Oyamada | [evidence 1](https://www.ndbooks.com/book/the-hole-1/) |
-| akutagawa | The Woman in the Purple Skirt / Natsuko Imamura | [evidence 1](https://www.waseda.jp/inst/wihl-annex/interviews-en/1240) |
-| akutagawa | Hunchback / Saou Ichikawa | [evidence 1](https://www.penguinrandomhouse.com/books/768583/hunchback-by-saou-ichikawa-translated-by-polly-barton/) |
-| akutagawa | Idol, Burning / Rin Usami | [evidence 1](https://www.harperlibrarybookclub.com/9780063213289/idol-burning/) |
-| akutagawa | Spring Garden / Tomoka Shibasaki | [evidence 1](https://pushkinpress.com/book/spring-garden/) |
-| akutagawa | Snakes and Earrings / Hitomi Kanehara | [evidence 1](https://www.penguin.co.uk/authors/202788/hitomi-kanehara) |
-| akutagawa | Spark / Naoki Matayoshi | [evidence 1](https://pushkinpress.com/book/spark/); [evidence 2](https://prtimes.jp/main/html/rd/p/000000013.000043732.html) |
-| akutagawa | Deadline / Masaya Chiba | [evidence 1](https://masayachiba.jp/masaya-chiba/biography/) |
-| naoki | The Devotion of Suspect X / Keigo Higashino | [evidence 1](https://us.macmillan.com/books/9781250002693/thedevotionofsuspectx/) |
-| naoki | Honeybees and Distant Thunder / Riku Onda | [evidence 1](https://www.simonandschuster.com/books/Honeybees-and-Distant-Thunder/Riku-Onda/9781639364039) |
-| mao_dun | The Last Quarter of the Moon / Chi Zijian | [evidence 1](https://www.penguin.co.uk/books/410850/the-last-quarter-of-the-moon-by-zijian-chi/9780099555650); [evidence 2](https://paper-republic.org/pers/bruce-humes/) |
-| mao_dun | Frog / Mo Yan | [evidence 1](https://www.penguinrandomhouse.com/books/317277/frog-by-mo-yan/9780698182660/); [evidence 2](https://paper-republic.org/works/frog/) |
-| medicis | The Mars Room / Rachel Kushner | [evidence 1](https://www.lagardere.com/fichiers/fckeditor/File/actionnaires%20individuels/assemblee_generale/2019/RA_2018/2018_reference_document_en.pdf) |
+| Akutagawa | Convenience Store Woman / Sayaka Murata | [Source](https://groveatlantic.com/book/convenience-store-woman/) |
+| Akutagawa | The Hole / Hiroko Oyamada | [Source](https://www.ndbooks.com/book/the-hole-1/) |
+| Akutagawa | The Woman in the Purple Skirt / Natsuko Imamura | [Source](https://www.waseda.jp/inst/wihl-annex/interviews-en/1240) |
+| Akutagawa | Hunchback / Saou Ichikawa | [Source](https://www.penguinrandomhouse.com/books/768583/hunchback-by-saou-ichikawa-translated-by-polly-barton/) |
+| Akutagawa | Idol, Burning / Rin Usami | [Source](https://www.harperlibrarybookclub.com/9780063213289/idol-burning/) |
+| Akutagawa | Spring Garden / Tomoka Shibasaki | [Source](https://pushkinpress.com/book/spring-garden/) |
+| Akutagawa | Snakes and Earrings / Hitomi Kanehara | [Source](https://www.penguin.co.uk/authors/202788/hitomi-kanehara) |
+| Akutagawa | Spark / Naoki Matayoshi | [Source](https://pushkinpress.com/book/spark/), [Second source](https://prtimes.jp/main/html/rd/p/000000013.000043732.html) |
+| Akutagawa | Deadline / Masaya Chiba | [Source](https://masayachiba.jp/masaya-chiba/biography/) |
+| Naoki | The Devotion of Suspect X / Keigo Higashino | [Source](https://us.macmillan.com/books/9781250002693/thedevotionofsuspectx/) |
+| Naoki | Honeybees and Distant Thunder / Riku Onda | [Source](https://www.simonandschuster.com/books/Honeybees-and-Distant-Thunder/Riku-Onda/9781639364039) |
+| Mao Dun | The Last Quarter of the Moon / Chi Zijian | [Source](https://www.penguin.co.uk/books/410850/the-last-quarter-of-the-moon-by-zijian-chi/9780099555650), [Second source](https://paper-republic.org/pers/bruce-humes/) |
+| Mao Dun | Frog / Mo Yan | [Source](https://www.penguinrandomhouse.com/books/317277/frog-by-mo-yan/9780698182660/), [Second source](https://paper-republic.org/works/frog/) |
+| Médicis | The Mars Room / Rachel Kushner | [Source](https://www.lagardere.com/fichiers/fckeditor/File/actionnaires%20individuels/assemblee_generale/2019/RA_2018/2018_reference_document_en.pdf) |
 
-Baseline totals: Akutagawa 9 (eight published winners plus the author-published Deadline title for a nominee, which does not establish a published English translation); Naoki 2; Mao Dun 2; Médicis 1. Existing evidence is preserved. New totals: 12, 5, 4 and 4 respectively. This is a reviewed subset, not an exhaustive English bibliography.
-
-## New mappings and edition identity
+## Eleven additions on 7 October 2026
 
 ### Bullfight / Yasushi Inoue
 
-Award identity: 闘牛 / 井上靖; Winner 1949, reviewed round 22.
+闘牛 / 井上靖 won in 1949 (round 22). Pushkin Press identifies the novella that won the Akutagawa Prize in round 22.
 
-Pushkin Press Classics, 9 April 2026, paperback, ISBN 9781805332022; standalone novella.
-
-Publisher identifies this novella as the Akutagawa-winning work; official round 22 supplies the Japanese identity.
-
-Translators (not author aliases): Michael Emmerich.
-
-[primary evidence 1](https://pushkinpress.com/book/bullfight-2/).
+Pushkin Press Classics, 9 April 2026, paperback, ISBN 9781805332022. Translated by Michael Emmerich. [Source](https://pushkinpress.com/book/bullfight-2/).
 
 ### Eclipse / Keiichiro Hirano
 
-Award identity: 日蝕 / 平野啓一郎; Winner 1998, reviewed round 120.
+日蝕 / 平野啓一郎 won in 1998 (round 120). Columbia University Press identifies *Eclipse* as the 1998 Akutagawa winner.
 
-Columbia University Press, November 2024, paperback, ISBN 9780231214919; complete standalone novel.
-
-Publisher explicitly identifies Eclipse as the 1998 Akutagawa-winning novel, matching official round 120.
-
-Translators (not author aliases): Brent de Chene, Charles De Wolf.
-
-[primary evidence 1](https://cup.columbia.edu/book/eclipse/9780231214919/).
+Columbia University Press, November 2024, paperback, ISBN 9780231214919. Translated by Brent de Chene, Charles De Wolf. [Source](https://cup.columbia.edu/book/eclipse/9780231214919/).
 
 ### The Boy in the Earth / Fuminori Nakamura
 
-Award identity: 土の中の子供 / 中村文則; Winner 2005, reviewed round 133.
+土の中の子供 / 中村文則 won in 2005 (round 133). The publisher and distributor both identify the novel as the Akutagawa winner.
 
-Soho Press, April 2017, ISBN 9781616955946; standalone English translation.
-
-Publisher and distributor identify this novel as the Akutagawa-winning work; official round 133 supplies the original identity.
-
-Translators (not author aliases): Allison Markin Powell.
-
-[primary evidence 1](https://sohopress.com/books/the-boy-in-the-earth/); [primary evidence 2](https://www.penguinrandomhouse.com/books/547086/the-boy-in-the-earth-by-fuminori-nakamura/).
+Soho Press, April 2017, ISBN 9781616955946. Translated by Allison Markin Powell. [Source](https://sohopress.com/books/the-boy-in-the-earth/), [Second source](https://www.penguinrandomhouse.com/books/547086/the-boy-in-the-earth-by-fuminori-nakamura/).
 
 ### Woman on the Other Shore / Mitsuyo Kakuta
 
-Award identity: 対岸の彼女 / 角田光代; Winner 2004, reviewed round 132.
+対岸の彼女 / 角田光代 won in 2004 (round 132). Page 13 of Kakuta’s bibliography pairs *Woman on the Other Shore* with 対岸の彼女.
 
-Kodansha International, 2007 English edition; not The Eighth Day.
-
-Official author bibliography, page 13, English Editions, explicitly pairs Woman on the Other Shore with 対岸の彼女.
-
-Translators (not author aliases): not added as aliases; original-English work or bibliography does not supply translation credits..
-
-[primary evidence 1](https://www.redcircleauthors.com/pdf/full_publications_list_mitsuyo_kakuta.pdf).
+Kodansha International, 2007 English edition. [Source](https://www.redcircleauthors.com/pdf/full_publications_list_mitsuyo_kakuta.pdf).
 
 ### The Little House / Kyoko Nakajima
 
-Award identity: 小さいおうち / 中島京子; Winner 2010, reviewed round 143.
+小さいおうち / 中島京子 won in 2010 (round 143). Darf names the Naoki Prize and gives *Chisai Ouchi* in Nakajima’s biography.
 
-Darf Publishers, 31 January 2019, ISBN 9781850773160; standalone novel.
-
-Publisher identifies The Little House as the Naoki-winning novel and names Chisai Ouchi in the author biography.
-
-Translators (not author aliases): Ginny Tapley Takemori.
-
-[primary evidence 1](https://darfpublishers.co.uk/product/the-little-house/).
+Darf Publishers, 31 January 2019, ISBN 9781850773160. Translated by Ginny Tapley Takemori. [Source](https://darfpublishers.co.uk/product/the-little-house/).
 
 ### First Love / Rio Shimamoto
 
-Award identity: ファーストラヴ / 島本理生; Winner 2018, reviewed round 159.
+ファーストラヴ / 島本理生 won in 2018 (round 159). Honford Star identifies the novel as the winner of the 159th Naoki Prize.
 
-Honford Star, 8 November 2024, paperback ISBN 9781915829139; ebook ISBN 9781915829146.
-
-Publisher explicitly states this novel won the 159th Naoki Prize in 2018, matching the official round and work.
-
-Translators (not author aliases): Louise Heal Kawai.
-
-[primary evidence 1](https://honfordstar.com/products/first-love-pre-order).
+Honford Star, 8 November 2024, paperback ISBN 9781915829139, ebook ISBN 9781915829146. Translated by Louise Heal Kawai. [Source](https://honfordstar.com/products/first-love-pre-order).
 
 ### Someone to Talk To / Liu Zhenyun
 
-Award identity: 一句顶一万句 / 刘震云; Winner 2011, reviewed edition 8.
+一句顶一万句 / 刘震云 won in 2011 (edition 8). The title and copyright pages identify the original as *Yi ju ding yi wan ju* (2009). The cover names the Mao Dun prize.
 
-Duke University Press, April 2018, paperback ISBN 9780822370833; complete novel, originally Wuhan: Changjiang Literature and Art Press, 2009.
-
-Publisher sample title and copyright pages identify the English novel as the translation of Yi ju ding yi wan ju, 2009; cover identifies the Mao Dun award.
-
-Translators (not author aliases): Howard Goldblatt, Sylvia Li-chun Lin.
-
-[primary evidence 1](https://www.dukeupress.edu/someone-to-talk-to); [primary evidence 2](https://assets-us-01.kc-usercontent.com/f7ca9afb-82c2-002a-a423-84e111d5b498/0ed2fad5-0835-41fe-9df9-a6d39f102802/978-0-8223-7083-3_601.pdf).
+Duke University Press, April 2018, paperback ISBN 9780822370833. Translated by Howard Goldblatt, Sylvia Li-chun Lin. [Source](https://www.dukeupress.edu/someone-to-talk-to), [Second source](https://assets-us-01.kc-usercontent.com/f7ca9afb-82c2-002a-a423-84e111d5b498/0ed2fad5-0835-41fe-9df9-a6d39f102802/978-0-8223-7083-3_601.pdf).
 
 ### Shadow of the Hunter / Su Tong
 
-Award identity: 黄雀记 / 苏 童; Winner 2015, reviewed edition 9.
+黄雀记 / 苏 童 won in 2015 (edition 9). The publisher lists 黄雀记 alongside the English title. The catalog code PN_73 is not an ISBN.
 
-Sinoist Books, 28 May 2020, 484 pages; complete novel. Catalog ISBN field is PN_73 and is not treated as an ISBN.
-
-Publisher explicitly supplies Original Chinese Name 黄雀记 alongside the English title, author, translator and publication date.
-
-Translators (not author aliases): James Trapp.
-
-[primary evidence 1](https://sinoistbooks.com/product/shadow-of-the-hunter/).
+Sinoist Books, 28 May 2020, 484 pages. Translated by James Trapp. [Source](https://sinoistbooks.com/product/shadow-of-the-hunter/).
 
 ### The Eight Mountains / Paolo Cognetti
 
-Award identity: Les Huit Montagnes / Paolo Cognetti; Winner 2017, reviewed year 2017. Category: Littérature étrangère.
+Les Huit Montagnes / Paolo Cognetti won in 2017 (*Littérature étrangère*). The publisher names the Médicis étranger prize. The French archive lists *Les Huit Montagnes* for 2017.
 
-Washington Square Press, 19 February 2019, paperback ISBN 9781501169892; complete novel.
-
-Publisher explicitly identifies The Eight Mountains as the Prix Médicis étranger-winning novel; official 2017 row identifies Les Huit Montagnes.
-
-Translators (not author aliases): Simon Carnell, Erica Segre.
-
-[primary evidence 1](https://www.simonandschuster.com/books/The-Eight-Mountains/Paolo-Cognetti/9781501169892).
+Washington Square Press, 19 February 2019, paperback ISBN 9781501169892. Translated by Simon Carnell, Erica Segre. [Source](https://www.simonandschuster.com/books/The-Eight-Mountains/Paolo-Cognetti/9781501169892).
 
 ### Anil's Ghost / Michael Ondaatje
 
-Award identity: Le Fantôme d'Anil / Michael Ondaatje; Winner 2000, reviewed year 2000. Category: Littérature étrangère.
+Le Fantôme d'Anil / Michael Ondaatje won in 2000 (*Littérature étrangère*). The publisher identifies the prize. The French archive lists *Le Fantôme d’Anil* for 2000. The audio catalog also links to the 2011 paperback.
 
-Vintage, 2011 paperback ISBN 9780099554455; original English novel, not a translation.
-
-Publisher explicitly identifies Anil’s Ghost as a Prix Médicis winner; official 2000 row identifies Le Fantôme d’Anil. Audio catalog also links the 2011 paperback edition.
-
-Translators (not author aliases): not added as aliases; original-English work or bibliography does not supply translation credits..
-
-[primary evidence 1](https://www.penguin.co.uk/books/411824/anils-ghost-by-ondaatje-michael/9781529909746); [primary evidence 2](https://www.penguin.co.uk/books/411824/anils-ghost-by-michael-ondaatje/9780099554455).
+Vintage, 2011 paperback ISBN 9780099554455. [Source](https://www.penguin.co.uk/books/411824/anils-ghost-by-ondaatje-michael/9781529909746), [Second source](https://www.penguin.co.uk/books/411824/anils-ghost-by-michael-ondaatje/9780099554455).
 
 ### We Do Not Part / Han Kang
 
-Award identity: Impossibles Adieux / Han Kang; Winner 2023, reviewed year 2023. Category: Littérature étrangère.
+Impossibles Adieux / Han Kang won in 2023 (*Littérature étrangère*). The bilingual catalog names the 2023 Médicis étranger prize. The French and English publisher descriptions both identify the novel set on Jeju.
 
-Hogarth, 2025 English edition; paperback 24 March 2026 ISBN 9780593595466. French Grasset edition 23 August 2023 ISBN 9782246831242.
+Hogarth, 2025 English edition, paperback 24 March 2026 ISBN 9780593595466. French Grasset edition 23 August 2023 ISBN 9782246831242. Translated by e. yaewon, Paige Aniyah Morris. [Source](https://www.penguinrandomhouse.com/books/797456/imposible-decir-adios--we-do-not-part-by-han-kang/9788439745006/), [Second source](https://www.penguinrandomhouse.com/books/718535/we-do-not-part-by-han-kang-translated-by-e-yaewon-and-paige-aniyah-morris/), [Third source](https://www.grasset.fr/livre/impossibles-adieux-9782246831242/).
 
-PRH bilingual catalog explicitly gives We Do Not Part and the 2023 Médicis étranger award. English and French publisher catalogs describe the same Jeju novel, linking the official French winner identity.
+## Titles that need more evidence
 
-Translators (not author aliases): e. yaewon, Paige Aniyah Morris.
+| Candidate | Reason for leaving it out |
+| --- | --- |
+| I Want to Kick You in the Back / Risa Wataya | The English catalog entry needs a copyright-page check against 蹴りたい背中. Search the Japanese title in the meantime. |
+| Breasts and Eggs / Mieko Kawakami | The English novel expands the prizewinning novella. |
+| The Diving Pool / Yoko Ogawa, Legend of a Suicide / David Vann | The prizes went to individual stories. The collection titles alone cannot identify those stories. |
+| The Hunting Gun / Yasushi Inoue, The Thief / Fuminori Nakamura, The Eighth Day / Mitsuyo Kakuta, The Great Passage / Shion Miura | Each author won for a different work. |
+| White Deer Plain, Heavy Wings, Ordinary World | The archive specifies a revision or several volumes. The English editions still need checking against those details. |
+| Massage / Bi Feiyu | The English catalog entry leaves the edition uncertain. |
+| Yellowbird Story / Su Tong | The published English title is *Shadow of the Hunter*. |
+| Grey Bees / Andrey Kurkov | The English and French editions need a direct link. The French credit is Andreï Kourkov. |
+| The Human Stain / Philip Roth, What Is the What / Dave Eggers | The English editions still need a source tying them to the French prize entries. |
+| Orhan Pamuk, 2005 Médicis foreign prize | The archive lists *Mon nom est rouge*. The discrepancy needs resolving before matching *Snow* or *My Name Is Red*. |
 
-[primary evidence 1](https://www.penguinrandomhouse.com/books/797456/imposible-decir-adios--we-do-not-part-by-han-kang/9788439745006/); [primary evidence 2](https://www.penguinrandomhouse.com/books/718535/we-do-not-part-by-han-kang-translated-by-e-yaewon-and-paige-aniyah-morris/); [primary evidence 3](https://www.grasset.fr/livre/impossibles-adieux-9782246831242/).
-
-## Unresolved or deliberately excluded candidates
-
-| Candidate | Why no mapping was added |
-|---|---|
-| I Want to Kick You in the Back / Risa Wataya | Publisher catalogs establish the English edition, but a sufficiently direct primary edition identity bridge was not obtained in this pass. The original 蹴りたい背中 remains searchable. Revisit the copyright page rather than infer from the author’s award biography. |
-| Breasts and Eggs / Mieko Kawakami | Expanded English novel versus the earlier winning novella; no automatic equivalence. |
-| The Diving Pool / Yoko Ogawa; Legend of a Suicide / David Vann | Collection title versus a specific awarded story; do not assign the story’s award to its container. |
-| The Hunting Gun / Yasushi Inoue; The Thief / Fuminori Nakamura; The Eighth Day / Mitsuyo Kakuta; The Great Passage / Shion Miura | These are different works from the respective Akutagawa/Naoki winning works. An author having won does not establish a work-level award. |
-| White Deer Plain; Heavy Wings; Ordinary World | Reviewed Chinese archive has revision or multi-volume scope. English edition equivalence to that exact awarded scope remains unconfirmed; retain original identity warnings. |
-| Massage / Bi Feiyu | English publisher catalog located, but original-title/edition identity evidence was not completed to the required primary-evidence standard in this pass. |
-| Yellowbird Story / Su Tong | A literal rendering is not a verified published English edition title. The supported mapping is Shadow of the Hunter. |
-| Grey Bees / Andrey Kurkov | English and French catalogs located; explicit primary cross-title identity evidence still needs completion. Official Andreï Kourkov spelling would also require an exact reviewed author alias; none was added. |
-| The Human Stain / Philip Roth; What Is the What / Dave Eggers | Candidate English editions exist, but the primary French-to-English winning-work bridge was not completed in this pass. |
-| Orhan Pamuk, 2005 Médicis foreign | The existing official archive labels Mon nom est rouge, while the candidate prize identity needs reconciliation against publisher evidence. Do not silently attach Snow or My Name Is Red to a disputed record in a mapping-only pass. |
-
-## Behavior and validation
-
-Mappings bind the exact official work, author and round/edition/year. Original-title lookups and source URLs remain intact. All eleven additions are whole standalone awarded works and use existing winner qualification/checked defaults. Existing volume/revision restrictions remain unchecked until identity confirmation. No cache schema change: caches store official records, and bundled mappings are applied at lookup time. A1–A6 runtime logic is unchanged.
-
-tests/test_verified_title_mappings.py covers all eleven English/original pairs, missing prior mappings, wrong authors, translators, duplicate aliases, fresh disk/warm RAM lookups, excluded collections/related works, and existing volume/revision confirmation. Existing source tests continue to exercise cache refresh, pending failures, source history and nominee policies. Full-suite results and package verification are recorded in the completion deliverable.
+[Lookup tests](../../tests/test_verified_title_mappings.py) cover the eleven additions,
+including original titles, translated titles, author credits and related books.

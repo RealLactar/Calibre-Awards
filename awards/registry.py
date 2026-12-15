@@ -1,9 +1,4 @@
-"""Award-specific policies selected after lookup.
-
-At most one policy may match a result. Overlaps are a configuration error,
-not a merge. This registry is not the executable source list; that lives in
-source_registry.AWARD_SOURCES.
-"""
+"""Look up the rules for an award, category and year."""
 
 from .model import AwardResult
 from .policy import AwardPolicy

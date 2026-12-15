@@ -1,9 +1,4 @@
-"""Queue source updates without network access or deleting validated fallback.
-
-Disk requests survive restarts; explicit refresh bypasses the ordinary stale
-refresh budget. Bundled sources reset RAM and reload their shipped archive.
-Refresh is immediate maintenance, not a saved preference.
-"""
+"""Queue a refresh in preferences and leave the download to the next search."""
 
 from __future__ import annotations
 
@@ -143,10 +138,7 @@ def source_cache_refresh_failure_text(display_name):
 
 
 def bind_source_refresh_callback(handler, source_key: str, display_name: str):
-    """Return a Qt clicked() handler bound to this source key.
-
-    Default-argument binding avoids the loop late-binding pitfall.
-    """
+    """Bind each button to its own source as the preferences list is built."""
 
     def _clicked(checked=False, key=source_key, name=display_name):
         handler(key, name)
@@ -169,13 +161,7 @@ def run_source_cache_refresh_if_confirmed(
     *,
     confirmed: bool,
 ) -> bool | None:
-    """Refresh one source only after confirmation.
-
-    Returns None if cancelled, True if the request was queued, or False if
-    the request could not be persisted. Saved fallback is retained in all
-    cases. Cancel leaves disk, RAM, and preferences unchanged. Confirm queues
-    the request immediately and does not wait for Apply/OK.
-    """
+    """Ask before queuing an update. Cancel leaves the previous request alone."""
     if not confirmed:
         return None
     return refresh_award_source_cache(source_key)
@@ -192,7 +178,7 @@ def refresh_award_source_cache(source_key: str) -> bool:
     if key in BUNDLED_SOURCE_KEYS:
         reset()
         return True
-    # Clear idle RAM only; in-flight retrieval defers invalidation to its guard.
+    # A busy source clears its in-memory copy when the current search finishes.
     try:
         return cache.request_source_refresh(key)
     finally:

@@ -1,4 +1,4 @@
-"""Behavioral regressions for reliability review A1–A6; no live network."""
+"""Offline tests for overlapping refreshes, partial results and identity warnings."""
 import json
 import threading
 import unittest
@@ -23,7 +23,7 @@ BH = {url:(F/f'balrog/{year}.html').read_text(encoding='utf-8') for year,url in 
 BR = tuple(r for year,url in zip(range(1979,1986),b.SOURCE_PAGE_URLS) for r in b._parse_year(BH[url],year))
 
 def render_actual_dialog(report):
-    """Execute the production dialog constructor with widget doubles."""
+    """Collect the labels the dialog would show without starting Qt."""
     import ast
     from types import SimpleNamespace
     from awards import presentation
@@ -48,7 +48,7 @@ def render_actual_dialog(report):
     return labels, dialog
 
 def render_actual_match_row(assessment, title, author):
-    """Run actual row presentation/selection logic without Qt installation."""
+    """Capture the checkbox, warnings and tooltip for one result."""
     import ast
     from types import SimpleNamespace
     from awards import presentation, formatter
@@ -72,6 +72,7 @@ def render_actual_match_row(assessment, title, author):
     exec(compile(ast.Module(body=[method], type_ignores=[]), str(path), 'exec'), namespace)
     row = MagicMock()
     namespace['__init__'](row, assessment, formatter.DEFAULT_AWARD_OUTPUT_TEMPLATE, title, author)
+    checkbox.label_text = namespace['QCheckBox'].call_args.args[0]
     return labels, checkbox
 
 class SixIssueTests(unittest.TestCase):
@@ -277,6 +278,14 @@ class SixIssueTests(unittest.TestCase):
                        engine.AwardLookupReport((), (), (diagnostic,))):
             labels, _ = render_actual_dialog(report)
             self.assertTrue(any('available data' in text for text in labels))
+
+    def test_ampersands_are_literal_in_the_checkbox(self):
+        result = replace(DR[0], award_name='Arts & Letters')
+        _, box = render_actual_match_row(
+            engine.assess_award_result(result), result.work_title, result.work_author
+        )
+        self.assertIn('Arts && Letters', box.label_text)
+        self.assertEqual(result.award_name, 'Arts & Letters')
 
     def test_notes_appear_once_in_the_tooltip(self):
         for details in ((), ('Joint winner',)):

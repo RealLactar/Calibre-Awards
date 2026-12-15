@@ -1,11 +1,4 @@
-"""Official International Prize for Arabic Fiction Winners and Shortlists.
-
-Covers populated English prize-year pages on en.arabicfiction.org from 2020
-onward. Longlist is ignored. The 2008-2019 archive is not on the current
-site. The 2020 Winner is taken from the official book profile because that
-year page has no visible Winner card. Next.js RSC / framework JSON is not
-parsed.
-"""
+"""Read the English IPAF year pages. For 2020 the winner is identified on the book page."""
 
 from __future__ import annotations
 
@@ -153,7 +146,7 @@ def _utc_now() -> datetime:
 
 
 def _current_calendar_year() -> int:
-    """UTC calendar year. Tests may patch _utc_now or this helper."""
+    """Use UTC so the year changes at the same time for every lookup."""
     return _utc_now().year
 
 
@@ -1268,7 +1261,6 @@ def lookup(title: str, author: str, series: str | None = None) -> list[AwardResu
     return matches
 
 
-# Coordinate RAM freshness and explicit refresh on retrieval workers.
 import sys as _runtime_sys
 from ..cache import source_runtime_guard as _runtime_guard
 lookup = _runtime_guard(_runtime_sys.modules[__name__], lookup)

@@ -1,1 +1,5 @@
-Official live HTML captured 2026-10-04 from the URLs in awards/data/naoki_provenance.md. Only trailing whitespace was normalized. Tests use these saved captures offline; fixture tests are not live verification.
+# Naoki Prize test pages
+
+The HTML comes from the [prize archive and round 175 announcement](../../../awards/data/naoki_provenance.md)
+as they appeared on 4 October 2026. The files preserve the original markup
+apart from trailing whitespace.

@@ -1,14 +1,29 @@
-# Dublin regression fixtures
+# Dublin Literary Award test pages
 
-Official public annual pages, complete candidate-list responses and prize-year sitemap fetched on 2026-10-04.
+The [year index](https://dublinliteraryaward.ie/prize_years_type-sitemap.xml),
+annual pages and complete candidate lists date from 4 October 2026. Each
+annual extract keeps the original link, section headings, titles, authors
+and book links. A full list replaces each preview in the annual extracts.
 
-Source: https://dublinliteraryaward.ie/prize_years_type-sitemap.xml
-Annual canonical URLs are retained in each fixture. Complete lists use the public GET endpoint called by the site's own `fz0_loadTheLibraryMod` JavaScript: `/wp-admin/admin-ajax.php?action=fz0_ajax_load_books_list_item_block&load_mode=ajax-load`, with the annual module's book-category IDs and `display_limit=-1`. No guessed status or ordinal rank.
+## Testing the previews
 
-These HTML files are structural extracts, not byte-for-byte raw pages. They retain factual titles, author names, year/status sections and identity links. Images, navigation, judges, reviews and library descriptions are omitted. Annual extracts combine the complete section response with its original heading and mark the resulting grid as unlimited. `2026-preview.html` preserves actual annual-page limit/filter attributes, while `2026-longlist-all.html` and `2026-nominated-all.html` preserve complete response cards for offline completion tests. Full raw captures remain in the task workspace.
+The site’s `fz0_loadTheLibraryMod` requests the full list from
+`/wp-admin/admin-ajax.php?action=fz0_ajax_load_books_list_item_block&load_mode=ajax-load`
+using the section’s category IDs and `display_limit=-1`.
 
-3,608 distinct work/year records, 1996–2026, including 31 winners. Repeated entries retain the strongest published status: Winner > Shortlisted > Longlisted > Nominated. The 2026 full lists contain 69 nominees and 20 longlisted books, including the six shortlisted works. Nominated, Longlisted and Shortlisted results qualify for REVIEW and appear unchecked by default.
+`2026-preview.html` keeps the page limits and filters. The two responses
+in `2026-longlist-all.html` and `2026-nominated-all.html` contain the complete
+lists. Expect 69 nominations and 20 longlisted books, including the six
+shortlisted works.
 
-The official 2013 LONGLIST section and full-list response explicitly report no books found. Only its ten winner/shortlisted entries are covered; no missing nominations are fabricated. Other years retain the section labels currently published by the official annual archive, which vary historically.
+## Expected results
 
-English source title/author forms and spelling quirks are retained. Translators are not author aliases. The official author link for Felicia Berliner uses a named public WordPress author-post URL rather than the usual canonical author path.
+The pages span 1996–2026 and yield 3,608 distinct book and year combinations,
+including 31 winners. Keep the strongest distinction for each book in a
+given year. A win takes precedence over the shortlist, followed by the
+longlist and then the nominations.
+
+The 2013 page and the full response both report an empty longlist. Only the
+winner and nine other shortlisted books appear for that year. Felicia
+Berliner’s credit uses a WordPress author-post URL. Keep that link and
+the site’s spelling of the English titles. A translator alone won’t match.

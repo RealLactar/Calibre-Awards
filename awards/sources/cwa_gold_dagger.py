@@ -1,4 +1,4 @@
-"""Main CWA Gold Dagger and its officially continuous predecessor only."""
+"""Trace the CWA Gold Dagger back to the Crossed Red Herrings award."""
 from __future__ import annotations
 
 import json

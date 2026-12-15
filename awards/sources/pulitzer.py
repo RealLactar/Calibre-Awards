@@ -1,14 +1,8 @@
-"""Official Pulitzer Prize website source (Fiction and Novel categories).
+"""Pulitzer Novel and Fiction prizes.
 
-HTTP 200 is not proof of a usable page: Pulitzer.org can return a browser
-challenge with a success status. This source does not attempt to bypass that
-block. Only a fully validated parsed Fiction/Novel archive is cached, never
-raw HTML, challenge pages, or HTTP error bodies.
-
-A reviewed bundled seed of official Fiction/Novel facts is the cold-start
-archive when unattended HTTP is blocked. Live category-page retrieval remains
-the opportunistic refresh path. Failed live refresh never discards a usable
-disk archive or the bundled seed.
+Pulitzer.org can return a browser challenge with HTTP status 200. Check
+both categories before saving a download. The plugin includes a copy of
+the official results for use when the site is unavailable.
 """
 
 from __future__ import annotations
@@ -43,7 +37,7 @@ _CATEGORY_URLS = (
 SOURCE_KEY = 'pulitzer'
 CACHE_VERSION = 1
 # Persistent cache payload shape is unchanged: parsed records only.
-# 7-day base plus an explicit stagger. Do not derive from AWARD_SOURCES order.
+# Stagger weekly updates so several archives don’t expire together.
 CACHE_BASE_TTL_SECONDS = 7 * 24 * 60 * 60
 CACHE_REFRESH_OFFSET_SECONDS = 5 * 60 * 60
 CACHE_TTL_SECONDS = CACHE_BASE_TTL_SECONDS + CACHE_REFRESH_OFFSET_SECONDS
@@ -137,9 +131,7 @@ _SEED_SENTINELS = (
 )
 
 
-# ---------------------------------------------------------------------------
 # HTTP / session retrieval
-# ---------------------------------------------------------------------------
 
 def _build_opener() -> urllib.request.OpenerDirector:
     return urllib.request.build_opener(
@@ -311,13 +303,7 @@ def _fallback_archive(
 
 
 def _get_archive_records() -> tuple[_ParsedRecord, ...]:
-    """Return records: RAM, disk, bundled seed; live fetch is opportunistic.
-
-    Cold start with a valid seed uses zero HTTP. Fresh disk is used with
-    zero HTTP. Stale disk live-refreshes only with a stale-refresh slot.
-    Manual Refresh requests one lazy live attempt on the next lookup.
-    Failed live retrieval never replaces disk or seed with a partial archive.
-    """
+    """Try memory and disk first. If a refresh fails, keep the last complete archive."""
     global _archive_records_cache, _refresh_requested
     with _cache_lock:
         if _archive_records_cache is not None:
@@ -361,10 +347,6 @@ def _get_archive_records() -> tuple[_ParsedRecord, ...]:
         _archive_records_cache = seed
         return seed
 
-
-# ---------------------------------------------------------------------------
-# HTML parsing
-# ---------------------------------------------------------------------------
 
 def _collapse_ws(text: str) -> str:
     return re.sub(r'\s+', ' ', text).strip()
@@ -564,10 +546,6 @@ def _parse_category_html(
     parser.close()
     return parser.records
 
-
-# ---------------------------------------------------------------------------
-# Persistent parsed-archive cache
-# ---------------------------------------------------------------------------
 
 def _record_to_cache_dict(record: _ParsedRecord) -> dict:
     return {
@@ -793,8 +771,7 @@ def _read_bundled_seed_bytes() -> bytes:
             )
         return raw
 
-    # Ordinary Python development/tests run from a source checkout, where
-    # Calibre's injected resource API is intentionally absent.
+    # Outside calibre, read the bundled records directly from the source tree.
     source_path = (
         Path(__file__).resolve().parents[2]
         / Path(*_SEED_ZIP_PATH.split('/'))
@@ -964,10 +941,6 @@ def _load_bundled_seed() -> tuple[_ParsedRecord, ...]:
     return _records_from_seed_payload(payload)
 
 
-# ---------------------------------------------------------------------------
-# Normalization / matching
-# ---------------------------------------------------------------------------
-
 def _normalize_text(value: str) -> str:
     text = unicodedata.normalize('NFKC', value)
     text = (
@@ -1031,10 +1004,6 @@ def _to_award_result(record: _ParsedRecord) -> AwardResult:
     )
 
 
-# ---------------------------------------------------------------------------
-# Public lookup
-# ---------------------------------------------------------------------------
-
 def lookup(title: str, author: str, series: str | None = None) -> list[AwardResult]:
     """Look up Pulitzer Fiction/Novel results for a title and author."""
     cleaned_title = title.strip()
@@ -1051,7 +1020,6 @@ def lookup(title: str, author: str, series: str | None = None) -> list[AwardResu
     return matches
 
 
-# Coordinate RAM freshness and explicit refresh on retrieval workers.
 import sys as _runtime_sys
 from ..cache import source_runtime_guard as _runtime_guard
 lookup = _runtime_guard(_runtime_sys.modules[__name__], lookup)

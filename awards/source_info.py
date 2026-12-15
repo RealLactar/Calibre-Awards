@@ -1,9 +1,4 @@
-"""User-facing award-source capability metadata. Calibre-free and Qt-free.
-
-SOURCE_INFOS describes what each source can do. It does not select sources,
-run lookups, or qualify results. Keep keys and order aligned with
-AWARD_SOURCES; tests enforce that, not a runtime import cycle.
-"""
+"""Descriptions for Supported Award Sources, in the same order as the search list."""
 
 from __future__ import annotations
 
@@ -189,7 +184,7 @@ def _newbery_categories() -> tuple[str, ...]:
 
 
 def format_identity_scopes(scopes: tuple[str, ...]) -> str:
-    """Return comma-separated user-facing labels for identity scopes."""
+    """List the kinds of recipients covered by a source."""
     return ', '.join(_SCOPE_LABELS[scope] for scope in scopes)
 
 
@@ -215,10 +210,9 @@ SOURCE_INFOS: tuple[SourceInfo, ...] = (
         homepage_url=pulitzer.SOURCE_HOME_URL,
         description='Fiction and Novel awards from Pulitzer.org.',
         limitation=(
-            'Pulitzer.org may block unattended retrieval. A reviewed snapshot '
-            'of official Fiction and Novel award facts through 2026 is used '
-            'as the baseline. Live official refresh remains opportunistic. A '
-            'failed refresh does not discard usable Pulitzer data.'
+            'Pulitzer.org may block unattended retrieval. The plugin includes a snapshot '
+            'of the official Novel and Fiction results through 2026. If a refresh fails, '
+            'you can still search the saved records.'
         ),
     ),
     SourceInfo(
@@ -227,7 +221,10 @@ SOURCE_INFOS: tuple[SourceInfo, ...] = (
         categories=_nebula_categories(),
         identity_scopes=('work',),
         homepage_url=nebula.SOURCE_HOME_URL,
-        description='Nebula and Andre Norton literary award results.',
+        description=(
+            'Nebula and Andre Norton awards from the Science Fiction and Fantasy Writers '
+            'Association.'
+        ),
     ),
     SourceInfo(
         key='hugo',
@@ -236,8 +233,8 @@ SOURCE_INFOS: tuple[SourceInfo, ...] = (
         identity_scopes=('work', 'series'),
         homepage_url=hugo.SOURCE_HOME_URL,
         description=(
-            'Hugo work awards and supported series awards, including '
-            'historical category names where applicable.'
+            'Hugo Awards for individual works and series. Older awards keep their '
+            'original category names.'
         ),
     ),
     SourceInfo(
@@ -258,7 +255,7 @@ SOURCE_INFOS: tuple[SourceInfo, ...] = (
         identity_scopes=('work',),
         homepage_url=world_fantasy.SOURCE_HOME_URL,
         description=(
-            'World Fantasy work awards in the supported literary categories.'
+            'World Fantasy Awards for novels, novellas, short fiction and collections.'
         ),
     ),
     SourceInfo(
@@ -268,17 +265,13 @@ SOURCE_INFOS: tuple[SourceInfo, ...] = (
         identity_scopes=('work',),
         homepage_url=balrog.SOURCE_HOME_URL,
         description=(
-            'Balrog literary awards from the Internet Speculative Fiction '
-            'Database public copy at stoecker.eu. Winners and source-labeled '
-            'Nominations are matched by title and author.'
+            'Balrog literary awards from the Internet Speculative Fiction Database '
+            '(ISFDB) copy at stoecker.eu.'
         ),
         limitation=(
-            'Award years 1979–1985. Novel, Short Fiction, Short Story, '
-            'Collection and Collection/Anthology category names are preserved. '
-            'The 1984–1985 literary records are winner-only. Nominations '
-            'require review; no ordinal rank is inferred. Film, person, '
-            'publication and achievement honors are excluded. This is a '
-            'third-party ISFDB copy; original-site access may be blocked.'
+            'The archive covers 1979–1985. Only winners are available for 1984 and 1985. '
+            'Nominations start unchecked. The categories include Novel, Short Fiction, '
+            'Short Story, Collection and Collection/Anthology.'
         ),
     ),
     SourceInfo(
@@ -288,19 +281,13 @@ SOURCE_INFOS: tuple[SourceInfo, ...] = (
         identity_scopes=('work',),
         homepage_url=bram_stoker.SOURCE_HOME_URL,
         description=(
-            'Horror Writers Association awards for superior achievement in '
-            'horror and dark literature. Returns Winners and official Final '
-            'Ballot works in bibliographic categories.'
+            'Horror Writers Association awards for horror and dark literature.'
         ),
         limitation=(
-            'Coverage begins with the 1987 award cycle. Award year is the '
-            'publication year, although Winners are announced the following '
-            'year. Final Ballot works are returned as Finalists; Preliminary '
-            'Ballot and recommendation list appearances are ignored. '
-            'Screenplay, other-media, Lifetime Achievement, service, and '
-            'press honors are excluded. Historical category names are '
-            'preserved and ties may produce multiple Winners. No ordinal '
-            'rank is inferred.'
+            'Results start in 1987 and use the publication year, one year before the '
+            'announcement. Final Ballot entries appear as Finalists. Preliminary ballots, '
+            'recommendations, screenplays and service awards are excluded. Ties can give '
+            'a category more than one winner. Finalists have no ordinal rank.'
         ),
     ),
     SourceInfo(
@@ -310,17 +297,14 @@ SOURCE_INFOS: tuple[SourceInfo, ...] = (
         identity_scopes=('work',),
         homepage_url=edgar.SOURCE_HOME_URL,
         description=(
-            'Mystery Writers of America Edgar Awards for mystery and crime '
-            'fiction and nonfiction. Returns official Winners and Nominees '
-            'in bibliographic categories.'
+            'Edgar Awards from the Mystery Writers of America. Winners and Nominees '
+            'include crime and mystery fiction and nonfiction.'
         ),
         limitation=(
-            'Coverage begins in 1946. Award year is the ceremony year and '
-            'generally honors prior-year publication. Nominees are official '
-            'announced nominee slates and do not imply rank. Early years are '
-            'often winner-only. Robert L. Fish Nominees appear in the official '
-            'database only from 2024. Media, screen, stage, person, service, '
-            'design, and Special Edgar categories are excluded.'
+            'The year is the ceremony year. Coverage starts in 1946, with only winners in '
+            'some early years. Nominees have no published rank. The database includes '
+            'Robert L. Fish nominees from 2024. Screen, stage, design, service and '
+            'Special Edgar awards are excluded.'
         ),
     ),
     SourceInfo(
@@ -330,15 +314,12 @@ SOURCE_INFOS: tuple[SourceInfo, ...] = (
         identity_scopes=('work',),
         homepage_url=romantic_novel_awards.SOURCE_HOME_URL,
         description=(
-            'Romantic Novelists\' Association awards recognizing published '
-            'romantic fiction across multiple subgenres.'
+            "The Romantic Novelists' Association awards for published romantic fiction."
         ),
         limitation=(
-            'The winners archive begins in 1960. The current first-party '
-            'archive omits 1966 and 2011-2017. Official shortlist coverage '
-            'on the current site begins in 2018. Historical category names '
-            'are preserved. Industry and person awards and the Joan '
-            'Hessayon Award are excluded.'
+            'The winners archive starts in 1960 and skips 1966 and 2011-2017. Shortlists '
+            'start in 2018. Results keep the original category names and exclude industry '
+            'honors and the Joan Hessayon Award.'
         ),
     ),
     SourceInfo(
@@ -348,17 +329,14 @@ SOURCE_INFOS: tuple[SourceInfo, ...] = (
         identity_scopes=('author',),
         homepage_url=nobel.SOURCE_HOME_URL,
         description=(
-            'Nobel Prize in Literature results awarded to the author and '
-            'shown as [Author: Name]. Check Awards displays the official '
-            'English prize motivation. A small reviewed set of works '
-            'explicitly named in that motivation receives a citation '
-            'annotation; those books are not treated as Nobel Winners.'
+            'The Nobel Prize in Literature goes to an author. The result shows [Author: '
+            'Name] and the official English motivation. A citation can identify a work '
+            'the committee named.'
         ),
         limitation=(
-            'Editorial Nobel work lists, biographies, and bibliographies are '
-            'not harvested as award facts. Ordinary books by a laureate are '
-            'not claimed to have won the Nobel Prize. Mikhail Sholokhov\'s '
-            '1965 phrase "his epic of the Don" is not treated as a title.'
+            'Editorial reading lists and biographies do not establish a prize for a book. '
+            'The phrase "his epic of the Don" in the 1965 citation for Mikhail Sholokhov '
+            'gives no specific title.'
         ),
     ),
     SourceInfo(
@@ -380,18 +358,13 @@ SOURCE_INFOS: tuple[SourceInfo, ...] = (
         identity_scopes=('work',),
         homepage_url=international_booker.SOURCE_HOME_URL,
         description=(
-            'Official International Booker Prize Winner and Shortlisted '
-            'translated works from 2016 onward. This implementation covers '
-            'the modern work-level prize through 2026.'
+            'International Booker Prize winners and shortlisted books in translation from '
+            '2016 through 2026.'
         ),
         limitation=(
-            'The 2005-2015 biennial Man Booker International Prize honoured '
-            'an author\'s body of work rather than a single book and is not '
-            'returned. Longlisted-only works are not returned. 2027 is not '
-            'emitted yet because the official prize name changes to the '
-            'Bukhman International Booker Prize and competitive results do '
-            'not yet exist. Translator credit is stored as notes rather than '
-            'emitted as a separate award.'
+            'The 2005-2015 prize honored an author’s body of work. Longlisted-only works '
+            'are excluded. The 2027 Bukhman International Booker Prize falls outside this '
+            'archive. Look in the notes for translator credits.'
         ),
     ),
     SourceInfo(
@@ -401,16 +374,13 @@ SOURCE_INFOS: tuple[SourceInfo, ...] = (
         identity_scopes=('work',),
         homepage_url=wolfson_history.SOURCE_HOME_URL,
         description=(
-            'Official Wolfson History Prize book awards from 1972 onward. '
-            'Historical years may have more than one co-equal Winner. '
-            'Official shortlist coverage begins in 2017.'
+            'Wolfson History Prize winners from 1972 and shortlists from 2017. Some years '
+            'have co-equal winners.'
         ),
         limitation=(
-            'The official archive omits 1988. Lifetime and '
-            'distinguished-contribution honors are excluded. Shortlist '
-            'order and the order of historical Winners do not imply rank. '
-            'The current award cycle can list a shortlist before a Winner '
-            'is announced.'
+            'The archive skips 1988. Lifetime and distinguished-contribution honors are '
+            'excluded. List positions do not imply rank. A shortlist may appear before a '
+            'winner is announced.'
         ),
     ),
     SourceInfo(
@@ -432,14 +402,12 @@ SOURCE_INFOS: tuple[SourceInfo, ...] = (
         identity_scopes=('work',),
         homepage_url=prix_goncourt.SOURCE_HOME_URL,
         description=(
-            'Prix Goncourt winners from the official Académie Goncourt '
-            'archive; French-language fiction.'
+            'French fiction winners and finalists from the Académie Goncourt’s Prix '
+            'Goncourt archive.'
         ),
         limitation=(
-            'Winners are available from the complete official archive '
-            'beginning in 1903. Finalists from the Académie Goncourt '
-            '3ème sélection are included from 2018 onward. First- and '
-            'second-selection-only works are not returned.'
+            'Winners start in 1903. Finalists come from the 3ème sélection beginning in '
+            '2018. Books listed only in the first or second selection are not returned.'
         ),
     ),
     SourceInfo(
@@ -449,17 +417,14 @@ SOURCE_INFOS: tuple[SourceInfo, ...] = (
         identity_scopes=('work',),
         homepage_url=miles_franklin.SOURCE_HOME_URL,
         description=(
-            'Miles Franklin Literary Award winners and officially labeled '
-            'shortlist/finalist novels from Perpetual\'s judges and history '
-            'of recipients archive.'
+            'Miles Franklin Literary Award winners and shortlisted novels from '
+            'Perpetual’s archive.'
         ),
         limitation=(
-            'Official production coverage begins in 2007. Finalists are '
-            'included only when the history page labels the work Finalist, '
-            'Shortlist, or Shortlisted. The 2025 nonwinning shortlist is not '
-            'returned because that page does not distinguish those works from '
-            'longlist-only works. Longlist-only works are not returned. '
-            'Pre-2007 winners are not available from this archive.'
+            'Coverage starts in 2007. Pre-2007 winners are missing from this archive. A '
+            'book must be labeled Finalist, Shortlist or Shortlisted to count as a '
+            'finalist. The 2025 page combines the shortlist and longlist, so only the '
+            'winner appears.'
         ),
     ),
     SourceInfo(
@@ -469,17 +434,13 @@ SOURCE_INFOS: tuple[SourceInfo, ...] = (
         identity_scopes=('work',),
         homepage_url=womens_prize_fiction.SOURCE_HOME_URL,
         description=(
-            "Women's Prize for Fiction winners from the official "
-            'previous-prizes archive and current prize page, plus official '
-            'shortlisted works from first-party shortlist announcements.'
+            "Women's Prize for Fiction winners from the current and previous-prizes "
+            'pages, with shortlists from the annual announcements.'
         ),
         limitation=(
-            'Official Winner coverage begins in 1996. Historical Orange '
-            'Prize for Fiction years are treated as the same prize under '
-            'its current name. Shortlisted works are covered from 2017 '
-            'onward. Longlisted-only works are not returned. The Women\'s '
-            'Prize for Non-Fiction, Discoveries, and other Women\'s Prize '
-            'programmes are excluded.'
+            'Winners start in 1996, including the Orange Prize years. Shortlisted novels '
+            "start in 2017. Longlisted entries alone, the Women's Prize for Non-Fiction "
+            'and Discoveries are excluded.'
         ),
     ),
     SourceInfo(
@@ -488,9 +449,14 @@ SOURCE_INFOS: tuple[SourceInfo, ...] = (
         categories=national_book_awards.CATEGORIES,
         identity_scopes=('work',),
         homepage_url=national_book_awards.SOURCE_HOME_URL,
-        description='Official Winners and Finalists in all five categories, 2018–2026.',
-        limitation=('Bundled Foundation archive. Refresh reloads the shipped records. '
-                    'Earlier years, longlists, and person-level honors are outside coverage.'),
+        description=(
+            'National Book Foundation winners and finalists in all five categories from '
+            '2018–2026.'
+        ),
+        limitation=(
+            'Refresh reloads the shipped records. The list omits earlier years, longlists '
+            'and honors for individuals.'
+        ),
     ),
     SourceInfo(
         key='national_book_critics_circle',
@@ -499,17 +465,15 @@ SOURCE_INFOS: tuple[SourceInfo, ...] = (
         identity_scopes=('work',),
         homepage_url=national_book_critics_circle.SOURCE_HOME_URL,
         description=(
-            'Official National Book Critics Circle year archive: Winners and '
-            'Finalists in the core book categories, plus the John Leonard '
-            'Prize and Gregg Barrios Book in Translation Prize.'
+            'National Book Critics Circle winners and finalists, including the John '
+            'Leonard Prize and the Gregg Barrios Book in Translation Prize.'
         ),
         limitation=(
-            "Award year is the book's publication/archive year, not the later "
-            'ceremony date. Winner coverage begins in 1975; Finalists begin in '
-            '1976. Historical category labels such as General Nonfiction, '
-            'Biography/Autobiography, and Autobiography/Memoir are preserved. '
-            'Longlisted-only works are not returned. Reviewing citations, '
-            'lifetime/institution honors, and fellowships are excluded.'
+            'The archive uses the book’s publication year. The ceremony follows later. '
+            'Winners start in 1975 and finalists in 1976. Older entries keep category '
+            'names such as General Nonfiction, Biography/Autobiography and '
+            'Autobiography/Memoir. Longlisted-only entries, reviewing citations and '
+            'fellowships are excluded.'
         ),
     ),
     SourceInfo(
@@ -519,17 +483,13 @@ SOURCE_INFOS: tuple[SourceInfo, ...] = (
         identity_scopes=('work',),
         homepage_url=pen_faulkner.SOURCE_HOME_URL,
         description=(
-            'Official PEN/Faulkner Award for Fiction Winners and Finalists. '
-            'Eligible works include novels, novellas, and short-story '
-            'collections.'
+            'PEN/Faulkner Award for Fiction winners and finalists, including novels, '
+            'novellas and short-story collections.'
         ),
         limitation=(
-            'Winner and Finalist coverage begins in 1981. Award year is the '
-            'ceremony/award year, not the eligibility publication year. '
-            'Longlisted-only works are not returned. The PEN/Hemingway Award, '
-            'PEN/Malamud Award, and PEN/Faulkner Literary Champion are '
-            'excluded. Historical Finalist counts vary and no ordinal rank '
-            'is inferred.'
+            'Records start in 1981 and use the ceremony year. The finalists have no '
+            'ordinal rank. Longlisted-only entries, PEN/Hemingway, PEN/Malamud and the '
+            'Literary Champion award are excluded.'
         ),
     ),
     SourceInfo(
@@ -539,21 +499,15 @@ SOURCE_INFOS: tuple[SourceInfo, ...] = (
         identity_scopes=('work',),
         homepage_url=pen_hemingway.SOURCE_HOME_URL,
         description=(
-            'Official PEN/Hemingway Award for Debut Novel Winners, plus '
-            'Finalists from the PEN/Faulkner administration. Historical '
-            'winners include first books of fiction; current guidelines '
-            'are for debut novels.'
+            'PEN/Hemingway Award for Debut Novel winners and finalists. Earlier winners '
+            'include first books of fiction.'
         ),
         limitation=(
-            'Winner coverage begins in 1976. Award year is the '
-            'ceremony/award year, not the eligibility publication year. '
-            'Finalists are included from 2026, when administration '
-            'transferred to the PEN/Faulkner Foundation. Historical '
-            'Finalists, Runners-up, and Honorable Mentions from prior '
-            'administrators are not returned. '
-            'Longlisted-only works are not returned. The PEN/Faulkner '
-            'Award for Fiction, PEN/Malamud Award, and PEN/Faulkner '
-            'Literary Champion are excluded. No ordinal rank is inferred.'
+            'The list uses the ceremony year. Winners start in 1976 and finalists in '
+            '2026, when the PEN/Faulkner Foundation took over. Earlier finalists, '
+            'runners-up and honorable mentions are omitted. Longlisted-only entries and '
+            'the PEN/Faulkner Award for Fiction, PEN/Malamud and Literary Champion awards '
+            'are excluded. Finalists have no ordinal rank.'
         ),
     ),
     SourceInfo(
@@ -563,42 +517,42 @@ SOURCE_INFOS: tuple[SourceInfo, ...] = (
         identity_scopes=('work',),
         homepage_url=ipaf.SOURCE_HOME_URL,
         description=(
-            'Official Winners and Shortlisted novels originally written '
-            'in Arabic for the International Prize for Arabic Fiction. '
-            'IPAF also supports international translation of recognized '
-            'novels.'
+            'International Prize for Arabic Fiction winners and shortlisted novels. The '
+            'prize supports translation of works written in Arabic.'
         ),
         limitation=(
-            'Coverage currently follows populated official English '
-            'prize-year pages from 2020 onward; IPAF\'s earlier 2008-2019 '
-            'archive has not yet been migrated to the current site. '
-            'Longlisted-only works are not returned. Titles and author '
-            'names use IPAF\'s official English forms and may differ from '
-            'earlier announcements or later published translations. No '
-            'generated transliteration or ordinal rank is used.'
+            'The English archive starts in 2020 and lacks the 2008-2019 pages. '
+            'Longlisted-only entries are omitted. Try the official English spelling if a '
+            'later translation uses a different title. The plugin uses the published '
+            'names without automatic transliteration. The shortlist has no ordinal rank.'
         ),
     ),
     SourceInfo(
         key='bad_sex_fiction', display_name='Bad Sex in Fiction Award',
         categories=bad_sex_fiction.CATEGORIES, identity_scopes=('work',),
         homepage_url=bad_sex_fiction.SOURCE_HOME_URL,
-        description='Literary Review satirical fiction prize, matched by title and author.',
-        limitation=('Bundled reviewed winners for 1993–2019, including both 2019 winners. '
-                    'Winner-only; shortlists and John Updike’s lifetime achievement are excluded. '
-                    '2020 was cancelled. No live retrieval; Refresh reloads the bundled archive. '
-                    'Earlier gaps and the 1994/1995 date discrepancy use a historical secondary source.'),
+        description=(
+            'Literary Review’s satirical prize for fiction.'
+        ),
+        limitation=(
+            'The 1993–2019 list includes both 2019 winners. The magazine cancelled the '
+            '2020 prize. The historical list fills early gaps and resolves a discrepancy '
+            'over the 1994 and 1995 dates. Refresh reloads the bundled archive.'
+        ),
     ),
     SourceInfo(
         key='diagram', display_name=diagram.AWARD_NAME,
         categories=diagram.CATEGORIES, identity_scopes=('work',),
         homepage_url=diagram.SOURCE_HOME_URL,
-        description='The Bookseller’s humorous prize recognizing the oddest book title.',
-        limitation=('42 bundled annual winners with identified authors/editors, 1979–2025. '
-                    'Historical secondary-source attribution is retained. '
-                    '1978, 1981 and 1982 lack usable credited identities and are excluded; '
-                    '1987, 1991 and 2017 had no award. Shortlists and Diagram of Diagrams '
-                    'anniversary awards are excluded. No live retrieval; Refresh reloads '
-                    'the bundled archive. Award year may precede the announcement year.'),
+        description=(
+            'The Bookseller’s prize for the oddest book title.'
+        ),
+        limitation=(
+            'The plugin includes 42 winners from 1979–2025. The list lacks author or '
+            'editor names for 1978, 1981 and 1982. There was no prize in 1987, 1991 or '
+            '2017. Results use the award year, which can precede the announcement. '
+            'Refresh reloads the bundled archive.'
+        ),
     ),
     SourceInfo(
         key='newbery',
@@ -607,11 +561,11 @@ SOURCE_INFOS: tuple[SourceInfo, ...] = (
         identity_scopes=('work',),
         homepage_url=newbery.SOURCE_HOME_URL,
         description=(
-            'Newbery Medal winners and Honor Books from the official ALA '
-            'HTML archive.'
+            'Newbery Medal winners and Honor Books from the American Library Association '
+            '(ALA).'
         ),
         limitation=(
-            'Current plugin coverage begins in 1930 and ends in 2026.'
+            'The archive covers 1930 through 2026.'
         ),
     ),
     SourceInfo(

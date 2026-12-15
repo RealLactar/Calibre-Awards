@@ -1,21 +1,13 @@
-"""Calibre-free persistent award-source cache.
+"""Keep the last usable archive for each award source.
 
-The cache directory is injected by the plugin. This module never discovers
-Calibre's config path. A missing directory configuration is a cache miss,
-not an award-source failure: load returns None, save and invalidation are
-no-ops.
+The plugin supplies the cache directory. With no directory, lookups use
+memory only. Most sources use one JSON file. Sources that fetch individual
+pages can store them under <source_key>/<entry_kind>/.
 
-Archive sources store one JSON file per source. Query-driven sources may
-also store many independent keyed entries under ``<source_key>/<entry_kind>/``.
-Writes serialize completely, then publish with os.replace so a failed save
-cannot destroy the last good file. I/O errors while saving are swallowed:
-persistent cache is an optimization, and a live lookup should still succeed.
-
-Archive sources assign their own TTL as a 7-day base plus an explicit
-per-source hour offset. This module does not know award-source order.
-
-A lookup refresh budget lets the engine allow at most one optional
-stale-but-valid archive refresh per top-level lookup_awards() call.
+Write each replacement to a temporary file before calling os.replace.
+A failed download or write should leave the previous copy available.
+One background search can refresh one expired archive automatically.
+A refresh requested in preferences takes priority over that limit.
 """
 
 from __future__ import annotations
@@ -110,10 +102,7 @@ def configure_from_config_dir(config_dir: str | os.PathLike[str]) -> None:
 
 
 def _reset_runtime_state() -> None:
-    """Clear the injected directory and any lookup refresh budget.
-
-    Tests only; not public plugin API.
-    """
+    """Clear the cache and refresh state between tests."""
     _memory_refresh_requests.clear()
     _memory_refresh_generations.clear()
     set_cache_directory(None)
@@ -125,13 +114,7 @@ def _reset_runtime_state() -> None:
 
 @contextmanager
 def lookup_refresh_budget():
-    """Bind a one-claim stale-refresh budget to one top-level lookup.
-
-    The claim stays consumed until this context exits, not merely for one
-    network request. Concurrent source workers share the same budget object.
-    Nested contexts restore the previous budget on exit. Standalone source
-    lookups with no active budget are unrestricted.
-    """
+    """Share one optional refresh among the workers in a search. Restore the outer budget on exit."""
     budget = _LookupRefreshBudget()
     token = _active_budget.set(budget)
     try:
@@ -150,15 +133,10 @@ def bind_lookup_budget(budget):
 
 
 def try_claim_stale_refresh(source_key=None) -> bool:
-    """Return True if this caller may live-refresh stale-but-valid cache.
+    """Reserve the search’s optional refresh for an expired but usable archive.
 
-    At most one successful claim is granted per active lookup_refresh_budget.
-    With no active budget, always returns True so standalone source lookups
-    keep their existing refresh behavior.
-
-    Call this only for optional refresh of a usable stale archive. Fresh
-    caches and missing or invalid caches must not consume the slot.
-    An explicit pending request for source_key bypasses that budget.
+    Missing archives need a download anyway. Manual requests and standalone
+    lookups can refresh without using this allowance.
     """
     if source_key is not None and source_refresh_pending(source_key):
         return True
@@ -206,12 +184,7 @@ def save_source_cache(
     ttl_seconds: int,
     generated_at: datetime | None = None,
 ) -> None:
-    """Atomically write one source cache file.
-
-    Programmer errors (unsafe key, unusable arguments, non-JSON records)
-    raise. Filesystem errors leave any previous good file in place and do
-    not propagate: a live award lookup must still succeed.
-    """
+    """Replace the archive atomically. Keep the previous file if the write fails."""
     key = _require_safe_source_key(source_key)
     version = _require_usable_version(source_cache_version)
     record_list = _require_records(records)
@@ -250,11 +223,7 @@ def load_cache_entry(
     entry_key: str,
     source_cache_version: int,
 ) -> dict | None:
-    """Return a validated keyed-entry envelope, or None on miss/incompatibility.
-
-    Stale-but-valid files still load. The hashed filename is not identity:
-    stored entry_key must exactly match the requested logical key.
-    """
+    """Check the stored key as well as the filename. Expired entries can still serve as a fallback."""
     if not _is_safe_source_key(source_key):
         return None
     if not _is_safe_entry_kind(entry_kind):
@@ -364,17 +333,7 @@ def invalidate_cache_entry(
 
 
 def invalidate_source_cache(source_key: str) -> bool:
-    """Remove one source's archive file and any keyed-entry subtree.
-
-    Returns True when all managed cache data for that source is absent
-    afterwards, including when there was nothing to remove. Returns False
-    if at least one managed archive or keyed file remains. Ordinary
-    filesystem errors are swallowed and do not raise.
-
-    Missing files, missing directories, an unconfigured cache directory,
-    and unsafe keys are treated as success. Other sources and unrelated
-    cache-directory files are left in place and do not count as failure.
-    """
+    """Remove one source’s files. Return False if any of its cache files remain."""
     if not _is_safe_source_key(source_key):
         return True
     directory = _configured_directory()
@@ -387,11 +346,7 @@ def invalidate_source_cache(source_key: str) -> bool:
 
 
 def invalidate_all_source_caches() -> None:
-    """Remove owned top-level source JSON files and managed keyed trees.
-
-    Does not recursively wipe the cache directory. Unrelated names, including
-    non-JSON files and non-source directories, are left in place.
-    """
+    """Remove the plugin’s archives and individual entries, leaving unrelated files alone."""
     directory = _configured_directory()
     if directory is None or not directory.is_dir():
         return
@@ -413,11 +368,7 @@ def invalidate_all_source_caches() -> None:
 
 
 def cache_is_fresh(payload: dict, *, now: datetime | None = None) -> bool:
-    """Return True while now is strictly before generated_at + ttl_seconds.
-
-    At the exact expiry instant the payload is stale. An unusable payload
-    is treated as not fresh rather than raised.
-    """
+    """Treat invalid data and entries at or past expiry as stale."""
     if payload_refresh_requested(payload):
         return False
     generated = _parse_generated_at(
@@ -656,11 +607,7 @@ def _is_existing_file(path: Path) -> bool:
 
 
 def _managed_keyed_files_remain(source_dir: Path) -> bool:
-    """Return True if any managed keyed JSON file is still present.
-
-    Unrelated names are ignored. If the tree cannot be listed, treat managed
-    files as still present so callers cannot claim a successful wipe.
-    """
+    """Check for hashed JSON entries that survived cleanup."""
     if not source_dir.is_dir():
         return False
     try:
@@ -684,15 +631,7 @@ def _managed_keyed_files_remain(source_dir: Path) -> bool:
 
 
 def _invalidate_keyed_source_tree(source_dir: Path) -> bool:
-    """Remove managed hashed entry files under one source directory.
-
-    Only ``<safe-kind>/<64-hex>.json`` files are deleted. Unrelated files and
-    directories are left in place. Empty managed kind directories, and then an
-    empty source directory, are removed when possible.
-
-    Returns True when no managed keyed files remain. Remaining unrelated
-    files do not count as failure.
-    """
+    """Delete only recognized entry files and remove directories once empty."""
     if not source_dir.is_dir():
         return True
     try:
@@ -820,10 +759,8 @@ def _validated_keyed_payload(
         return None
     return payload
 
-# Manual refresh requests are separate from saved award data. Each request
-# tracks the managed files present at the time it was made. Keyed sources
-# complete individual targets independently, leaving failed/unvisited entries
-# pending across restarts. Repeated Refresh is idempotent while pending.
+# Keep the refresh queue separate from the data it replaces. Remove each
+# file from the queue only after its replacement has been saved.
 _refresh_lock = threading.RLock()
 _memory_refresh_requests = {}
 _memory_refresh_generations = {}
@@ -872,12 +809,7 @@ def _write_refresh_targets(source_key, targets, generation=None):
 
 
 def request_source_refresh(source_key):
-    """Queue a source update without deleting data or opening the network.
-
-    Requests persist when disk caching is configured. Without a directory,
-    they last for this process only. Pending requests are idempotent: retry
-    never adds successfully replaced files back into the target set.
-    """
+    """Record which files need updating. Keep the old data until a replacement is ready."""
     key = _require_safe_source_key(source_key)
     with _refresh_lock:
         if _read_refresh_targets(key):
@@ -950,9 +882,7 @@ def _operation_for(source_key):
     operation = _operation.get()
     if operation is not None and operation['key'] == source_key:
         return operation
-    # A source's own annual-page executor runs on child threads. Its outer
-    # guard serializes this source, so publication/freshness still belong to
-    # that same operation even across the child executor boundary.
+    # Workers fetching individual years share the source's active operation.
     with _runtime_lock:
         return _active_operations.get(source_key)
 
@@ -971,12 +901,7 @@ def _observe_payload(payload):
 
 
 def source_runtime_guard(module, function):
-    """Reconsider RAM on retrieval workers; Preferences never enters this guard.
-
-    Reuse nested operations. Existing source locks protect record publication.
-    Deferred optional refresh retries next invocation; failed attempts cool down
-    for 60 seconds. Explicit requests bypass this cooldown and the budget.
-    """
+    """Check for expired data on the worker to keep the preferences dialog responsive."""
     gate = _source_gates.setdefault(module.SOURCE_KEY, threading.RLock())
     def run(*args, **kwargs):
         key = module.SOURCE_KEY

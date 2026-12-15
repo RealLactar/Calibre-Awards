@@ -1,10 +1,4 @@
-"""Official PEN/Faulkner Award for Fiction source.
-
-Historical Winners and Finalists come from the award landing page for
-1981-2018. Modern years use verified Winner and Finalists announcement
-HTML. Longlist is ignored. Other PEN/Faulkner Foundation honors are
-excluded. REST is discovery-only for years after the verified map.
-"""
+"""Read PEN/Faulkner winners and finalists from the 1981–2018 list and later announcements."""
 
 from __future__ import annotations
 
@@ -287,7 +281,7 @@ def _utc_now() -> datetime:
 
 
 def _current_calendar_year() -> int:
-    """UTC calendar year. Tests may patch _utc_now or this helper."""
+    """Use UTC so the year changes at the same time for every lookup."""
     return _utc_now().year
 
 
@@ -320,10 +314,6 @@ def _path_year(url: str) -> int | None:
         return None
     return int(parts[0])
 
-
-# ---------------------------------------------------------------------------
-# HTTP
-# ---------------------------------------------------------------------------
 
 def _build_opener() -> urllib.request.OpenerDirector:
     return urllib.request.build_opener(
@@ -392,9 +382,7 @@ def _reset_runtime_state() -> None:
         _year_snapshot_cache.clear()
 
 
-# ---------------------------------------------------------------------------
 # Identity
-# ---------------------------------------------------------------------------
 
 def _extract_title(html: str) -> str:
     match = re.search(r'<title>([^<]+)</title>', html, re.IGNORECASE)
@@ -451,10 +439,6 @@ def _require_landing_identity(html: str, url: str) -> str:
         )
     return official
 
-
-# ---------------------------------------------------------------------------
-# Normalization / matching
-# ---------------------------------------------------------------------------
 
 def _normalize_text(value: str) -> str:
     text = unicodedata.normalize('NFKC', value)
@@ -545,9 +529,7 @@ def _record_matches(record: _ParsedRecord, title: str, author: str) -> bool:
     )
 
 
-# ---------------------------------------------------------------------------
 # Merge / validation
-# ---------------------------------------------------------------------------
 
 def _dedupe_records(records: list[_ParsedRecord]) -> tuple[_ParsedRecord, ...]:
     best: dict[tuple[int, str, str], _ParsedRecord] = {}
@@ -697,9 +679,7 @@ def _classify_year_state(records: tuple[_ParsedRecord, ...]) -> str:
     return 'absent'
 
 
-# ---------------------------------------------------------------------------
 # Historical landing parser
-# ---------------------------------------------------------------------------
 
 class _LandingParser(HTMLParser):
     """Collect 1981-2018 h2 year blocks with WINNER:/FINALISTS: lines."""
@@ -893,9 +873,7 @@ def _parse_landing_html(html: str, source_url: str) -> tuple[_ParsedRecord, ...]
     return _dedupe_records(records)
 
 
-# ---------------------------------------------------------------------------
 # Article body extraction and modern parsers
-# ---------------------------------------------------------------------------
 
 class _ArticleBodyParser(HTMLParser):
     def __init__(self) -> None:
@@ -1082,9 +1060,7 @@ def _parse_other_finalists_from_winner_body(
     return tuple(records)
 
 
-# ---------------------------------------------------------------------------
 # REST discovery (years after MAX_VERIFIED_YEAR)
-# ---------------------------------------------------------------------------
 
 def _rest_text(value) -> str:
     if isinstance(value, dict):
@@ -1162,9 +1138,7 @@ def _acquire_discovery_urls(award_year: int) -> dict[str, str]:
     return _discover_year_urls(award_year, payload)
 
 
-# ---------------------------------------------------------------------------
 # Acquire live snapshots
-# ---------------------------------------------------------------------------
 
 def _year_urls(award_year: int) -> dict[str, str]:
     mapped = VERIFIED_YEAR_URLS.get(award_year)
@@ -1260,10 +1234,6 @@ def _acquire_live_year(award_year: int) -> _YearSnapshot:
         records=merged,
     )
 
-
-# ---------------------------------------------------------------------------
-# Cache
-# ---------------------------------------------------------------------------
 
 def _archive_coverage() -> dict:
     return {
@@ -1600,7 +1570,6 @@ def lookup(title: str, author: str, series: str | None = None) -> list[AwardResu
     return matches
 
 
-# Coordinate RAM freshness and explicit refresh on retrieval workers.
 import sys as _runtime_sys
 from ..cache import source_runtime_guard as _runtime_guard
 lookup = _runtime_guard(_runtime_sys.modules[__name__], lookup)

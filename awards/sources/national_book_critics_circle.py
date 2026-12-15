@@ -1,9 +1,4 @@
-"""Official National Book Critics Circle Awards year-archive source.
-
-Work-level Winners and Finalists come from /past-awards/YYYY/. Longlist is
-ignored. Person, reviewer, institution, and fellowship honors are excluded.
-REST is used only to discover archive years; award facts come from HTML.
-"""
+"""Find years via the NBCC API, then read book winners and finalists from /past-awards/YYYY/."""
 
 from __future__ import annotations
 
@@ -180,7 +175,7 @@ def _utc_now() -> datetime:
 
 
 def _current_calendar_year() -> int:
-    """UTC calendar year. Tests may patch _utc_now or this helper."""
+    """Use UTC so the year changes at the same time for every lookup."""
     return _utc_now().year
 
 
@@ -209,10 +204,6 @@ def _official_page_url(url: str) -> str | None:
         return None
     return url
 
-
-# ---------------------------------------------------------------------------
-# HTTP
-# ---------------------------------------------------------------------------
 
 def _build_opener() -> urllib.request.OpenerDirector:
     return urllib.request.build_opener(
@@ -280,9 +271,7 @@ def _reset_runtime_state() -> None:
         _year_snapshot_cache.clear()
 
 
-# ---------------------------------------------------------------------------
 # Identity / year
-# ---------------------------------------------------------------------------
 
 def _html_has_nbcc_identity(html: str) -> bool:
     return _IDENTITY_MARKER in html.casefold()
@@ -322,9 +311,7 @@ def _require_year_page_identity(html: str, award_year: int, url: str) -> None:
         )
 
 
-# ---------------------------------------------------------------------------
 # Translator / title-author parsing
-# ---------------------------------------------------------------------------
 
 def _strip_translator_clause(author: str) -> str:
     text = _collapse_ws(author).rstrip(',;')
@@ -397,9 +384,7 @@ def _classic_heading_status(heading: str) -> tuple[str, str] | None:
     return None
 
 
-# ---------------------------------------------------------------------------
 # HTML parser
-# ---------------------------------------------------------------------------
 
 class _YearPageParser(HTMLParser):
     """Extract work-level Winner/Finalist rows from one official year page."""
@@ -609,9 +594,7 @@ def _parse_year_html(
     return _dedupe_records(raw), parser.saw_longlist
 
 
-# ---------------------------------------------------------------------------
 # Completion
-# ---------------------------------------------------------------------------
 
 def _winner_categories(records: tuple[_ParsedRecord, ...]) -> set[str]:
     return {
@@ -722,9 +705,7 @@ def _validate_records(records: tuple[_ParsedRecord, ...], award_year: int) -> No
         seen.add(key)
 
 
-# ---------------------------------------------------------------------------
 # Index discovery
-# ---------------------------------------------------------------------------
 
 def _years_from_rest_payload(payload) -> tuple[int, ...]:
     if not isinstance(payload, list):
@@ -875,9 +856,7 @@ def _get_index_years() -> tuple[int, ...]:
     return years
 
 
-# ---------------------------------------------------------------------------
 # Year cache
-# ---------------------------------------------------------------------------
 
 def _year_ttl_seconds(state: str) -> int:
     if state == 'completed':
@@ -1134,10 +1113,6 @@ def _get_archive_records() -> tuple[_ParsedRecord, ...]:
     )
 
 
-# ---------------------------------------------------------------------------
-# Normalization / matching
-# ---------------------------------------------------------------------------
-
 def _normalize_text(value: str) -> str:
     text = unicodedata.normalize('NFKC', value)
     text = (
@@ -1205,7 +1180,6 @@ def lookup(title: str, author: str, series: str | None = None) -> list[AwardResu
     return matches
 
 
-# Coordinate RAM freshness and explicit refresh on retrieval workers.
 import sys as _runtime_sys
 from ..cache import source_runtime_guard as _runtime_guard
 lookup = _runtime_guard(_runtime_sys.modules[__name__], lookup)

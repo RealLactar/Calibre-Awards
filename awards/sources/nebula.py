@@ -1,8 +1,7 @@
-"""Official Nebula written-work archive.
+"""Read the SFWA Works directory one year at a time.
 
-The public Works year form supplies structured, server-rendered directory rows.
-Every year and configured category must validate before installing an archive.
-Historical category parsers and validated version-2 caches remain compatible.
+Check every year and category before replacing a saved archive. Keep the
+older category parsers for historical pages and version 2 cache records.
 """
 
 from __future__ import annotations
@@ -28,9 +27,7 @@ SOURCE_KEY = 'nebula'
 # Version 1 could mistake a title's ", by ..." for its author, even when
 # the archive provided a separate nominee-author link. Reparse that archive.
 CACHE_VERSION = 2
-# 7-day base plus an explicit stagger. Do not derive from AWARD_SOURCES order.
-# Later archive sources: world_fantasy +1h, hugo +2h, newbery +3h, nobel +4h,
-# pulitzer +5h. Locus is not on this schedule yet.
+# Stagger weekly updates so several archives don’t expire together.
 CACHE_BASE_TTL_SECONDS = 7 * 24 * 60 * 60
 CACHE_REFRESH_OFFSET_SECONDS = 0
 CACHE_TTL_SECONDS = CACHE_BASE_TTL_SECONDS + CACHE_REFRESH_OFFSET_SECONDS
@@ -126,10 +123,9 @@ class _ParsedRecord:
     source_url: str | None
 
 
-# Reviewed exact-record supplement, not a missing-winner inference rule.
-# SFWA work page identifies Joe Haldeman and the shorter award-winning version;
-# category archive page 3 identifies Asimov's Magazine, Best Novella, 1990.
-# Provenance and retrieval limitations: tests/fixtures/nebula/hemingway_provenance.md.
+# SFWA's new directory omits the 1990 novella winner. The older work page
+# names Haldeman and the category page credits Asimov's Magazine.
+# See tests/fixtures/nebula/hemingway_provenance.md for the edition details.
 _HEMINGWAY_PROVENANCE = (
     'https://nebulas.sfwa.org/nominated-work/hemingway-hoax/',
     'https://nebulas.sfwa.org/award/best-novella/page/3/',
@@ -229,10 +225,6 @@ _AWARD_CONFIGS: tuple[_NebulaAwardConfig, ...] = (
 )
 
 
-# ---------------------------------------------------------------------------
-# HTTP retrieval
-# ---------------------------------------------------------------------------
-
 def _build_opener() -> urllib.request.OpenerDirector:
     return urllib.request.build_opener(
         urllib.request.HTTPCookieProcessor(CookieJar())
@@ -311,7 +303,7 @@ _records_cache: dict[str, tuple[_ParsedRecord, ...]] = {}
 _category_locks: dict[str, threading.Lock] = {}
 _category_locks_guard = threading.RLock()
 _archive_lock = threading.RLock()
-# Intra-source bound: avoid opening every category archive at once.
+# Limit simultaneous requests to SFWA.
 _MAX_CATEGORY_WORKERS = 2
 
 
@@ -388,10 +380,6 @@ def _fetch_best_novel_pages(
 ) -> list[tuple[str, str]]:
     return _fetch_category_pages(opener, _BEST_NOVEL_CONFIG)
 
-
-# ---------------------------------------------------------------------------
-# HTML parsing
-# ---------------------------------------------------------------------------
 
 def _collapse_ws(text: str) -> str:
     return re.sub(r'\s+', ' ', text).strip()
@@ -504,9 +492,8 @@ def _extract_title_author(
         if compact is not None:
             return compact
 
-    # Official listings occasionally omit the nominee-author link, e.g.
-    # 1990 Best Novella winner "The Hemingway Hoax". Keep the title so
-    # fail-closed can see the Winner; a keyed override may fill the author.
+    # Keep the title when the author link is missing. A known credit such as
+    # Joe Haldeman for The Hemingway Hoax can still complete the record.
     title_only = ''
     if em_text:
         title_only = _strip_wrapping_quotes(em_text)
@@ -827,10 +814,6 @@ def _validate_category_coverage(
         )
 
 
-# ---------------------------------------------------------------------------
-# Normalization / matching
-# ---------------------------------------------------------------------------
-
 def _normalize_text(value: str) -> str:
     text = unicodedata.normalize('NFKC', value)
     text = (
@@ -963,11 +946,7 @@ def _is_hemingway_1990(record: _ParsedRecord) -> bool:
 def _supplement_1990_novella(
     records: tuple[_ParsedRecord, ...],
 ) -> tuple[_ParsedRecord, ...]:
-    """Restore only the reviewed omission; live evidence takes precedence.
-
-    Require the four known sibling nominees so this cannot conceal a missing
-    year/category or a larger partial retrieval. Conflicts are source failures.
-    """
+    """Fill the documented 1990 gap only while SFWA omits the winner from its directory."""
     cycle = [r for r in records if r.award_year == 1990]
     candidates = [r for r in cycle if (
         _normalize_text(r.work_title) == _normalize_text(_HEMINGWAY_1990.work_title)
@@ -1016,10 +995,6 @@ def _to_award_result(record: _ParsedRecord) -> AwardResult:
         notes=_HEMINGWAY_VERSION_NOTE if _is_hemingway_1990(record) else None,
     )
 
-
-# ---------------------------------------------------------------------------
-# Persistent archive cache
-# ---------------------------------------------------------------------------
 
 def _record_to_cache_dict(record: _ParsedRecord) -> dict:
     return {
@@ -1338,7 +1313,7 @@ def _fetch_works_year(year):
 
 
 def _load_live_archive() -> dict[str, tuple[_ParsedRecord, ...]]:
-    # Follow the public year form, not WordPress internals or search caps.
+    # Use the year selector on the public Works page.
     html = _fetch_html(_build_opener(), WORKS_URL)
     index = _WorksParser()
     index.feed(html)
@@ -1387,13 +1362,7 @@ def _load_legacy_archive() -> dict[str, tuple[_ParsedRecord, ...]]:
 
 
 def _get_archive_records() -> dict[str, tuple[_ParsedRecord, ...]]:
-    """Return all category records: RAM, then disk, then live fetch.
-
-    A fresh disk cache is used immediately. A stale-but-valid disk cache
-    live-refreshes only if this lookup still has a stale-refresh slot;
-    otherwise the stale archive is used with no network. A missing or
-    invalid cache still live-fetches.
-    """
+    """Try memory and disk first. If a refresh fails, keep the last complete archive."""
     with _archive_lock:
         ram = _ram_records_by_category()
         if ram is not None:
@@ -1419,10 +1388,6 @@ def _get_archive_records() -> dict[str, tuple[_ParsedRecord, ...]]:
         _save_persistent_archive(live)
         return live
 
-
-# ---------------------------------------------------------------------------
-# Public lookup
-# ---------------------------------------------------------------------------
 
 def lookup(title: str, author: str, series: str | None = None) -> list[AwardResult]:
     """Look up Nebula written-work and Andre Norton Award results."""
@@ -1458,7 +1423,6 @@ def lookup(title: str, author: str, series: str | None = None) -> list[AwardResu
     return matches
 
 
-# Coordinate RAM freshness and explicit refresh on retrieval workers.
 import sys as _runtime_sys
 from ..cache import source_runtime_guard as _runtime_guard
 lookup = _runtime_guard(_runtime_sys.modules[__name__], lookup)
