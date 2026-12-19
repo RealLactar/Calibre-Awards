@@ -694,6 +694,7 @@ def _fetch(url: str, *, headers: dict[str, str] | None = None) -> str:
         headers=dict(headers or _BROWSER_HEADERS),
     )
     try:
+        cache.note_request(SOURCE_KEY)
         with urllib.request.urlopen(request, timeout=TIMEOUT_SECONDS) as response:
             status = getattr(response, 'status', None) or response.getcode()
             final = _require_official_url(response.geturl())

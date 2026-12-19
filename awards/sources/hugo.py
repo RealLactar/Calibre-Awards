@@ -245,6 +245,7 @@ def _fetch_archive_response() -> tuple[int, dict[str, str], str]:
     request = urllib.request.Request(_archive_url(), headers=dict(_BROWSER_HEADERS))
     opener = _build_opener()
     try:
+        cache.note_request(SOURCE_KEY)
         with opener.open(request, timeout=TIMEOUT_SECONDS) as response:
             status = getattr(response, 'status', None) or response.getcode()
             headers = {str(key): str(value) for key, value in response.headers.items()}

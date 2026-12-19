@@ -155,6 +155,7 @@ def _fetch_html(url):
         'Accept': 'text/html', 'Accept-Encoding': 'identity',
     })
     try:
+        cache.note_request(SOURCE_KEY)
         with urllib.request.urlopen(request, timeout=TIMEOUT_SECONDS) as response:
             if response.status != 200 or urlparse(response.geturl()).hostname != 'isfdb.stoecker.eu':
                 raise BalrogSourceError(f'Unexpected ISFDB response for {url}')

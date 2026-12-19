@@ -281,6 +281,7 @@ def lookup(title, author, series=None):
 def _fetch_html(url):
     request = urllib.request.Request(url, headers={'User-Agent': 'Calibre-Awards/0.3.0 (award lookup)', 'Accept-Encoding': 'identity'})
     try:
+        cache.note_request(SOURCE_KEY)
         with urllib.request.urlopen(request, timeout=TIMEOUT_SECONDS) as response:
             if response.status != 200 or response.url != url:
                 raise MedicisSourceError('Unexpected Médicis response: ' + url)

@@ -152,6 +152,21 @@ If a website is unavailable, the other sources can still return matches.
 Check the messages below the results to see which sources couldn’t finish.
 A search with no matches only tells you what the available records contain.
 
+After a slow check, open **Calibre Awards preferences → Award sources**.
+The summary names the slowest source for the last completed lookup and
+the slowest seen in this calibre session. These times include waiting,
+downloading, parsing and matching. They reset when calibre closes.
+The progress window names the final one or two sources still running.
+
+The archive lines show local times. **Next due** is the earliest expiration,
+not a scheduled download. An enabled source can refresh during an eligible
+lookup. For archives saved in parts, **Last updated** is the newest entry.
+**Last update duration** measures elapsed time from the first web request
+through the final successful cache write in that lookup. Older archives show
+“not recorded” until an update is measured. Attempts with no saved data
+are shown separately. Timings are stored locally without book or author names.
+Reopen preferences to see changes after another search.
+
 Use **Refresh** beside a source in preferences, or **Refresh all** for the
 checked sources. The next search tries to download fresh data. If an update
 fails, the plugin keeps the last usable copy and retries later. Refreshing

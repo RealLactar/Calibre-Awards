@@ -81,6 +81,8 @@ class _AwardLookupThread(QThread):
         self._author = author
         self._series = series
         self.enabled_source_keys = enabled_source_keys
+        self._remaining = {source.display_name for source in AWARD_SOURCES
+                           if enabled_source_keys is None or source.key in enabled_source_keys}
         self.max_qualifying_rank = max_qualifying_rank
 
     def run(self):
@@ -100,6 +102,11 @@ class _AwardLookupThread(QThread):
 
     def _emit_progress(self, update):
         name = update.source_name or ''
+        self._remaining.discard(name)
+        if 0 < len(self._remaining) <= 2 and len(self._remaining) == update.total_sources - update.completed_sources:
+            name = 'Waiting for: ' + ', '.join(sorted(self._remaining))
+        elif name:
+            name = 'Last completed: ' + name
         self.progress.emit(
             update.completed_sources,
             update.total_sources,
@@ -233,9 +240,7 @@ class _LookupProgressDialog(QDialog):
                 f'{completed} of {total} award sources complete'
             )
             if source_name:
-                self._last_completed.setText(
-                    f'Last completed: {source_name}'
-                )
+                self._last_completed.setText(source_name)
         except RuntimeError:
             # Queued progress can arrive after the progress dialog is gone.
             pass

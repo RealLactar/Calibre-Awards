@@ -6,7 +6,9 @@ from collections.abc import Callable, Iterable
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from dataclasses import dataclass
 
-from . import cache
+import time
+
+from . import archive_status, cache
 from .model import AwardResult
 from .qualifier import QualificationResult, qualify_award_result
 from .rank_cutoff import DEFAULT_MAX_QUALIFYING_RANK
@@ -174,13 +176,20 @@ def _lookup_awards_from_sources(
 
         # Keep the list in display order even when the last source finishes first.
         slots: list[list[AwardResult] | SourceFailure | None] = [None] * total
+        elapsed = [0.0] * total
+
+        def timed_lookup(index, source):
+            start = time.monotonic()
+            try:
+                return _lookup_one_source(source, title, author, series, budget)
+            finally:
+                elapsed[index] = time.monotonic() - start
+
         if total:
             max_workers = total
             with ThreadPoolExecutor(max_workers=max_workers) as pool:
                 future_map = {
-                    pool.submit(
-                        _lookup_one_source, source, title, author, series, budget
-                    ): index
+                    pool.submit(timed_lookup, index, source): index
                     for index, source in enumerate(source_list)
                 }
                 completed = 0
@@ -198,6 +207,7 @@ def _lookup_awards_from_sources(
                             )
                         )
 
+        archive_status.record_lookup({source.key: elapsed[i] for i, source in enumerate(source_list)})
         assessments: list[AwardAssessment] = []
         failures: list[SourceFailure] = []
         for slot in slots:

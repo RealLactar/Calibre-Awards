@@ -2,10 +2,14 @@
 Refresh queues an update immediately, even if the user later cancels the form.
 """
 
+from queue import Empty, Queue
+from threading import Thread
+
 from calibre.gui2 import error_dialog, question_dialog
 from calibre.gui2.ui import get_gui
 from calibre.utils.config import JSONConfig
 from calibre_plugins.calibre_awards.awards.cache_control import (
+    BUNDLED_SOURCE_KEYS,
     CACHE_REFRESH_BUTTON_LABEL,
     SOURCES_GROUP_HINT,
     bind_refresh_enabled_to_checkbox,
@@ -49,6 +53,7 @@ from qt.core import (
     QRadioButton,
     QSpinBox,
     Qt,
+    QTimer,
     QVBoxLayout,
     QWidget,
 )
@@ -133,6 +138,20 @@ def _eligible_fields(field_metadata, eligible) -> list[tuple[str, str]]:
     return items
 
 
+def _read_status_rows(rows, results):
+    # No QWidget references in this thread. Closing preferences need not wait for disk I/O.
+    from calibre_plugins.calibre_awards.awards import archive_status
+    try:
+        for key, _ in rows:
+            try:
+                line = archive_status.describe(key, key in BUNDLED_SOURCE_KEYS)
+            except Exception:
+                line = 'Archive status unavailable'
+            results.put((key, line))
+    finally:
+        results.put((None, ''))
+
+
 class ConfigWidget(QWidget):
     """Preference controls; Calibre persists them only from save_settings()."""
 
@@ -176,7 +195,18 @@ class ConfigWidget(QWidget):
         self.source_refresh_buttons = {}
         self._refresh_queued_keys = set()
         self._bulk_refresh_retry_keys = None
-        for source_key, display_name in cache_refresh_source_rows():
+        from calibre_plugins.calibre_awards.awards import archive_status
+        rows = cache_refresh_source_rows()
+        summary = archive_status.slowest(rows)
+        if summary:
+            timing = QLabel(summary, sources_group)
+            timing.setWordWrap(True)
+            timing.setTextFormat(Qt.PlainText)
+            timing.setToolTip('Entire source lookup, including any wait, network activity and matching.')
+            sources_layout.addWidget(timing)
+        self._archive_labels = {}
+        self._archive_lines = {}
+        for source_key, display_name in rows:
             # Current capabilities only; stale disabled keys have no checkbox.
             # Refresh is enabled from the open checkbox, not stored prefs.
             row = QWidget(sources_group)
@@ -206,6 +236,24 @@ class ConfigWidget(QWidget):
             row_layout.addStretch(1)
             row_layout.addWidget(refresh_btn)
             sources_layout.addWidget(row)
+            label = QLabel('Reading archive…', sources_group)
+            label.setTextFormat(Qt.PlainText)
+            label.setWordWrap(True)
+            label.setIndent(18)
+            label.setTextInteractionFlags(Qt.TextInteractionFlag.TextSelectableByMouse)
+            label.setToolTip(
+                'Local time. For multi-file sources, last updated is the newest saved entry '
+                'and next due is the earliest expiry. Updates run on eligible searches. '
+                'Duration covers the first web request through the last saved entry.'
+            )
+            self._archive_labels[source_key] = label
+            checkbox.toggled.connect(lambda _, key=source_key: self._show_archive_line(key))
+            sources_layout.addWidget(label)
+        self._archive_results = Queue()
+        self._archive_timer = QTimer(self)
+        self._archive_timer.timeout.connect(self._receive_archive_lines)
+        self._archive_timer.start(75)
+        Thread(target=_read_status_rows, args=(rows, self._archive_results), daemon=True).start()
         for info in unavailable_award_sources():
             row = QWidget(sources_group)
             row_layout = QHBoxLayout(row)
@@ -501,6 +549,26 @@ class ConfigWidget(QWidget):
             show=True,
         )
 
+    def _receive_archive_lines(self):
+        while True:
+            try:
+                key, line = self._archive_results.get_nowait()
+            except Empty:
+                return
+            if key is None:
+                self._archive_timer.stop()
+                return
+            self._archive_lines[key] = line
+            self._show_archive_line(key)
+
+    def _show_archive_line(self, key):
+        line = self._archive_lines.get(key, 'Reading archive…')
+        if key in self._refresh_queued_keys and 'Refresh queued' not in line:
+            line = 'Refresh queued · ' + line
+        if not self.source_checkboxes[key].isChecked():
+            line = 'Disabled · ' + line
+        self._archive_labels[key].setText(line)
+
     def _mark_refresh_queued(self, source_key):
         button = self.source_refresh_buttons[source_key]
         button.setText('Refresh queued')
@@ -510,6 +578,7 @@ class ConfigWidget(QWidget):
         queued = getattr(self, '_refresh_queued_keys', set())
         queued.add(source_key)
         self._refresh_queued_keys = queued
+        self._show_archive_line(source_key)
         self._sync_bulk_refresh_state()
 
     def _sync_bulk_refresh_state(self, *_args):

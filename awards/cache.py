@@ -214,6 +214,7 @@ def save_source_cache(
     if _atomic_write_json(
         directory, _cache_path(directory, key), encoded, tmp_prefix=f'{key}.',
     ):
+        _note_saved(key, payload)
         _complete_refresh_target(key, key + '.json')
 
 
@@ -305,6 +306,7 @@ def save_cache_entry(
         final_path.parent, final_path, encoded,
         tmp_prefix=f'{_entry_key_digest(logical_key)[:8]}.',
     ):
+        _note_saved(key, payload)
         _complete_refresh_target(key, f'{key}/{kind}/{_entry_key_digest(logical_key)}.json')
 
 
@@ -892,6 +894,21 @@ def _publication_allowed(source_key):
     return operation is None or operation['key'] != source_key or _refresh_generation(source_key) in (None, operation['generation'])
 
 
+def note_request(key):
+    """Year and detail workers share the first network timestamp for this source."""
+    with _runtime_lock:
+        operation = _operation_for(key)
+        if operation is not None:
+            operation.setdefault('request_start', time.monotonic())
+
+
+def _note_saved(key, payload):
+    operation = _operation_for(key)
+    if operation is not None and 'request_start' in operation:
+        operation['saved_at'] = time.monotonic()
+        operation['saved_generation'] = max(operation.get('saved_generation', ''), payload['generated_at'])
+
+
 def _observe_payload(payload):
     operation = _operation_for(payload.get('source_key')) if isinstance(payload, dict) else None
     if isinstance(payload, dict) and operation is not None and payload.get('source_key') == operation['key']:
@@ -925,6 +942,13 @@ def source_runtime_guard(module, function):
         try:
             return function(*args, **kwargs)
         finally:
+            if 'request_start' in operation:
+                try:
+                    from . import archive_status
+                    archive_status.finish(operation)
+                except Exception:
+                    # Diagnostic storage must never discard results or strand a lock.
+                    pass
             _operation.reset(token)
             with _runtime_lock:
                 _active_operations.pop(key, None)

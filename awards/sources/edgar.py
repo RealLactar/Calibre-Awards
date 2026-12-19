@@ -270,6 +270,7 @@ def _fetch_html(url: str) -> str:
         raise EdgarSourceError(f'Edgar request used a non-official URL: {url}')
     request = urllib.request.Request(url, headers=dict(_BROWSER_HEADERS))
     try:
+        cache.note_request(SOURCE_KEY)
         with urllib.request.urlopen(request, timeout=TIMEOUT_SECONDS) as response:
             status = getattr(response, 'status', None) or response.getcode()
             final_url = getattr(response, 'geturl', lambda: url)()

@@ -201,6 +201,7 @@ def _fetch_response(url: str) -> tuple[int, str]:
     """Return (status, body). HTTP 404 is returned; other failures raise."""
     request = urllib.request.Request(url, headers=dict(_BROWSER_HEADERS))
     try:
+        cache.note_request(SOURCE_KEY)
         with urllib.request.urlopen(request, timeout=TIMEOUT_SECONDS) as response:
             status = getattr(response, 'status', None) or response.getcode()
             body = _read_response_body(response)

@@ -238,6 +238,7 @@ def _read_response_body(response) -> str:
 def _fetch_html(opener: urllib.request.OpenerDirector, url: str) -> str:
     request = urllib.request.Request(url, headers=dict(_BROWSER_HEADERS))
     try:
+        cache.note_request(SOURCE_KEY)
         with opener.open(request, timeout=TIMEOUT_SECONDS) as response:
             status = getattr(response, 'status', None) or response.getcode()
             html = _read_response_body(response)

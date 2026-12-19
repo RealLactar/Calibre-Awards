@@ -215,6 +215,7 @@ def _fetch_response(url: str) -> tuple[int, str, str]:
     """Return (status, body, final_url). Non-200 raises."""
     request = urllib.request.Request(url, headers=dict(_BROWSER_HEADERS))
     try:
+        cache.note_request(SOURCE_KEY)
         with _build_opener().open(request, timeout=TIMEOUT_SECONDS) as response:
             status = getattr(response, 'status', None) or response.getcode()
             body = _read_response_body(response)

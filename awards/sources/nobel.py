@@ -198,6 +198,7 @@ def _request_json(url: str = LAUREATES_URL) -> tuple[int, str]:
     request = urllib.request.Request(url, headers=dict(_BROWSER_HEADERS))
     opener = _build_opener()
     try:
+        cache.note_request(SOURCE_KEY)
         with opener.open(request, timeout=TIMEOUT_SECONDS) as response:
             status = getattr(response, 'status', None) or response.getcode()
             body = _read_response_body(response)

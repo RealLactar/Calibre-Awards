@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.0.1 — diagnostic build (unreleased)
+
+- Show the archive state, last update, next due time and last update duration
+  for each downloadable source in preferences.
+- Identify the last one or two sources still running. Show the slowest source
+  for the last check and the current session. Refresh policy is unchanged.
+
 ## 1.0.0 — 2026-12-15
 
 ### Checking a book
