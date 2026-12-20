@@ -931,7 +931,8 @@ def _try_optional_author_refresh(
         return None
     try:
         live = _load_live_author_page(opener, canonical_url)
-    except Exception:
+    except Exception as refresh_error:
+        cache.note_failure(SOURCE_KEY, refresh_error)
         return None
     if live is None or not _author_page_matches_query(live, author):
         return None
@@ -1642,7 +1643,8 @@ def _get_annual_records(
         if not use_stale_immediately:
             try:
                 live = _load_live_annual(opener, canonical_url)
-            except Exception:
+            except Exception as refresh_error:
+                cache.note_failure(SOURCE_KEY, refresh_error)
                 with _cache_lock:
                     _annual_page_cache[canonical_url] = records
                 return records

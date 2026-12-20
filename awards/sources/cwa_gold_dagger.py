@@ -372,7 +372,8 @@ def _get_records():
             try:
                 rows = _load_live_archive(previous=disk[0] if disk else ())
                 _validate(rows, disk[0] if disk else ())
-            except Exception:
+            except Exception as refresh_error:
+                cache.note_failure(SOURCE_KEY, refresh_error)
                 if not disk:
                     raise
                 rows = disk[0]

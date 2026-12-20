@@ -299,7 +299,8 @@ def _get_records():
                 winners = _parse_winners(_fetch_html(WINNERS_URL))
                 nominees = tuple(r for p in NOMINATION_PAGES for r in _parse_nominees(_fetch_html(p[3]), p))
                 rows = winners + nominees
-            except Exception:
+            except Exception as refresh_error:
+                cache.note_failure(SOURCE_KEY, refresh_error)
                 if not disk:
                     raise
                 rows = disk[0]

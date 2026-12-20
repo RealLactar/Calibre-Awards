@@ -361,7 +361,8 @@ def _get_records():
             with ThreadPoolExecutor(max_workers=3) as pool:
                 records = tuple(r for group in pool.map(load_year, years) for r in group)
             _validate(records, years)
-        except Exception:
+        except Exception as refresh_error:
+            cache.note_failure(SOURCE_KEY, refresh_error)
             if disk:
                 _records = disk[0]
                 return _records

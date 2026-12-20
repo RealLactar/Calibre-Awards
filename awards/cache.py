@@ -53,6 +53,9 @@ _operation = ContextVar('award_source_operation', default=None)
 _runtime_states = {}
 _active_operations = {}
 _source_gates = {}
+# Each failure postpones only the optional refresh of an existing archive.
+_retry_windows = {}
+_RETRY_DELAYS = (900, 3600, 21600)
 _runtime_lock = threading.RLock()
 
 
@@ -103,6 +106,7 @@ def configure_from_config_dir(config_dir: str | os.PathLike[str]) -> None:
 
 def _reset_runtime_state() -> None:
     """Clear the cache and refresh state between tests."""
+    _retry_windows.clear()
     _memory_refresh_requests.clear()
     _memory_refresh_generations.clear()
     set_cache_directory(None)
@@ -138,8 +142,16 @@ def try_claim_stale_refresh(source_key=None) -> bool:
     Missing archives need a download anyway. Manual requests and standalone
     lookups can refresh without using this allowance.
     """
-    if source_key is not None and source_refresh_pending(source_key):
-        return True
+    if source_key is not None:
+        pending = source_refresh_pending(source_key)
+        with _runtime_lock:
+            window = _retry_windows.get(source_key)
+        if window and time.monotonic() < window[0]:
+            # A newly queued manual refresh has its own generation.
+            if not pending or _refresh_generation(source_key) == window[2]:
+                return False
+        if pending:
+            return True
     operation = _operation_for(source_key) if source_key is not None else _operation.get()
     budget = _active_budget.get()
     if budget is None and operation is not None:
@@ -216,6 +228,8 @@ def save_source_cache(
     ):
         _note_saved(key, payload)
         _complete_refresh_target(key, key + '.json')
+    else:
+        note_failure(key, OSError('archive write'))
 
 
 def load_cache_entry(
@@ -308,6 +322,8 @@ def save_cache_entry(
     ):
         _note_saved(key, payload)
         _complete_refresh_target(key, f'{key}/{kind}/{_entry_key_digest(logical_key)}.json')
+    else:
+        note_failure(key, OSError('archive write'))
 
 
 def invalidate_cache_entry(
@@ -894,6 +910,36 @@ def _publication_allowed(source_key):
     return operation is None or operation['key'] != source_key or _refresh_generation(source_key) in (None, operation['generation'])
 
 
+def note_failure(key, error):
+    """Retain a short reason even when a source falls back to its old data."""
+    try:
+        operation = _operation_for(key)
+        if operation is not None and 'request_start' in operation:
+            from .archive_status import failure_reason
+            operation.setdefault('failure', failure_reason(error))
+    except Exception:
+        # A diagnostic must never break a source's fallback.
+        pass
+
+
+def retry_seconds(key):
+    with _runtime_lock:
+        window = _retry_windows.get(key)
+    return max(0, window[0] - time.monotonic()) if window else 0
+
+
+def _update_retry_window(operation):
+    key = operation['key']
+    with _runtime_lock:
+        if 'failure' in operation:
+            previous = _retry_windows.get(key)
+            level = min(previous[1] + 1, len(_RETRY_DELAYS) - 1) if previous else 0
+            _retry_windows[key] = (time.monotonic() + _RETRY_DELAYS[level],
+                                   level, operation['generation'])
+        elif 'saved_at' in operation:
+            _retry_windows.pop(key, None)
+
+
 def note_request(key):
     """Year and detail workers share the first network timestamp for this source."""
     with _runtime_lock:
@@ -931,6 +977,8 @@ def source_runtime_guard(module, function):
         pending = source_refresh_pending(key)
         stale = state is not None and any(not cache_is_fresh(p) for p in state['payloads'].values())
         eligible = stale and time.monotonic() >= state['retry_after']
+        if eligible and retry_seconds(key):
+            eligible = False
         if pending or eligible or (state is not None and state['generation'] != generation):
             module._reset_runtime_state()
             if key == 'pulitzer' and pending:
@@ -941,9 +989,13 @@ def source_runtime_guard(module, function):
             _active_operations[key] = operation
         try:
             return function(*args, **kwargs)
+        except Exception as error:
+            note_failure(key, error)
+            raise
         finally:
             if 'request_start' in operation:
                 try:
+                    _update_retry_window(operation)
                     from . import archive_status
                     archive_status.finish(operation)
                 except Exception:

@@ -1475,7 +1475,8 @@ def _get_landing() -> _ArchiveSnapshot:
             return snapshot
         try:
             live = _acquire_live_landing()
-        except Exception:
+        except Exception as refresh_error:
+            cache.note_failure(SOURCE_KEY, refresh_error)
             _store_landing_snapshot(snapshot)
             return snapshot
         _save_persistent_landing(live)
@@ -1499,7 +1500,8 @@ def _get_one_year(award_year: int) -> _YearSnapshot:
             return snapshot
         try:
             live = _acquire_live_year(award_year)
-        except Exception:
+        except Exception as refresh_error:
+            cache.note_failure(SOURCE_KEY, refresh_error)
             _store_year_snapshot(snapshot)
             return snapshot
         _save_persistent_year(live)

@@ -567,7 +567,23 @@ class ConfigWidget(QWidget):
             line = 'Refresh queued · ' + line
         if not self.source_checkboxes[key].isChecked():
             line = 'Disabled · ' + line
-        self._archive_labels[key].setText(line)
+        # Use an actual colored glyph so Windows emoji support is irrelevant.
+        from html import escape
+        if line.startswith('Disabled'):
+            color = '#888888'
+        elif line.startswith(('Updating', 'Refresh queued')):
+            color = '#369af7'
+        elif any(word in line for word in ('Update failed', 'Unusable', 'No usable')):
+            color = '#ef5350'
+        elif line.startswith('Overdue'):
+            color = '#f39c25'
+        elif line.startswith('Current'):
+            color = '#2dab65'
+        else:
+            color = '#b0bac5'
+        label = self._archive_labels[key]
+        label.setTextFormat(Qt.TextFormat.RichText)
+        label.setText(f'<span style="color:{color}">●</span> ' + escape(line))
 
     def _mark_refresh_queued(self, source_key):
         button = self.source_refresh_buttons[source_key]

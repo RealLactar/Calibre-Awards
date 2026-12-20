@@ -201,7 +201,8 @@ def _get_records():
                 record for year, url in zip(range(1979, 1986), SOURCE_PAGE_URLS)
                 for record in _parse_year(_fetch_html(url), year)
             )
-        except Exception:
+        except Exception as refresh_error:
+            cache.note_failure(SOURCE_KEY, refresh_error)
             if disk:
                 _records = disk[0]
                 return _records

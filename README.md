@@ -167,6 +167,18 @@ through the final successful cache write in that lookup. Older archives show
 are shown separately. Timings are stored locally without book or author names.
 Reopen preferences to see changes after another search.
 
+In 1.0.2, an update error leaves the previous usable archive available.
+The status line identifies the error category. HTTP errors show the response
+code when available. A request without a saved entry can simply mean that an
+author did not match. This alone does not trigger a failure delay.
+During the session, optional refreshes for a failing source wait 15 minutes,
+then one hour, then six hours between attempts. A new manual refresh can
+override this. Missing data may still be requested. No timer starts a download.
+Green indicates current data, orange overdue, red a failure or damaged data,
+blue a pending or running refresh, gray a disabled source and light gray a
+bundled or absent archive. For mixed dates, the newest entry and oldest
+expiry can belong to different files.
+
 Use **Refresh** beside a source in preferences, or **Refresh all** for the
 checked sources. The next search tries to download fresh data. If an update
 fails, the plugin keeps the last usable copy and retries later. Refreshing

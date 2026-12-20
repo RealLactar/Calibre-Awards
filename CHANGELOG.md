@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.0.2 — diagnostic build (unreleased)
+
+- Keep failure reasons when a lookup uses a saved archive. Delay repeated
+  optional refreshes of the affected source without consuming another slot.
+- Color the status markers and clarify mixed expiry dates and Pulitzer fallback.
+
 ## 1.0.1 — diagnostic build (unreleased)
 
 - Show the archive state, last update, next due time and last update duration

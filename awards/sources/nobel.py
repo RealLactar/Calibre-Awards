@@ -892,7 +892,8 @@ def _get_laureates() -> tuple[_Laureate, ...]:
             records = None
         try:
             live = _load_live_archive()
-        except Exception:
+        except Exception as refresh_error:
+            cache.note_failure(SOURCE_KEY, refresh_error)
             if records is not None:
                 _laureates_cache = records
                 return records

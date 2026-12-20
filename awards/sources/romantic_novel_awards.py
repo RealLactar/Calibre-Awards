@@ -1986,7 +1986,8 @@ def _get_news_index() -> _NewsIndex:
             return index
         try:
             live = _acquire_live_news_index()
-        except Exception:
+        except Exception as refresh_error:
+            cache.note_failure(SOURCE_KEY, refresh_error)
             with _cache_lock:
                 _news_index_cache = index
             return index
@@ -2021,7 +2022,8 @@ def _get_winners() -> tuple[_ParsedRecord, ...]:
             return records
         try:
             live, urls = _load_live_winners()
-        except Exception:
+        except Exception as refresh_error:
+            cache.note_failure(SOURCE_KEY, refresh_error)
             with _cache_lock:
                 _winners_cache = records
             return records
@@ -2054,7 +2056,8 @@ def _get_year(
             return snapshot
         try:
             live = _acquire_live_year(award_year, index, archive_winners)
-        except Exception:
+        except Exception as refresh_error:
+            cache.note_failure(SOURCE_KEY, refresh_error)
             with _cache_lock:
                 _year_cache[award_year] = snapshot
             return snapshot

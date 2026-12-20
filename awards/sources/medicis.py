@@ -223,7 +223,8 @@ def _get_records():
         else:
             try:
                 rows = _parse_winners(_fetch_html(WINNERS_URL)) + _parse_selection(_fetch_html(SELECTION_URL))
-            except Exception:
+            except Exception as refresh_error:
+                cache.note_failure(SOURCE_KEY, refresh_error)
                 if not disk:
                     raise
                 rows = disk[0]

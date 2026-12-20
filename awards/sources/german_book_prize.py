@@ -1362,7 +1362,8 @@ def _get_index_years() -> tuple[int, ...]:
         if cache.payload_refresh_requested(_payload):
             try:
                 live = _acquire_live_index_years()
-            except Exception:
+            except Exception as refresh_error:
+                cache.note_failure(SOURCE_KEY, refresh_error)
                 live = None
             if live is not None:
                 _save_persistent_index(live)
@@ -1389,7 +1390,8 @@ def _get_completed_year_records(award_year: int) -> tuple[_ParsedRecord, ...]:
         if cache.payload_refresh_requested(_payload):
             try:
                 live = _acquire_completed_year_records(award_year)
-            except Exception:
+            except Exception as refresh_error:
+                cache.note_failure(SOURCE_KEY, refresh_error)
                 live = None
             if live is not None:
                 _save_persistent_completed_year(award_year, live)
@@ -1416,7 +1418,8 @@ def _get_current_year_records(current_year: int) -> tuple[_ParsedRecord, ...]:
             return records
         try:
             snapshot = _acquire_current_year_snapshot(current_year)
-        except Exception:
+        except Exception as refresh_error:
+            cache.note_failure(SOURCE_KEY, refresh_error)
             _store_year_records(current_year, records)
             return records
         _store_year_records(current_year, snapshot.records)

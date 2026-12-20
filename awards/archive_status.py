@@ -3,6 +3,8 @@ from __future__ import annotations
 
 import json
 import math
+import re
+import urllib.error
 import sys
 import threading
 import time
@@ -46,6 +48,54 @@ def _timing_path(directory, key):
     return directory / '.timings' / (key + '.json')
 
 
+def failure_reason(error):
+    """Classify wrapped errors without persisting URLs, response bodies or titles."""
+    causes = []
+    while isinstance(error, BaseException) and len(causes) < 8:
+        causes.append(error)
+        error = error.__cause__ or error.__context__
+    for exc in causes:
+        if isinstance(exc, urllib.error.HTTPError):
+            return f'HTTP {exc.code}'
+        if isinstance(exc, TimeoutError) or isinstance(getattr(exc, 'reason', None), TimeoutError):
+            return 'Request timed out'
+    for exc in causes:
+        if isinstance(exc, urllib.error.URLError):
+            return 'Network connection failed'
+    message = str(causes[0]).lower()
+    http = re.search(r'http(?: status)? +([45][0-9]{2})', message)
+    if http:
+        return 'HTTP ' + http[1]
+    if 'timed out' in message or 'timeout' in message:
+        return 'Request timed out'
+    if 'redirect' in message:
+        return 'Unexpected redirect'
+    if 'year selector' in message:
+        return 'Incomplete year selector'
+    if isinstance(causes[0], OSError) and message == 'archive write':
+        return 'Archive write failed'
+    stages = []
+    line = None
+    for exc in causes:
+        tb = exc.__traceback__
+        while tb:
+            frame = tb.tb_frame
+            if '.sources.' in frame.f_globals.get('__name__', ''):
+                stages.append(frame.f_code.co_name)
+                line = tb.tb_lineno
+            tb = tb.tb_next
+    stage = next((s for s in reversed(stages) if s.startswith(('_validate', '_parse', '_fetch', '_load'))), '')
+    if stage.startswith('_validate') or 'validation' in message or 'coverage' in message:
+        reason = 'Archive validation failed'
+    elif stage.startswith('_parse') or isinstance(causes[0], (UnicodeError, json.JSONDecodeError)):
+        reason = 'Parsing failed'
+    elif stage.startswith('_fetch') or isinstance(causes[0], OSError):
+        reason = 'Download failed'
+    else:
+        reason = 'Source error'
+    return reason + (f' ({stage or stages[-1]}, line {line})' if line else '')
+
+
 def finish(operation):
     """Measure first request to final saved entry, including parsing and disk writes."""
     start = operation.get('request_start')
@@ -59,6 +109,10 @@ def finish(operation):
         data = {'seconds': max(0, operation['saved_at'] - start),
                 'generated': operation['saved_generation']}
     else:
+        data['attempt'] = max(0, time.monotonic() - start)
+    data.pop('failure', None)
+    if 'failure' in operation:
+        data['failure'] = operation['failure']
         data['attempt'] = max(0, time.monotonic() - start)
     cache._atomic_write_json(path.parent, path, cache._encode_cache_json(data),
                              tmp_prefix=key + '.')
@@ -123,6 +177,11 @@ def describe(key, bundled=False):
         state = 'Overdue' if due <= datetime.now(timezone.utc) else 'Current'
         parts = ['Unusable entries' if damaged else state, 'Last updated ' + _stamp(latest),
                  'Next due ' + _stamp(due)]
+    if latest is None and key == 'pulitzer' and not damaged:
+        parts = ['Bundled fallback available', 'No downloaded archive']
+    if latest and due < latest:
+        parts[1] = 'Newest entry ' + _stamp(latest)
+        parts[2] = 'Oldest expiry ' + _stamp(due)
     if cache.source_refresh_pending(key):
         parts.insert(0, 'Refresh queued')
     with cache._runtime_lock:
@@ -130,8 +189,14 @@ def describe(key, bundled=False):
         if 'request_start' in active:
             parts.insert(0, 'Updating')
     timing = _read(_timing_path(directory, key))
-    if 'attempt' in timing:
+    if timing.get('failure'):
+        parts.append('Update failed · ' + str(timing['failure'])[:100] +
+                     ' (' + _seconds(timing.get('attempt')) + ')')
+    elif 'attempt' in timing:
         parts.append('Last attempt saved no data (' + _seconds(timing['attempt']) + ')')
+    remaining = cache.retry_seconds(key)
+    if remaining and not cache.source_refresh_pending(key) and due and due <= datetime.now(timezone.utc):
+        parts.append(f'Automatic retry in {math.ceil(remaining / 60)} min or later')
     duration = None
     if latest and cache._parse_generated_at(timing.get('generated')) == latest:
         duration = timing.get('seconds')

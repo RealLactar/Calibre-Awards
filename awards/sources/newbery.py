@@ -1019,7 +1019,8 @@ def _get_listing_records() -> tuple[_ListingRecord, ...]:
         try:
             live = _load_live_archive()
             _validate_cached_archive(live)
-        except Exception:
+        except Exception as refresh_error:
+            cache.note_failure(SOURCE_KEY, refresh_error)
             if records is not None:
                 _listing_records_cache = records
                 return records

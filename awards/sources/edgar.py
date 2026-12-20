@@ -779,7 +779,8 @@ def _get_archive_records() -> tuple[_ParsedRecord, ...]:
             _live_page_count_holder[0] = None
             live = _load_live_archive()
             page_count = _live_page_count_holder[0]
-        except Exception:
+        except Exception as refresh_error:
+            cache.note_failure(SOURCE_KEY, refresh_error)
             if records is not None:
                 _archive_records_cache = records
                 return records

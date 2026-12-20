@@ -1191,7 +1191,8 @@ def _get_archive_records() -> tuple[_ParsedRecord, ...]:
             records = None
         try:
             live = _load_live_archive()
-        except Exception:
+        except Exception as refresh_error:
+            cache.note_failure(SOURCE_KEY, refresh_error)
             if records is not None:
                 _archive_records_cache = records
                 return records

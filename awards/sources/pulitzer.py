@@ -288,7 +288,8 @@ def _optional_live_archive() -> tuple[_ParsedRecord, ...] | None:
         return None
     try:
         live = _load_live_archive()
-    except Exception:
+    except Exception as refresh_error:
+        cache.note_failure(SOURCE_KEY, refresh_error)
         _live_suppressed = True
         return None
     _save_persistent_archive(live)

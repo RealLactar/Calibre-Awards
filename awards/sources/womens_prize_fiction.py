@@ -1458,7 +1458,8 @@ def _get_archive_records() -> tuple[_ParsedRecord, ...]:
             _load_live_archive.last_snapshot = None  # type: ignore[attr-defined]
             live = _load_live_archive()
             snapshot = getattr(_load_live_archive, 'last_snapshot', None)
-        except Exception:
+        except Exception as refresh_error:
+            cache.note_failure(SOURCE_KEY, refresh_error)
             if records is not None:
                 _archive_records_cache = records
                 return records
@@ -1833,7 +1834,8 @@ def _get_one_shortlist_year(
             _save_persistent_shortlist_year(live, winner_years)
             _store_shortlist_year(award_year, live.records)
             return live.records
-        except Exception:
+        except Exception as refresh_error:
+            cache.note_failure(SOURCE_KEY, refresh_error)
             _store_shortlist_year(award_year, snapshot.records)
             return snapshot.records
     records = _acquire_required_shortlist_year(award_year, winner_years)

@@ -1162,7 +1162,8 @@ def _get_index() -> _IndexSnapshot:
             return snapshot
         try:
             live = _acquire_live_index()
-        except Exception:
+        except Exception as refresh_error:
+            cache.note_failure(SOURCE_KEY, refresh_error)
             _store_index_snapshot(snapshot)
             return snapshot
         _save_persistent_index(live)
@@ -1186,7 +1187,8 @@ def _get_one_year(award_year: int) -> _YearSnapshot:
             return snapshot
         try:
             live = _acquire_live_year(award_year)
-        except Exception:
+        except Exception as refresh_error:
+            cache.note_failure(SOURCE_KEY, refresh_error)
             _store_year_snapshot(snapshot)
             return snapshot
         _save_persistent_year(live)

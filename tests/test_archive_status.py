@@ -68,8 +68,8 @@ class ArchiveStatusTests(unittest.TestCase):
             cache.save_cache_entry('sample', 'year', str(i), 1, **args)
         line = status.describe('sample')
         self.assertIn('Overdue', line)
-        self.assertIn('Last updated '+status._stamp(self.now), line)
-        self.assertIn('Next due '+status._stamp(self.now-timedelta(days=1)), line)
+        self.assertIn('Newest entry '+status._stamp(self.now), line)
+        self.assertIn('Oldest expiry '+status._stamp(self.now-timedelta(days=1)), line)
 
     def test_state(self):
         self.assertIn('Bundled', status.describe('diagram', True))
@@ -104,3 +104,74 @@ class ArchiveStatusTests(unittest.TestCase):
     def test_old_source_version_is_not_current(self):
         cache.save_source_cache('booker', booker.CACHE_VERSION + 1, **self.args)
         self.assertIn('No usable archive', status.describe('booker'))
+
+    def simulate_timeout(self):
+        cache.note_request('sample')
+        cache.note_failure('sample', TimeoutError('private title'))
+
+    def test_wrapped_network_errors(self):
+        from urllib.error import HTTPError, URLError
+        for inner, expected in [(HTTPError('private', 403, 'blocked', {}, None), 'HTTP 403'),
+                                (URLError(TimeoutError()), 'Request timed out'),
+                                (URLError('private'), 'Network connection failed')]:
+            outer = ValueError('private')
+            outer.__cause__ = inner
+            self.assertEqual(status.failure_reason(outer), expected)
+
+    def test_labels(self):
+        import json
+        self.assertEqual(status.failure_reason(json.JSONDecodeError('x', 'x', 0)), 'Parsing failed')
+        self.assertIn('validation', status.failure_reason(ValueError('coverage incomplete')))
+        self.assertIn('year selector', status.failure_reason(ValueError('Incomplete year selector')))
+
+    def test_retry_ladder_and_other_sources(self):
+        with patch.object(cache.time, 'monotonic', return_value=0) as clock:
+            for delay in (900, 3600, 21600, 21600):
+                self.run_source(self.simulate_timeout)
+                self.assertEqual(cache.retry_seconds('sample'), delay)
+                clock.return_value += delay - 1
+                with cache.lookup_refresh_budget():
+                    self.assertFalse(cache.try_claim_stale_refresh('sample'))
+                    self.assertTrue(cache.try_claim_stale_refresh('other'))
+                clock.return_value += 1
+                self.assertTrue(cache.try_claim_stale_refresh('sample'))
+
+    def test_manual_refresh_bypasses_delay_and_success_resets(self):
+        self.save()
+        self.run_source(self.simulate_timeout)
+        self.assertFalse(cache.try_claim_stale_refresh('sample'))
+        cache.request_source_refresh('sample')
+        self.assertTrue(cache.try_claim_stale_refresh('sample'))
+        self.run_source(self.simulate_timeout)
+        self.assertFalse(cache.try_claim_stale_refresh('sample'))
+        cache.request_source_refresh('sample')
+        self.assertTrue(cache.try_claim_stale_refresh('sample'))
+        self.record()
+        self.assertEqual(cache.retry_seconds('sample'), 0)
+        self.assertNotIn('failed', status.describe('sample'))
+
+    def test_attempt_without_exception_is_neutral(self):
+        self.run_source(lambda: cache.note_request('sample'))
+        self.assertNotIn('failed', status.describe('sample'))
+        self.assertEqual(cache.retry_seconds('sample'), 0)
+
+    def test_fallback_reports_real_adapter_failures(self):
+        from awards.sources import nebula, miles_franklin
+        for module in (nebula, miles_franklin):
+            key = module.SOURCE_KEY
+            module._reset_runtime_state()
+            self.addCleanup(module._reset_runtime_state)
+            def offline():
+                cache.note_request(key)
+                raise TimeoutError('private title')
+            records = {} if module is nebula else ()
+            with patch.object(module, '_load_persistent_archive', return_value=(records, {})), \
+                    patch.object(module, '_load_live_archive', side_effect=offline):
+                if module is nebula:
+                    with patch.object(module, '_install_ram_records'):
+                        self.assertEqual(module._get_archive_records(), records)
+                else:
+                    self.assertEqual(module._get_archive_records(), records)
+            line = status.describe(key)
+            self.assertIn('Request timed out', line)
+            self.assertNotIn('private', line)
