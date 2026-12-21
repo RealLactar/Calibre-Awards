@@ -1,4 +1,4 @@
-"""Read the SFWA Works directory one year at a time.
+"""Read the SFWA Finalists directory one year at a time.
 
 Check every year and category before replacing a saved archive. Keep the
 older category parsers for historical pages and version 2 cache records.
@@ -22,7 +22,8 @@ from ..matching import normalize_title_conjunctions
 from ..model import AwardResult
 
 TIMEOUT_SECONDS = 30
-SOURCE_HOME_URL = 'https://nebulas.sfwa.org/'
+FINALISTS_URL = 'https://sfwa.org/nebulas/finalists/'
+SOURCE_HOME_URL = FINALISTS_URL
 SOURCE_KEY = 'nebula'
 # Version 1 could mistake a title's ", by ..." for its author, even when
 # the archive provided a separate nominee-author link. Reparse that archive.
@@ -243,12 +244,13 @@ def _fetch_html(opener: urllib.request.OpenerDirector, url: str) -> str:
             status = getattr(response, 'status', None) or response.getcode()
             html = _read_response_body(response)
             final_url = response.geturl()
-            if url.startswith('https://sfwa.org/nebulas/works/') and (
+            if url.startswith((FINALISTS_URL, WORKS_URL)) and (
+                urlsplit(final_url).scheme != 'https' or
                 urlsplit(final_url).netloc != 'sfwa.org'
-                or urlsplit(final_url).path != '/nebulas/works/'
+                or urlsplit(final_url).path != urlsplit(url).path
             ):
                 raise NebulaSourceError(
-                    f'Nebula Works redirected outside archive: {url} -> {final_url}'
+                    f'Nebula directory redirected outside archive: {url} -> {final_url}'
                 )
     except urllib.error.HTTPError as exc:
         try:
@@ -1054,7 +1056,7 @@ def _configs_by_category() -> dict[str, _NebulaAwardConfig]:
 
 
 def _archive_source_urls() -> tuple[str, ...]:
-    return tuple(config.archive_url for config in _AWARD_CONFIGS)
+    return (FINALISTS_URL,)
 
 
 def _coverage_from_records(
@@ -1132,7 +1134,8 @@ def _records_from_cache_payload(
     payload: dict,
 ) -> dict[str, tuple[_ParsedRecord, ...]] | None:
     expected_urls = list(_archive_source_urls())
-    if payload.get('source_urls') != expected_urls:
+    legacy_urls = [config.archive_url for config in _AWARD_CONFIGS]
+    if payload.get('source_urls') not in (expected_urls, legacy_urls):
         return None
     raw_records = payload.get('records')
     if not isinstance(raw_records, list):
@@ -1313,18 +1316,157 @@ def _fetch_works_year(year):
     return records
 
 
+_FINALIST_CATEGORIES = dict(zip(
+    ('Novel', 'Novella', 'Novelette', 'Short Story', 'Poem', 'Andre Norton Award'),
+    _AWARD_CONFIGS, strict=True,
+))
+_OTHER_CATEGORIES = {'Game Writing', 'Comics', 'Ray Bradbury Award', 'Dramatic Presentation', 'Script'}
+
+
+class _FinalistsParser(HTMLParser):
+    """Read one SFWA finalist cycle. Only explicit winner badges confer a win."""
+
+    def __init__(self, year):
+        super().__init__(convert_charrefs=True)
+        self.year = year
+        self.main = self.closed = self.heading = self.section = False
+        self.category = None
+        self.depth = 0
+        self.capture = None
+        self.records = []
+        self.seen_categories = set()
+
+    def fail(self, reason):
+        raise NebulaSourceError(f'Nebula Finalists {self.year}: {reason}')
+
+    def handle_starttag(self, tag, attrs):
+        attrs = dict(attrs)
+        classes = (attrs.get('class') or '').split()
+        if tag == 'main' and attrs.get('id') == 'finalists-main-stage':
+            if self.main or self.closed:
+                self.fail('duplicate archive')
+            self.main = True
+        if not self.main:
+            return
+        if tag == 'section' and 'finalist-category-cluster' in classes:
+            if self.section:
+                self.fail('unclosed category')
+            self.section = True
+            self.category = None
+        if tag == 'div' and 'finalist-entry-row' in classes:
+            if self.depth or not self.category or not self.section:
+                self.fail('misplaced row')
+            self.winner = 'is-winner-row' in classes
+            self.badge = False
+            self.title = ''
+            self.authors = []
+            self.depth = 1
+        elif tag == 'div' and self.depth:
+            self.depth += 1
+        field = None
+        if tag == 'h1':
+            field = 'heading'
+        elif tag == 'h2' and 'finalist-cluster-title' in classes:
+            field = 'category'
+        elif tag == 'a' and self.depth and self.category in _FINALIST_CATEGORIES:
+            link = urljoin(FINALISTS_URL, attrs.get('href') or '')
+            if 'work-title-link' in classes:
+                if not link.startswith(WORKS_URL + '?work=') or not urlsplit(link).query[5:]:
+                    self.fail('unexpected title link')
+                field = 'title'
+            elif link.startswith(FINALISTS_URL + '?author='):
+                field = 'author'
+            elif 'winner-badge' in classes:
+                if link != f'https://sfwa.org/nebulas/winners/?yr={self.year}':
+                    self.fail('wrong winner cycle')
+                field = 'badge'
+            elif not link.startswith('https://sfwa.org/nebulas/publishers/?publisher='):
+                self.fail('unexpected credit link')
+        if field:
+            if self.capture:
+                self.fail('nested field')
+            self.capture = (tag, field, [])
+
+    def handle_data(self, data):
+        if self.capture:
+            self.capture[2].append(data)
+
+    def handle_endtag(self, tag):
+        if not self.main:
+            return
+        if self.capture and tag == self.capture[0]:
+            _, field, pieces = self.capture
+            self.capture = None
+            value = _collapse_ws(''.join(pieces))
+            if not value:
+                self.fail('empty ' + field)
+            if field == 'heading':
+                if value != f'{self.year} Nebula Award Finalists':
+                    self.fail('wrong year heading')
+                self.heading = True
+            elif field == 'category':
+                if value not in _FINALIST_CATEGORIES and value not in _OTHER_CATEGORIES:
+                    self.fail('unknown category')
+                if value in self.seen_categories or not self.section:
+                    self.fail('unexpected category header')
+                self.seen_categories.add(value)
+                self.category = value
+            elif field == 'title':
+                if self.title:
+                    self.fail('duplicate title')
+                self.title = value
+            elif field == 'author':
+                self.authors.append(value)
+            elif field == 'badge':
+                if value.lstrip('★ ').casefold() != 'winner':
+                    self.fail('unexpected badge')
+                self.badge = True
+        if tag == 'div' and self.depth:
+            self.depth -= 1
+            if not self.depth and self.category in _FINALIST_CATEGORIES:
+                config = _FINALIST_CATEGORIES[self.category]
+                if not self.title or not self.authors or self.winner != self.badge:
+                    self.fail('incomplete work, credit or winner marker')
+                self.records.append(_ParsedRecord(
+                    self.year, config.award_name, config.category,
+                    'Winner' if self.winner else 'Finalist', self.title,
+                    _join_authors(self.authors), f'{FINALISTS_URL}?yr={self.year}',
+                ))
+        if tag == 'section' and self.section:
+            if self.depth or not self.category:
+                self.fail('incomplete category')
+            self.section = False
+            self.category = None
+        if tag == 'main':
+            self.closed, self.main = True, False
+
+
+def _parse_finalists(html, year):
+    parser = _FinalistsParser(year)
+    parser.feed(html)
+    parser.close()
+    if (not parser.heading or not parser.closed or parser.section or parser.depth
+            or parser.capture or not parser.records):
+        parser.fail('missing or incomplete directory')
+    return parser.records
+
+
+def _fetch_finalists_year(year):
+    return _parse_finalists(_fetch_html(_build_opener(), f'{FINALISTS_URL}?yr={year}'), year)
+
+
 def _load_live_archive() -> dict[str, tuple[_ParsedRecord, ...]]:
-    # Use the year selector on the public Works page.
-    html = _fetch_html(_build_opener(), WORKS_URL)
+    # Use the year selector on the public Finalists page.
+    html = _fetch_html(_build_opener(), FINALISTS_URL)
     index = _WorksParser()
     index.feed(html)
     years = index.years
     if not years or min(years) != 1965 or max(years) < 2025 or years != set(range(1965, max(years) + 1)):
-        raise NebulaSourceError('Nebula Works year selector is incomplete')
+        raise NebulaSourceError('Nebula Finalists year selector is incomplete')
     grouped = {config.key: [] for config in _AWARD_CONFIGS}
     by_category = _configs_by_category()
     with ThreadPoolExecutor(max_workers=_MAX_CATEGORY_WORKERS) as pool:
-        for records in pool.map(_fetch_works_year, sorted(years)):
+        for records in pool.map(_fetch_finalists_year, sorted(years)):
             for record in records:
                 grouped[by_category[record.category].key].append(record)
     result = {key: tuple(records) for key, records in grouped.items()}

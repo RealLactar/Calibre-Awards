@@ -51,7 +51,11 @@ unchecked. You can change any selection when saving awards.
   or volume. The plugin leaves that row unchecked. A missing middle initial
   can be enough to trigger this warning.
 - A series award names the series. A Nobel Prize in Literature belongs to
-  the author, even when the prize citation mentions the book.
+  the laureate, even when the prize citation mentions the book.
+  Credits such as `Sappho / Anne Carson [trans.]` and `Anne Carson (Editor)`
+  show the contributor’s role and start unchecked. Selecting one records the
+  personal honor with that role, including when your template omits the
+  category. Your author metadata stays unchanged.
 
 ## Searching by original title
 

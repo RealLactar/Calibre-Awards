@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.0.4 — diagnostic build (unreleased)
+
+- Read SFWA’s yearly Nebula Finalists pages and validate winner badges and
+  category coverage before replacing saved data.
+- Recognize translator and editor credits for Nobel laureates. Show the role
+  and leave those personal honors unchecked until selected.
+
 ## 1.0.3 — diagnostic build (unreleased)
 
 - Follow the Miles Franklin archive to Perpetual Wealth, retain existing cache

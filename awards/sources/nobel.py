@@ -271,6 +271,28 @@ def _split_calibre_author_query(query_author: str) -> tuple[str, ...]:
     return tuple(people)
 
 
+_ROLE_SUFFIX = re.compile(
+    r'\s*(?:\[\s*(trans(?:l(?:ator)?)?|tr|ed(?:itor)?|eds)\.?\s*\]'
+    r'|\(\s*(trans(?:l(?:ator)?)?|tr|ed(?:itor)?|eds)\.?\s*\))$', re.I,
+)
+
+
+def _contributors(query):
+    """Split Calibre credits before decoding escaped ampersands. Keep roles local."""
+    for credit in _split_calibre_author_query(query):
+        # A bare slash may belong to a name. Only accept it with a role suffix.
+        separator = r'\s*/\s*' if _ROLE_SUFFIX.search(credit) else r'\s+/\s+'
+        for name in re.split(separator, credit):
+            match = _ROLE_SUFFIX.search(name)
+            role = None
+            if match:
+                token = match.group(1) or match.group(2)
+                role = 'Editor' if token.lower().startswith('ed') else 'Translator'
+                name = name[:match.start()].strip()
+            if name:
+                yield name, role
+
+
 def _localized_en(value: object) -> str | None:
     if isinstance(value, str):
         text = _collapse_ws(value)
@@ -959,7 +981,7 @@ def _person_matches_laureate(person: str, laureate: _Laureate) -> bool:
 
 
 def _to_award_result(
-    laureate: _Laureate, *, cited: bool = False
+    laureate: _Laureate, *, cited: bool = False, role: str | None = None
 ) -> AwardResult:
     # The laureate received the prize. cited marks an explicitly named work.
     prize = laureate.prize
@@ -976,6 +998,12 @@ def _to_award_result(
         notes=prize.notes,
         identity_kind='author',
         is_specifically_cited_work=cited,
+        contributor_role=role,
+        identity_confirmation_required=bool(role),
+        source_identity_note=(
+            f'{role} {laureate.known_name} received the Nobel Prize. '
+            'Select only to record this contributor’s distinction.' if role else None
+        ),
         source_details=_source_details_for(prize),
     )
 
@@ -997,21 +1025,23 @@ def lookup(
     if not cleaned_author:
         raise ValueError('author must be a non-empty string')
 
-    people = _split_calibre_author_query(cleaned_author)
+    people = tuple(_contributors(cleaned_author))
     if not people:
         return []
 
     matches: list[AwardResult] = []
     seen: set[str] = set()
-    for person in people:
-        for laureate in _get_laureates():
+    laureates = _get_laureates()
+    # Prefer an explicit contributor role if a duplicate credit lacks the role.
+    for person, role in sorted(people, key=lambda pair: pair[1] is None):
+        for laureate in laureates:
             if laureate.laureate_id in seen:
                 continue
             if not _person_matches_laureate(person, laureate):
                 continue
             seen.add(laureate.laureate_id)
-            cited = _cited_work_for(laureate, cleaned_title) is not None
-            matches.append(_to_award_result(laureate, cited=cited))
+            cited = role is None and _cited_work_for(laureate, cleaned_title) is not None
+            matches.append(_to_award_result(laureate, cited=cited, role=role))
     matches.sort(
         key=lambda result: (
             result.award_year or 0,

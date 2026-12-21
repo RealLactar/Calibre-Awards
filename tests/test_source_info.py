@@ -366,7 +366,7 @@ class SourceInfoScopeAndHomepageTests(unittest.TestCase):
             for info in SOURCE_INFOS
         }
         self.assertEqual(hosts['pulitzer'], 'www.pulitzer.org')
-        self.assertEqual(hosts['nebula'], 'nebulas.sfwa.org')
+        self.assertEqual(hosts['nebula'], 'sfwa.org')
         self.assertEqual(hosts['hugo'], 'www.thehugoawards.org')
         self.assertEqual(hosts['locus'], 'www.sfadb.com')
         self.assertEqual(hosts['world_fantasy'], 'worldfantasy.org')

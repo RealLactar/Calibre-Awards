@@ -76,7 +76,8 @@ def _format_category(result) -> str:
             return ''
         if author_name is None:
             return category
-        return f'{category} [Author: {author_name}]'
+        role = getattr(result, 'contributor_role', None) or 'Author'
+        return f'{category} [{role}: {author_name}]'
     if category is not None:
         return category
     return ''
@@ -108,6 +109,9 @@ def format_award_result(
         lambda match: values[match.group(0)],
         used_template,
     )
+    role = getattr(result, 'contributor_role', None)
+    if role and '<category>' not in used_template:
+        formatted += f' [{role}: {result.work_author}]'
     return formatted.strip()
 
 

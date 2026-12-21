@@ -32,6 +32,7 @@ class AwardResult:
     identity_confirmation_required: bool = False
     source_identity_note: str | None = None
     source_details: tuple[str, ...] = ()
+    contributor_role: str | None = None
 
     def __post_init__(self) -> None:
         if not self.work_title or not self.work_title.strip():
@@ -57,6 +58,11 @@ class AwardResult:
             raise ValueError(
                 "identity_kind must be 'work', 'series', or 'author'"
             )
+        if self.contributor_role is not None and (
+            self.contributor_role not in ('Translator', 'Editor') or kind != 'author'
+            or not self.identity_confirmation_required or self.is_specifically_cited_work
+        ):
+            raise ValueError('Contributor awards require a role and manual confirmation')
         if not isinstance(self.is_specifically_cited_work, bool):
             raise ValueError('is_specifically_cited_work must be a bool')
         details = self.source_details

@@ -113,6 +113,9 @@ def match_row_scope_lines(
     work_title = getattr(result, 'work_title', '') or ''
     work_author = getattr(result, 'work_author', '') or ''
     if kind == 'author':
+        role = getattr(result, 'contributor_role', None)
+        if role:
+            return prefix + (f'{role}: {work_author} (personal award)',)
         lines = [format_author_award_caption(work_author)]
         if is_cited_work_result(result):
             lines.append(format_cited_work_caption())
