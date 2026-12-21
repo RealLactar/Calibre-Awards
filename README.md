@@ -171,6 +171,13 @@ sites over HTTPS. They also maintain local source caches and timing summaries
 when debugging is off. Turning on diagnostics adds local records. It does
 not send a support report or give the developer access to your library.
 
+**Clear all diagnostic files** asks once, then immediately stops logging,
+cancels book capture and deletes both `calibre-awards.log` and
+`calibre-awards-book.zip`. Canceling preferences afterward cannot undo it.
+If a file is locked, the plugin identifies which file it could not remove.
+Award archives, routine timing summaries, exported copies and previously
+shared attachments remain. The individual delete buttons are still available.
+
 #### Slow checks, failed sources or overdue entries
 
 Enable **debug logging** to create `calibre-awards.log`. It records checks

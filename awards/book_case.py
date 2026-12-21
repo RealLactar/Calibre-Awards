@@ -59,12 +59,13 @@ def take():
 def clear(folder):
     global _generation, _status, _pending
     with _lock:
-        if folder.is_symlink():
-            raise OSError('Unsafe folder')
+        # Invalidate queued and in-flight captures even if deletion fails.
         _generation += 1
         _pending = None
-        (folder / FILENAME).unlink(missing_ok=True)
         _status = ''
+        if folder.is_symlink():
+            raise OSError('Unsafe folder')
+        (folder / FILENAME).unlink(missing_ok=True)
 
 
 def shareable(folder):
@@ -162,6 +163,9 @@ class Case:
 
     def save(self, **updates):
         global _status
+        with _lock:
+            if self.generation != _generation:
+                return
         tmp = None
         try:
             self.data.update(updates)

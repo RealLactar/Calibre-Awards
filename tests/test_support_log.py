@@ -83,3 +83,42 @@ class SupportLogTests(unittest.TestCase):
         self.assertCountEqual([r['refresh'] for r in events if r['event'] == 'cache'],
                               ['automatic', 'budget_deferred'])
         self.assertEqual(len({r['check'] for r in events if 'check' in r}), 1)
+
+    def test_clear_all_stops_logging_and_invalidates_capture(self):
+        from awards import book_case
+        log.configure(self.path)
+        book_case.arm(self.path.parent)
+        case = book_case.take()
+        case.save()
+        book_case.arm(self.path.parent)
+        exported = self.path.parent / 'export.zip'
+        exported.write_bytes(case.path.read_bytes())
+        archive = self.path.parent.parent / 'source_cache' / 'nebula.json'
+        archive.parent.mkdir()
+        archive.write_bytes(b'archive')
+        self.assertEqual(log.clear_all(self.path), [])
+        self.assertFalse(book_case.armed())
+        self.assertFalse(log.enabled())
+        case.save(outcome='late result')
+        self.search()
+        self.assertFalse(case.path.exists())
+        self.assertFalse(self.path.exists())
+        self.assertTrue(exported.is_file())
+        self.assertEqual(archive.read_bytes(), b'archive')
+        self.assertEqual(log.clear_all(self.path), [])
+
+    def test_clear_all_reports_partial_failure_and_attempts_both(self):
+        from awards import book_case
+        log.configure(self.path)
+        book_case.arm(self.path.parent)
+        case = book_case.take()
+        case.path.mkdir()
+        self.assertEqual(log.clear_all(self.path), [case.path.name])
+        self.assertFalse(self.path.exists())
+        case.path.rmdir()
+        book_case.arm(self.path.parent)
+        case = book_case.take()
+        case.save()
+        self.path.mkdir()
+        self.assertEqual(log.clear_all(self.path), [self.path.name])
+        self.assertFalse(case.path.exists())

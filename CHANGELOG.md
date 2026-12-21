@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.0.8 — diagnostic build (unreleased)
+
+- Add **Clear all diagnostic files** with one confirmation. Stop logging,
+  cancel book capture and remove the local log and book ZIP. Preserve award
+  caches and exported copies. Identify any file that could not be deleted.
+
 ## 1.0.7 — diagnostic build (unreleased)
 
 - Explain the purpose, contents, exclusions and retention of both local

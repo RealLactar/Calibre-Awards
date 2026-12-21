@@ -71,6 +71,21 @@ def clear(path):
         path.unlink(missing_ok=True)
 
 
+def clear_all(log_path):
+    """Stop diagnostics and remove only the two managed files, even on partial failure."""
+    configure()
+    failures = []
+    try:
+        book_case.clear(log_path.parent)
+    except OSError:
+        failures.append(book_case.FILENAME)
+    try:
+        clear(log_path)
+    except OSError:
+        failures.append(log_path.name)
+    return failures
+
+
 def event(budget, name, **fields):
     global _path, _error
     if _path is None or not getattr(budget, 'trace', None):

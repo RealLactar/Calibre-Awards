@@ -456,11 +456,13 @@ class ConfigWidget(QWidget):
         controls.addWidget(privacy)
         self.case_status = QLabel(book_case.status())
         controls.addWidget(self.case_status)
-        if support_log.failed():
-            controls.addWidget(QLabel('Logging stopped because the log could not be written.'))
+        self.log_warning = QLabel('Logging stopped because the log could not be written.')
+        self.log_warning.setVisible(support_log.failed())
+        controls.addWidget(self.log_warning)
         actions = QHBoxLayout()
         for caption, callback in [('Open log folder', self._open_logs), ('Clear log', self._clear_log),
-                                  ('Delete book ZIP', self._delete_case)]:
+                                  ('Delete book ZIP', self._delete_case),
+                                  ('Clear all diagnostic files', self._clear_all_diagnostics)]:
             button = QPushButton(caption)
             button.clicked.connect(callback)
             actions.addWidget(button)
@@ -554,6 +556,28 @@ class ConfigWidget(QWidget):
                 self.share_hint.setText('Local book ZIP deleted. Any exported copies remain.')
             except OSError:
                 error_dialog(self, 'Calibre Awards', 'Could not delete the book ZIP.', show=True)
+
+    def _clear_all_diagnostics(self):
+        if not question_dialog(
+            self, 'Clear all diagnostic files',
+            'Stop debug logging, cancel book capture and immediately delete '
+            'calibre-awards.log and calibre-awards-book.zip? '
+            'Award archives and exported copies will remain. '
+            'Canceling preferences afterward cannot undo this.',
+        ):
+            return
+        failures = support_log.clear_all(self._log_path())
+        self.debug_checkbox.setChecked(False)
+        self.book_capture.setChecked(False)
+        self.case_status.clear()
+        self.log_warning.hide()
+        if failures:
+            message = 'Diagnostics stopped. Could not delete ' + ' and '.join(failures) + '.'
+            self.share_hint.setText(message)
+            error_dialog(self, 'Calibre Awards', message, show=True)
+        else:
+            self.share_hint.setText('Diagnostics stopped and both local files cleared. '
+                                    'Award archives and exported copies remain.')
 
     def _clear_log(self):
         if question_dialog(self, 'Calibre Awards', 'Delete the local Calibre Awards debug log now?'):
