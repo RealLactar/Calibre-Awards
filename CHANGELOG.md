@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.0.3 — diagnostic build (unreleased)
+
+- Follow the Miles Franklin archive to Perpetual Wealth, retain existing cache
+  fallback and recognize the extra digit in the 2026 winner heading.
+- Identify an unexpected archive page separately from download failures.
+
 ## 1.0.2 — diagnostic build (unreleased)
 
 - Keep failure reasons when a lookup uses a saved archive. Delay repeated

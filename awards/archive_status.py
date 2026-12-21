@@ -84,6 +84,8 @@ def failure_reason(error):
                 stages.append(frame.f_code.co_name)
                 line = tb.tb_lineno
             tb = tb.tb_next
+    if '_require_archive_identity' in stages:
+        return 'Unexpected archive page (history heading missing)'
     stage = next((s for s in reversed(stages) if s.startswith(('_validate', '_parse', '_fetch', '_load'))), '')
     if stage.startswith('_validate') or 'validation' in message or 'coverage' in message:
         reason = 'Archive validation failed'

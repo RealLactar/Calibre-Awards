@@ -382,7 +382,7 @@ class SourceInfoScopeAndHomepageTests(unittest.TestCase):
         )
         self.assertEqual(hosts['german_book_prize'], 'www.deutscher-buchpreis.de')
         self.assertEqual(hosts['prix_goncourt'], 'www.academiegoncourt.com')
-        self.assertEqual(hosts['miles_franklin'], 'www.perpetual.com.au')
+        self.assertEqual(hosts['miles_franklin'], 'www.perpetualwealth.com.au')
         self.assertEqual(hosts['womens_prize_fiction'], 'womensprize.com')
         self.assertEqual(hosts['national_book_critics_circle'], 'www.bookcritics.org')
         self.assertEqual(hosts['pen_faulkner'], 'www.penfaulkner.org')

@@ -21,11 +21,15 @@ SOURCE_KEY = 'miles_franklin'
 AWARD_NAME = 'Miles Franklin Literary Award'
 CATEGORY = 'Fiction'
 SOURCE_NAME = 'Miles Franklin Literary Award'
-SITE_ORIGIN = 'https://www.perpetual.com.au'
-SOURCE_HOME_URL = SITE_ORIGIN + '/wealth-management/milesfranklin/'
+_LEGACY_HISTORY_URL = (
+    'https://www.perpetual.com.au/wealth-management/milesfranklin/'
+    'judges-and-history-of-recipients/'
+)
+SITE_ORIGIN = 'https://www.perpetualwealth.com.au'
+SOURCE_HOME_URL = SITE_ORIGIN + '/philanthropy/milesfranklin/'
 HISTORY_URL = (
     SITE_ORIGIN
-    + '/wealth-management/milesfranklin/judges-and-history-of-recipients/'
+    + '/philanthropy/milesfranklin/judges-and-history-of-recipients/'
 )
 ARCHIVE_MIN_YEAR = 2007
 CACHE_VERSION = 1
@@ -35,8 +39,7 @@ CACHE_REFRESH_OFFSET_SECONDS = 9 * 60 * 60
 CACHE_TTL_SECONDS = CACHE_BASE_TTL_SECONDS + CACHE_REFRESH_OFFSET_SECONDS
 
 _OFFICIAL_HTML_HOSTS = frozenset({
-    'perpetual.com.au',
-    'www.perpetual.com.au',
+    'www.perpetualwealth.com.au',
 })
 _INITIALS_SPACE_RE = re.compile(r'\b([A-Za-z])\.\s+')
 _YEAR_HEADING_RE = re.compile(
@@ -480,6 +483,9 @@ def _record_for(year: int, status: str, title: str, author: str) -> _ParsedRecor
 
 def _parse_year_lines(year: int, lines: list[str]) -> list[_ParsedRecord]:
     records: list[_ParsedRecord] = []
+    # The migrated archive has a duplicated digit on this accordion only.
+    if year == 2026 and lines and lines[0].casefold() == '20226 winner':
+        lines = ['2026 Winner', *lines[1:]]
     winner = _extract_winner(lines)
     if winner is not None:
         records.append(_record_for(year, 'Winner', winner[1], winner[0]))
@@ -869,13 +875,19 @@ def _coverage_from_records(
 def _records_from_cache_payload(
     payload: dict,
 ) -> tuple[_ParsedRecord, ...] | None:
-    if payload.get('source_urls') != list(_archive_source_urls()):
+    legacy = payload.get('source_urls') == [_LEGACY_HISTORY_URL]
+    if not legacy and payload.get('source_urls') != list(_archive_source_urls()):
         return None
     raw_records = payload.get('records')
     if not isinstance(raw_records, list):
         return None
     records: list[_ParsedRecord] = []
     for item in raw_records:
+        # Translate only the exact legacy archive, without rewriting the disk copy.
+        if legacy:
+            if not isinstance(item, dict) or item.get('source_url') != _LEGACY_HISTORY_URL:
+                return None
+            item = dict(item, source_url=HISTORY_URL)
         record = _record_from_cache_dict(item)
         if record is None:
             return None
