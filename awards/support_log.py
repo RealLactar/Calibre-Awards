@@ -1,0 +1,93 @@
+"""Local, opt-in diagnostics. Never serialize input, source records or exception text."""
+import json
+import os
+from pathlib import Path
+import sys
+import threading
+from datetime import datetime, timezone
+from uuid import uuid4
+
+_lock = threading.Lock()
+_path = None
+_error = False
+_LIMIT = 1024 * 1024
+
+
+def path_for(config_dir):
+    return Path(config_dir) / 'plugins' / 'calibre_awards' / 'logs' / 'calibre-awards.log'
+
+
+def enabled():
+    return _path is not None
+
+
+def failed():
+    return _error
+
+
+def _write(path, row):
+    if path.parent.is_symlink() or path.is_symlink():
+        raise OSError('Unsafe log location')
+    row['utc'] = datetime.now(timezone.utc).isoformat(timespec='milliseconds')
+    data = (json.dumps(row, separators=(',', ':')) + '\n').encode('ascii')
+    if len(data) > _LIMIT:
+        raise OSError('Oversized event')
+    with path.open('a+b') as stream:
+        if stream.tell() + len(data) > _LIMIT:
+            stream.seek(-min(stream.tell(), _LIMIT // 2), os.SEEK_END)
+            stream.readline()
+            tail = stream.read()
+            stream.seek(0)
+            stream.truncate()
+            if len(tail) + len(data) <= _LIMIT:
+                stream.write(tail)
+        stream.write(data)
+
+
+def configure(path=None, plugin='', calibre=''):
+    global _path, _error
+    with _lock:
+        _path = None
+        _error = False
+        if path is not None:
+            path.parent.mkdir(parents=True, exist_ok=True)
+            _write(path, dict(event='enabled', plugin=plugin, calibre=calibre,
+                              os=sys.platform, python=sys.version.split()[0]))
+            _path = path
+
+
+def clear(path):
+    with _lock:
+        if path.parent.is_symlink() or path.is_symlink():
+            raise OSError('Unsafe log location')
+        path.unlink(missing_ok=True)
+
+
+def event(budget, name, **fields):
+    global _path, _error
+    if _path is None or not getattr(budget, 'trace', None):
+        return
+    with _lock:
+        if _path is None:
+            return
+        try:
+            _write(_path, dict(event=name, check=budget.trace, **fields))
+        except Exception:
+            _path = None
+            _error = True
+
+
+def begin(budget, count):
+    if enabled():
+        budget.trace = uuid4().hex[:12]
+        event(budget, 'check_started', sources=count)
+
+
+def cache_result(op):
+    budget = op.get('budget')
+    if not getattr(budget, 'trace', None):
+        return
+    event(budget, 'cache', source=op['key'], refresh=op.get('decision', 'none'),
+          requests=op.get('requests', 0), writes=op.get('writes', 0),
+          failure=op.get('failure'), retry_seconds=op.get('retry_seconds', 0),
+          entries_seen=len(op['payloads']), due_seen=op['due_seen'])

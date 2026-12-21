@@ -149,6 +149,8 @@ def describe(key, bundled=False):
     if directory is None or not cache._is_safe_source_key(key):
         return 'Archive status unavailable'
     latest = due = None
+    now = datetime.now(timezone.utc)
+    total = expired = 0
     damaged = False
     for path in _entries(directory, key):
         data = {} if path.is_symlink() else _read(path)
@@ -171,12 +173,16 @@ def describe(key, bundled=False):
         except OverflowError:
             damaged = True
             continue
+        total += 1
+        expired += int(expires <= now)
         latest = max(latest or generated, generated)
         due = min(due or expires, expires)
     if latest is None:
         parts = ['No usable archive' if damaged else 'No saved archive', 'Due on next applicable check']
     else:
-        state = 'Overdue' if due <= datetime.now(timezone.utc) else 'Current'
+        state = 'Overdue' if expired else 'Current'
+        if expired and total > 1:
+            state += f' ({expired} of {total} entries due)'
         parts = ['Unusable entries' if damaged else state, 'Last updated ' + _stamp(latest),
                  'Next due ' + _stamp(due)]
     if latest is None and key == 'pulitzer' and not damaged:

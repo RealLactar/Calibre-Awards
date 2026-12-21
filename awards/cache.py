@@ -12,6 +12,8 @@ A refresh requested in preferences takes priority over that limit.
 
 from __future__ import annotations
 
+from . import support_log
+
 import hashlib
 import json
 import os
@@ -62,9 +64,10 @@ _runtime_lock = threading.RLock()
 class _LookupRefreshBudget:
     """One optional stale-refresh claim, held for an entire lookup."""
 
-    __slots__ = ('_claimed', '_lock')
+    __slots__ = ('_claimed', '_lock', 'trace')
 
     def __init__(self) -> None:
+        self.trace = None
         self._claimed = False
         self._lock = threading.Lock()
 
@@ -142,6 +145,7 @@ def try_claim_stale_refresh(source_key=None) -> bool:
     Missing archives need a download anyway. Manual requests and standalone
     lookups can refresh without using this allowance.
     """
+    operation = _operation_for(source_key) if source_key is not None else _operation.get()
     if source_key is not None:
         pending = source_refresh_pending(source_key)
         with _runtime_lock:
@@ -149,14 +153,19 @@ def try_claim_stale_refresh(source_key=None) -> bool:
         if window and time.monotonic() < window[0]:
             # A newly queued manual refresh has its own generation.
             if not pending or _refresh_generation(source_key) == window[2]:
+                if operation is not None:
+                    operation['decision'] = 'retry_wait'
                 return False
         if pending:
+            if operation is not None:
+                operation['decision'] = 'manual'
             return True
-    operation = _operation_for(source_key) if source_key is not None else _operation.get()
     budget = _active_budget.get()
     if budget is None and operation is not None:
         budget = operation['budget']
     allowed = True if budget is None else budget.try_claim()
+    if operation is not None:
+        operation['decision'] = 'automatic' if allowed else 'budget_deferred'
     if allowed and operation is not None:
         operation['attempted'] = True
     return allowed
@@ -945,12 +954,14 @@ def note_request(key):
     with _runtime_lock:
         operation = _operation_for(key)
         if operation is not None:
+            operation['requests'] = operation.get('requests', 0) + 1
             operation.setdefault('request_start', time.monotonic())
 
 
 def _note_saved(key, payload):
     operation = _operation_for(key)
     if operation is not None and 'request_start' in operation:
+        operation['writes'] = operation.get('writes', 0) + 1
         operation['saved_at'] = time.monotonic()
         operation['saved_generation'] = max(operation.get('saved_generation', ''), payload['generated_at'])
 
@@ -984,6 +995,10 @@ def source_runtime_guard(module, function):
             if key == 'pulitzer' and pending:
                 module.mark_official_refresh_requested()
         operation = {'key': key, 'generation': generation, 'payloads': {}, 'attempted': False, 'budget': _active_budget.get()}
+        if pending:
+            operation['decision'] = 'manual'
+        elif stale and not eligible:
+            operation['decision'] = 'retry_wait'
         token = _operation.set(operation)
         with _runtime_lock:
             _active_operations[key] = operation
@@ -1000,6 +1015,15 @@ def source_runtime_guard(module, function):
                     archive_status.finish(operation)
                 except Exception:
                     # Diagnostic storage must never discard results or strand a lock.
+                    pass
+            if getattr(operation['budget'], 'trace', None):
+                try:
+                    operation['retry_seconds'] = int(retry_seconds(key))
+                    operation['due_seen'] = sum(not cache_is_fresh(p)
+                                                for p in operation['payloads'].values())
+                    support_log.cache_result(operation)
+                except Exception:
+                    # Logging cannot interfere with releasing this source.
                     pass
             _operation.reset(token)
             with _runtime_lock:

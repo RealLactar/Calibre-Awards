@@ -8,7 +8,7 @@ from dataclasses import dataclass
 
 import time
 
-from . import archive_status, cache
+from . import archive_status, cache, support_log
 from .model import AwardResult
 from .qualifier import QualificationResult, qualify_award_result
 from .rank_cutoff import DEFAULT_MAX_QUALIFYING_RANK
@@ -146,6 +146,13 @@ def _lookup_one_source(
     try:
         return source.lookup(title, author, series=series)
     except Exception as exc:
+        budget = cache._active_budget.get()
+        if getattr(budget, 'trace', None):
+            try:
+                support_log.event(budget, 'error', source=source.key,
+                                  reason=archive_status.failure_reason(exc))
+            except Exception:
+                pass
         return SourceFailure(
             source_name=source.display_name,
             error_type=type(exc).__name__,
@@ -165,6 +172,7 @@ def _lookup_awards_from_sources(
     source_list = tuple(sources)
     total = len(source_list)
     with cache.lookup_refresh_budget() as budget:
+        support_log.begin(budget, total)
         if on_progress is not None:
             on_progress(
                 LookupProgress(
@@ -179,6 +187,7 @@ def _lookup_awards_from_sources(
         elapsed = [0.0] * total
 
         def timed_lookup(index, source):
+            support_log.event(budget, 'source_started', source=source.key)
             start = time.monotonic()
             try:
                 return _lookup_one_source(source, title, author, series, budget)
@@ -197,6 +206,10 @@ def _lookup_awards_from_sources(
                     index = future_map[future]
                     source = source_list[index]
                     slots[index] = future.result()
+                    slot = slots[index]
+                    support_log.event(budget, 'source_finished', source=source.key,
+                                      ms=round(elapsed[index] * 1000),
+                                      matches=None if isinstance(slot, SourceFailure) else len(slot))
                     completed += 1
                     if on_progress is not None:
                         on_progress(
@@ -223,6 +236,7 @@ def _lookup_awards_from_sources(
                         max_qualifying_rank=max_qualifying_rank,
                     )
                 )
+        support_log.event(budget, 'check_finished', results=len(assessments), failures=len(failures))
         return AwardLookupReport(
             assessments=tuple(assessments),
             failures=tuple(failures),

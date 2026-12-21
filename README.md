@@ -156,6 +156,27 @@ If a website is unavailable, the other sources can still return matches.
 Check the messages below the results to see which sources couldn’t finish.
 A search with no matches only tells you what the available records contain.
 
+### Sharing a diagnostic log
+
+In **Calibre Awards preferences → Diagnostics**, enable debug logging and save.
+Reproduce the issue, then use **Open log folder** to review `calibre-awards.log`.
+Share the file manually with a description of the problem. Nothing is uploaded.
+The file is under `plugins/calibre_awards/logs` in calibre’s configuration folder.
+Use **Clear log** to remove earlier entries before a new test. Logging starts
+off, stops when calibre exits or you turn it off, and retains up to 1 MiB on disk.
+
+The log records UTC times, software versions, a random identifier per check,
+source names, durations, result counts, request and cache counts, refresh decisions,
+retry delays and categorized errors. It excludes book metadata, web addresses,
+page contents, raw exception messages and library paths.
+
+### Archive status
+
+One optional refresh is available per check across all sources. A source marked
+`budget_deferred` kept its saved data because that slot was taken. An overdue
+entry is due for refresh and may still be usable. For example, one old author
+page can leave an archive marked overdue after another page was refreshed.
+
 After a slow check, open **Calibre Awards preferences → Award sources**.
 The summary names the slowest source for the last completed lookup and
 the slowest seen in this calibre session. These times include waiting,

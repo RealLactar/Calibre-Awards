@@ -68,6 +68,7 @@ class ArchiveStatusTests(unittest.TestCase):
             cache.save_cache_entry('sample', 'year', str(i), 1, **args)
         line = status.describe('sample')
         self.assertIn('Overdue', line)
+        self.assertIn('1 of 2 entries due', line)
         self.assertIn('Newest entry '+status._stamp(self.now), line)
         self.assertIn('Oldest expiry '+status._stamp(self.now-timedelta(days=1)), line)
 

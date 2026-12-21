@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.0.5 — diagnostic build (unreleased)
+
+- Add optional session debug logging with local folder and clear controls.
+- Show how many saved entries are overdue in multi-entry archives.
+  Automatic refresh limits and retry intervals are unchanged.
+
 ## 1.0.4 — diagnostic build (unreleased)
 
 - Read SFWA’s yearly Nebula Finalists pages and validate winner badges and

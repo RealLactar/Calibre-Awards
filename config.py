@@ -2,6 +2,7 @@
 Refresh queues an update immediately, even if the user later cancels the form.
 """
 
+from calibre_plugins.calibre_awards.awards import support_log
 from queue import Empty, Queue
 from threading import Thread
 
@@ -297,7 +298,11 @@ class ConfigWidget(QWidget):
         sources_layout.addWidget(self.cache_status)
         for checkbox in self.source_checkboxes.values():
             checkbox.toggled.connect(self._sync_bulk_refresh_state)
+        hint = QLabel('Overdue means saved data is due for refresh. Each check allows one '
+                      'optional refresh. Sources with multiple entries can update one page at a time.')
+        hint.setWordWrap(True)
         layout.addWidget(sources_group)
+        layout.addWidget(hint)
 
         rank_and_output = QGroupBox('Qualification and award output', self)
         rank_and_output_layout = QVBoxLayout(rank_and_output)
@@ -417,10 +422,57 @@ class ConfigWidget(QWidget):
         writeback_layout.addWidget(self.replace_radio)
         layout.addWidget(writeback_group)
 
+        debug = QGroupBox('Diagnostics')
+        controls = QVBoxLayout(debug)
+        self.debug_checkbox = QCheckBox('Enable debug logging until calibre closes')
+        self.debug_checkbox.setChecked(support_log.enabled())
+        controls.addWidget(self.debug_checkbox)
+        help_text = QLabel(
+            'Save settings, reproduce the problem, then open the log folder and review '
+            'calibre-awards.log before sharing. Includes versions, source timings, '
+            'refresh decisions and errors. Excludes titles, authors and library paths. '
+            'No automatic upload. The log stays on disk until cleared (1 MiB maximum).'
+        )
+        help_text.setWordWrap(True)
+        controls.addWidget(help_text)
+        if support_log.failed():
+            controls.addWidget(QLabel('Logging stopped because the log could not be written.'))
+        actions = QHBoxLayout()
+        for caption, callback in [('Open log folder', self._open_logs), ('Clear log', self._clear_log)]:
+            button = QPushButton(caption)
+            button.clicked.connect(callback)
+            actions.addWidget(button)
+        actions.addStretch()
+        controls.addLayout(actions)
+        layout.addWidget(debug)
+
         self._populate_field_combo()
         self.field_combo.currentIndexChanged.connect(self._update_field_status)
         self.enabled_checkbox.toggled.connect(self._update_writeback_enabled_state)
         self._update_writeback_enabled_state()
+
+    @staticmethod
+    def _log_path():
+        from calibre.utils.config import config_dir
+        return support_log.path_for(config_dir)
+
+    def _open_logs(self):
+        from qt.core import QDesktopServices, QUrl
+        try:
+            folder = self._log_path().parent
+            folder.mkdir(parents=True, exist_ok=True)
+            if QDesktopServices.openUrl(QUrl.fromLocalFile(str(folder))):
+                return
+        except OSError:
+            pass
+        error_dialog(self, 'Calibre Awards', 'Could not open the log folder.', show=True)
+
+    def _clear_log(self):
+        if question_dialog(self, 'Calibre Awards', 'Delete the local Calibre Awards debug log now?'):
+            try:
+                support_log.clear(self._log_path())
+            except OSError:
+                error_dialog(self, 'Calibre Awards', 'Could not clear the log.', show=True)
 
     def _populate_field_combo(self):
         stored_field = _writeback_field_from_value(prefs['writeback_field'])
@@ -708,3 +760,15 @@ class ConfigWidget(QWidget):
             for info in SOURCE_INFOS
             if not self.source_checkboxes[info.key].isChecked()
         ]
+
+        if self.debug_checkbox.isChecked() and not support_log.enabled():
+            from calibre.constants import __version__
+            from calibre_plugins.calibre_awards import CalibreAwardsPlugin
+            try:
+                support_log.configure(self._log_path(), '.'.join(map(str, CalibreAwardsPlugin.version)),
+                                      __version__)
+            except OSError:
+                self.debug_checkbox.setChecked(False)
+                error_dialog(self, 'Calibre Awards', 'Could not start debug logging.', show=True)
+        elif not self.debug_checkbox.isChecked():
+            support_log.configure()
