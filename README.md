@@ -254,7 +254,15 @@ One optional refresh is available per check across all sources. A source marked
 entry is due for refresh and may still be usable. For example, one old author
 page can leave an archive marked overdue after another page was refreshed.
 
-After a slow check, open **Calibre Awards preferences → Award sources**.
+In **Calibre Awards preferences → Award sources**, hover over a status dot
+or source name for details. Green means current, amber means due for refresh,
+red indicates an error, and blue indicates a queued or active refresh.
+Gray marks disabled, bundled or unavailable data. Hover for the exact state.
+
+Enable **Show advanced source information** to see dates, durations, overdue
+counts, failures and retry details below the sources. The list starts compact.
+Save preferences to remember the view across sessions. Switching views
+does not change source selection, start downloads or enable diagnostics.
 The summary names the slowest source for the last completed lookup and
 the slowest seen in this calibre session. These times include waiting,
 downloading, parsing and matching. They reset when calibre closes.

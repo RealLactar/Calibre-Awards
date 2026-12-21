@@ -176,3 +176,22 @@ class ArchiveStatusTests(unittest.TestCase):
             line = status.describe(key)
             self.assertIn('Request timed out', line)
             self.assertNotIn('private', line)
+
+
+class IndicatorTests(unittest.TestCase):
+    def test_status_colors_and_explanations(self):
+        for line, color, phrase in (
+            ('Current', '#2dab65', 'within'),
+            ('Overdue (1 of 2 entries due)', '#f39c25', 'due'),
+            ('Overdue · Update failed', '#ef5350', 'failed'),
+            ('Refresh queued · Overdue · Update failed', '#369af7', 'requested'),
+            ('Updating · Overdue', '#369af7', 'progress'),
+            ('Disabled · Refresh queued · Update failed', '#888888', 'excluded'),
+            ('No usable archive', '#ef5350', 'unusable'),
+            ('Bundled fallback available', '#b0bac5', 'included'),
+            ('No saved archive', '#b0bac5', 'download'),
+        ):
+            with self.subTest(line=line):
+                actual, description = status.indicator(line)
+                self.assertEqual(actual, color)
+                self.assertIn(phrase, description)

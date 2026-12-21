@@ -76,6 +76,7 @@ prefs.defaults['writeback_mode'] = WRITEBACK_MODE_APPEND
 prefs.defaults['max_qualifying_rank'] = DEFAULT_MAX_QUALIFYING_RANK
 # Opt-out list: a source added in a later release starts enabled.
 prefs.defaults['disabled_source_keys'] = []
+prefs.defaults['show_advanced_source_info'] = False
 
 
 def _award_output_template_from_value(value) -> str:
@@ -201,6 +202,15 @@ class ConfigWidget(QWidget):
         self._bulk_refresh_retry_keys = None
         from calibre_plugins.calibre_awards.awards import archive_status
         rows = cache_refresh_source_rows()
+        self.advanced_sources = QCheckBox('Show advanced source information', sources_group)
+        self.advanced_sources.setChecked(prefs['show_advanced_source_info'] is True)
+        self.advanced_sources.setToolTip(
+            'Show archive dates, update durations, failures, retries and slowest sources. '
+            'This setting does not enable logging or refresh any sources.'
+        )
+        sources_layout.addWidget(self.advanced_sources)
+        self._source_details = []
+        self._status_dots = {}
         summary = archive_status.slowest(rows)
         if summary:
             timing = QLabel(summary, sources_group)
@@ -208,6 +218,7 @@ class ConfigWidget(QWidget):
             timing.setTextFormat(Qt.PlainText)
             timing.setToolTip('Entire source lookup, including any wait, network activity and matching.')
             sources_layout.addWidget(timing)
+            self._source_details.append(timing)
         self._archive_labels = {}
         self._archive_lines = {}
         for source_key, display_name in rows:
@@ -236,6 +247,10 @@ class ConfigWidget(QWidget):
             )
             self.source_checkboxes[source_key] = checkbox
             self.source_refresh_buttons[source_key] = refresh_btn
+            dot = QLabel(row)
+            dot.setTextFormat(Qt.TextFormat.RichText)
+            self._status_dots[source_key] = dot
+            row_layout.addWidget(dot)
             row_layout.addWidget(checkbox)
             row_layout.addStretch(1)
             row_layout.addWidget(refresh_btn)
@@ -253,6 +268,8 @@ class ConfigWidget(QWidget):
             self._archive_labels[source_key] = label
             checkbox.toggled.connect(lambda _, key=source_key: self._show_archive_line(key))
             sources_layout.addWidget(label)
+            self._source_details.append(label)
+            self._show_archive_line(source_key)
         self._archive_results = Queue()
         self._archive_timer = QTimer(self)
         self._archive_timer.timeout.connect(self._receive_archive_lines)
@@ -304,8 +321,11 @@ class ConfigWidget(QWidget):
         hint = QLabel('Overdue means saved data is due for refresh. Each check allows one '
                       'optional refresh. Sources with multiple entries can update one page at a time.')
         hint.setWordWrap(True)
+        sources_layout.addWidget(hint)
+        self._source_details.append(hint)
+        self.advanced_sources.toggled.connect(self._set_source_details_visible)
+        self._set_source_details_visible(self.advanced_sources.isChecked())
         layout.addWidget(sources_group)
-        layout.addWidget(hint)
 
         rank_and_output = QGroupBox('Qualification and award output', self)
         rank_and_output_layout = QVBoxLayout(rank_and_output)
@@ -713,6 +733,11 @@ class ConfigWidget(QWidget):
             show=True,
         )
 
+    def _set_source_details_visible(self, visible):
+        # Only change the layout. The same status worker feeds both views.
+        for detail in self._source_details:
+            detail.setVisible(visible)
+
     def _receive_archive_lines(self):
         while True:
             try:
@@ -731,23 +756,17 @@ class ConfigWidget(QWidget):
             line = 'Refresh queued · ' + line
         if not self.source_checkboxes[key].isChecked():
             line = 'Disabled · ' + line
-        # Use an actual colored glyph so Windows emoji support is irrelevant.
         from html import escape
-        if line.startswith('Disabled'):
-            color = '#888888'
-        elif line.startswith(('Updating', 'Refresh queued')):
-            color = '#369af7'
-        elif any(word in line for word in ('Update failed', 'Unusable', 'No usable')):
-            color = '#ef5350'
-        elif line.startswith('Overdue'):
-            color = '#f39c25'
-        elif line.startswith('Current'):
-            color = '#2dab65'
-        else:
-            color = '#b0bac5'
-        label = self._archive_labels[key]
-        label.setTextFormat(Qt.TextFormat.RichText)
-        label.setText(f'<span style="color:{color}">●</span> ' + escape(line))
+        from calibre_plugins.calibre_awards.awards.archive_status import indicator
+        color, explanation = indicator(line)
+        dot = self._status_dots[key]
+        dot.setText(f'<span style="color:{color}">●</span>')
+        tooltip = f'<p>{escape(explanation)}</p><p>{escape(line)}</p>'
+        dot.setToolTip(tooltip)
+        checkbox = self.source_checkboxes[key]
+        checkbox.setToolTip(tooltip)
+        checkbox.setAccessibleDescription(explanation + ' ' + line)
+        self._archive_labels[key].setText(line)
 
     def _mark_refresh_queued(self, source_key):
         button = self.source_refresh_buttons[source_key]
@@ -854,6 +873,7 @@ class ConfigWidget(QWidget):
     def save_settings(self):
         template = _award_output_template_from_value(self.template_edit.text())
         self.template_edit.setText(template)
+        prefs['show_advanced_source_info'] = self.advanced_sources.isChecked()
         prefs['lookup_title_field'] = self.title_combo.currentData() or ''
         prefs['award_output_template'] = template
 

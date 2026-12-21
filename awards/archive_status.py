@@ -141,6 +141,27 @@ def _entries(directory, key):
                 yield path
 
 
+def indicator(line):
+    """Return the status color and a text equivalent for tooltips and screen readers."""
+    if line.startswith('Disabled'):
+        return '#888888', 'This source is excluded from book checks.'
+    if line.startswith('Refresh queued'):
+        return '#369af7', 'A refresh was requested for the next applicable check.'
+    if line.startswith('Updating'):
+        return '#369af7', 'An update is in progress.'
+    if any(word in line for word in ('Update failed', 'Unusable', 'No usable')):
+        return '#ef5350', 'An update failed or data is unusable. Saved data may still be available.'
+    if line.startswith('Overdue'):
+        return '#f39c25', 'Some saved data is due for refresh and may still be usable.'
+    if line.startswith('Current'):
+        return '#2dab65', 'The saved entries are within their refresh intervals.'
+    if line.startswith('Bundled'):
+        return '#b0bac5', 'Data is included with the plugin.'
+    if line.startswith('No saved archive'):
+        return '#b0bac5', 'No download has been saved yet.'
+    return '#b0bac5', 'The archive status is not yet available.'
+
+
 def describe(key, bundled=False):
     """Called on a worker. Keyed archives can contain independently expiring pages."""
     if bundled:

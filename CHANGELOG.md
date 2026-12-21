@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.0.9 — diagnostic build (unreleased)
+
+- Default to compact award sources with colored indicators and status tooltips.
+  Save **Show advanced source information** to keep detailed rows and slowest
+  source timings visible. This preference is independent of diagnostics.
+
 ## 1.0.8 — diagnostic build (unreleased)
 
 - Add **Clear all diagnostic files** with one confirmation. Stop logging,
