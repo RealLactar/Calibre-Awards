@@ -1,5 +1,8 @@
 """Settings for the single-book editor. calibre saves the form on Apply or OK.
 Refresh queues an update immediately, even if the user later cancels the form.
+Diagnostics are local and opt-in. Clearing, copying and exporting are immediate
+actions. The clipboard holds a file reference, so a later capture can change
+what a paste attaches. Use Save ZIP as for a separate, stable copy.
 """
 
 from calibre_plugins.calibre_awards.awards import book_case, support_log
@@ -428,10 +431,10 @@ class ConfigWidget(QWidget):
         self.debug_checkbox.setChecked(support_log.enabled())
         controls.addWidget(self.debug_checkbox)
         help_text = QLabel(
-            'Save settings, reproduce the problem, then open the log folder and review '
-            'calibre-awards.log before sharing. Includes versions, source timings, '
-            'refresh decisions and errors. Excludes titles, authors and library paths. '
-            'No automatic upload. The log stays on disk until cleared (1 MiB maximum).'
+            'For slow checks and source failures, calibre-awards.log records versions, UTC times, '
+            'random check IDs, sources, timings, counts, refresh decisions and error categories. '
+            'It excludes book details, URLs, library paths and web responses. Both options start off. '
+            'No diagnostic files are sent automatically. The log keeps up to 1 MiB across sessions.'
         )
         help_text.setWordWrap(True)
         controls.addWidget(help_text)
@@ -443,15 +446,16 @@ class ConfigWidget(QWidget):
             lambda checked: self.book_capture.setChecked(False) if not checked else None)
         controls.addWidget(self.book_capture)
         privacy = QLabel(
-            'Replaces calibre-awards-book.zip in the log folder. Contains saved and unsaved '
-            'metadata, including private comments, identifiers, custom columns, settings and '
-            'results. No ebook or cover files. Review before sharing. The ZIP remains until '
-            'deleted or replaced. Clear log does not remove it.'
+            'For matching or write-back problems, this also enables session logging. Save settings '
+            'and check the affected book next. The unencrypted ZIP includes saved and unsaved metadata '
+            '(even if you cancel), comments, identifiers, custom columns, lookup settings, matches, '
+            'source links, selections and that check’s log. No ebook or cover files. '
+            'The ZIP stays until deleted or replaced. Clear log leaves it in place.'
         )
         privacy.setWordWrap(True)
         controls.addWidget(privacy)
-        if book_case.status():
-            controls.addWidget(QLabel(book_case.status()))
+        self.case_status = QLabel(book_case.status())
+        controls.addWidget(self.case_status)
         if support_log.failed():
             controls.addWidget(QLabel('Logging stopped because the log could not be written.'))
         actions = QHBoxLayout()
@@ -462,6 +466,20 @@ class ConfigWidget(QWidget):
             actions.addWidget(button)
         actions.addStretch()
         controls.addLayout(actions)
+        sharing = QHBoxLayout()
+        for caption, callback in [('Copy book ZIP', self._copy_case),
+                                  ('Save ZIP as…', self._export_case)]:
+            button = QPushButton(caption)
+            button.clicked.connect(callback)
+            sharing.addWidget(button)
+        sharing.addStretch()
+        controls.addLayout(sharing)
+        self.share_hint = QLabel(
+            'Review the ZIP before sharing privately. Copy book ZIP puts a local file reference '
+            'on the clipboard. Paste before another capture or drag the ZIP from Open log folder.'
+        )
+        self.share_hint.setWordWrap(True)
+        controls.addWidget(self.share_hint)
         layout.addWidget(debug)
 
         self._populate_field_combo()
@@ -485,11 +503,55 @@ class ConfigWidget(QWidget):
             pass
         error_dialog(self, 'Calibre Awards', 'Could not open the log folder.', show=True)
 
+    def _ready_case(self):
+        path = book_case.shareable(self._log_path().parent)
+        if path is None:
+            self.share_hint.setText('No completed capture available. Save the one-book option, '
+                                    'run Check Awards, close the results and reopen Diagnostics.')
+        return path
+
+    def _copy_case(self):
+        from qt.core import QApplication, QMimeData, QUrl
+        path = self._ready_case()
+        if path is None:
+            return
+        mime = QMimeData()
+        mime.setUrls([QUrl.fromLocalFile(str(path))])
+        QApplication.clipboard().setMimeData(mime)
+        self.share_hint.setText('Paste the ZIP into a private chat now. If paste fails, use Open log '
+                                'folder and drag calibre-awards-book.zip into the chat.')
+
+    def _export_case(self):
+        from qt.core import QFileDialog
+        from pathlib import Path
+        import shutil
+        path = self._ready_case()
+        if path is None:
+            return
+        name, _ = QFileDialog.getSaveFileName(self, 'Save private book ZIP', book_case.FILENAME,
+                                              'ZIP files (*.zip)')
+        if not name:
+            return
+        try:
+            target = Path(name)
+            if target.suffix.lower() != '.zip':
+                # Do not silently change the path covered by Qt's overwrite prompt.
+                self.share_hint.setText('Choose a filename ending in .zip.')
+                return
+            if target.is_symlink() or path != self._ready_case():
+                raise OSError('Unavailable file')
+            shutil.copyfile(path, target)
+            self.share_hint.setText('Private ZIP saved. Delete book ZIP only removes the original.')
+        except OSError:
+            error_dialog(self, 'Calibre Awards', 'Could not save the ZIP. Choose another location.', show=True)
+
     def _delete_case(self):
         if question_dialog(self, 'Calibre Awards', 'Delete the book support ZIP and cancel any pending capture?'):
             try:
                 book_case.clear(self._log_path().parent)
                 self.book_capture.setChecked(False)
+                self.case_status.clear()
+                self.share_hint.setText('Local book ZIP deleted. Any exported copies remain.')
             except OSError:
                 error_dialog(self, 'Calibre Awards', 'Could not delete the book ZIP.', show=True)
 

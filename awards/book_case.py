@@ -1,4 +1,14 @@
-"""One explicitly requested book capture. Never write book data to the session log."""
+"""Private, one-shot reproduction data for matching and write-back failures.
+
+Saved and editor OPFs distinguish persisted metadata from unsaved input.
+Custom fields and comments can contain arbitrary private information. JSON
+keeps the exact lookup, preferences, matches and editor outcome. The scoped
+log explains source behavior without exposing other checks. Never copy the
+whole session log, library database, cover files, ebook files or web pages.
+This unencrypted ZIP persists after cancellation or restart until deleted
+or replaced. The user decides whether to share it. Keep the preferences
+warning and README in sync with every change to the capture contents.
+"""
 from contextvars import ContextVar
 from dataclasses import asdict
 from datetime import datetime, timezone
@@ -8,7 +18,7 @@ import os
 from pathlib import Path
 from tempfile import NamedTemporaryFile
 from threading import Lock
-from zipfile import ZipFile, ZIP_DEFLATED
+from zipfile import BadZipFile, ZipFile, ZIP_DEFLATED
 
 FILENAME = 'calibre-awards-book.zip'
 FIELDS = ('title', 'title_sort', 'authors', 'author_sort', 'series', 'series_index',
@@ -55,6 +65,25 @@ def clear(folder):
         _pending = None
         (folder / FILENAME).unlink(missing_ok=True)
         _status = ''
+
+
+def shareable(folder):
+    """Avoid offering the previous book while a new capture is pending or failed."""
+    path = folder / FILENAME
+    with _lock:
+        if (_pending is not None or _status.startswith(('Capturing', 'Capture failed'))
+                or folder.is_symlink() or path.is_symlink() or not path.is_file()):
+            return None
+        try:
+            with ZipFile(path) as archive:
+                if not {'case.json', 'check.log'}.issubset(archive.namelist()):
+                    return None
+                info = json.loads(archive.read('case.json'))
+                if not isinstance(info, dict) or info.get('outcome') in (None, 'started'):
+                    return None
+        except (OSError, ValueError, RuntimeError, BadZipFile, KeyError):
+            return None
+        return path
 
 
 def _json_value(value):

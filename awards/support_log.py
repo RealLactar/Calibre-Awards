@@ -1,4 +1,11 @@
-"""Local, opt-in diagnostics. Never serialize input, source records or exception text."""
+"""Opt-in session timings for diagnosing slow checks, retries and failed sources.
+
+Only pass technical fields to event(). Timestamps and a per-check random ID
+tie concurrent workers together. Counts and fixed error categories suffice
+for timing issues. Never pass book data, raw exceptions, URLs or paths here.
+These records persist locally across sessions up to 1 MiB. An armed book
+capture also receives its own check's events. Neither writer sends files.
+"""
 from . import book_case
 import json
 import os

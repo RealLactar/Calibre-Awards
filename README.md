@@ -156,40 +156,82 @@ If a website is unavailable, the other sources can still return matches.
 Check the messages below the results to see which sources couldn’t finish.
 A search with no matches only tells you what the available records contain.
 
-### Sharing a diagnostic log
+### Diagnostics and privacy
 
-In **Calibre Awards preferences → Diagnostics**, enable debug logging and save.
-Reproduce the issue, then use **Open log folder** to review `calibre-awards.log`.
-Share the file manually with a description of the problem. Nothing is uploaded.
-The file is under `plugins/calibre_awards/logs` in calibre’s configuration folder.
-Use **Clear log** to remove earlier entries before a new test. Logging starts
-off, stops when calibre exits or you turn it off, and retains up to 1 MiB on disk.
+**Both options start off. No diagnostic file is sent automatically.** You can
+report a bug without either file. Choose the least detail needed in **Calibre
+Awards preferences → Diagnostics**. Save the settings before reproducing the
+problem. The plugin writes unencrypted files under `plugins/calibre_awards/logs`
+in calibre’s configuration folder. **Open log folder** takes you there.
+Anyone with access to that folder, including backup or sync software, may
+be able to read them.
 
-The log records UTC times, software versions, a random identifier per check,
-source names, durations, result counts, request and cache counts, refresh decisions,
-retry delays and categorized errors. It excludes book metadata, web addresses,
-page contents, raw exception messages and library paths.
+Ordinary award searches may send title, author or series information to award
+sites over HTTPS. They also maintain local source caches and timing summaries
+when debugging is off. Turning on diagnostics adds local records. It does
+not send a support report or give the developer access to your library.
 
-### Reproducing a book-specific problem
+#### Slow checks, failed sources or overdue entries
 
-In Diagnostics select **Include full metadata for the next Check Awards only**
-and save preferences. Run Check Awards on the affected book. After closing
-the results, reopen Diagnostics and check the capture status. Use **Open log
-folder** and review `calibre-awards-book.zip` before sharing it privately.
-It replaces the previous bundle. **Delete book ZIP** removes it. Clearing
-the session log does not delete the book. No capture is armed on restart.
+Enable **debug logging** to create `calibre-awards.log`. It records checks
+until you turn it off and save, or close calibre.
 
-The ZIP contains sensitive data including comments, custom fields, unique
-identifiers, and potentially URLs or paths in those fields. It excludes
-ebook and cover files. Do not post it on a public issue tracker.
+| Recorded | Why |
+| --- | --- |
+| Plugin, calibre and Python versions and OS family | Identify compatibility problems |
+| UTC timestamps and a random ID for each check | Group concurrent events and measure delays |
+| Source keys, timings, request, write, cache, match and failure counts | Locate the slow or unsuccessful step |
+| Refresh decisions, retry delays, error categories and sometimes HTTP codes or code locations | Explain skipped updates and distinguish network, parsing and validation problems |
 
-- `saved.opf` contains the database record before the check.
-- `editor.opf` overlays readable editable fields, including unsaved changes.
-  Hidden fields retain their saved values. Composite values depend on the library.
-- `case.json` records the input, column values, settings, source matches,
-  qualification decisions, warnings and any applied selection. Applying a
-  selection in the editor does not establish that the user saved the book.
-- `check.log` contains events for this check only.
+The session log excludes titles, authors, identifiers, metadata values,
+library paths, URLs, response bodies and raw exception messages. Counts and
+times can still reveal when you used the plugin. The log keeps up to 1 MiB
+and drops older entries as it fills. It can include earlier sessions.
+**Clear log** deletes it immediately. If logging stays on, later checks can
+create a new one.
+
+#### Missing or incorrect matches and write-back issues
+
+**Include full metadata for the next Check Awards only** also turns on
+session logging. Check the affected book next. The capture applies to one
+check, even if you cancel or the lookup fails. Session logging continues.
+To disarm an unused capture, uncheck the option and save.
+
+**Treat `calibre-awards-book.zip` as private.** It can include sensitive
+comments, custom fields, unique identifiers, source links and any personal
+information, paths or URLs embedded in your metadata. There is no automatic
+redaction of those values.
+
+| ZIP entry | Contents and purpose |
+| --- | --- |
+| `saved.opf` | The saved record in calibre’s metadata format, so the developer can recreate the starting entry in a test library. |
+| `editor.opf` | A copy with readable editor fields overlaid, so unsaved changes can be compared with the saved entry. Hidden fields retain saved values. Calculated fields depend on the library. |
+| `case.json` | Versions, format names, title, authors, sort fields, series and number, identifiers, publisher, languages, tags, dates, rating, comments and readable custom fields. Includes the actual lookup input, enabled sources, rank limit, title and output settings, matches, qualification reasons, selected values and available write-back details to trace how a result reached the editor. |
+| `check.log` | Technical events for that check so timing and errors can be linked to the book without including other checks. |
+
+The plugin does not attach ebook or cover files, the library database,
+other book records, the full session log or downloaded web pages. These
+are unnecessary for replaying metadata matching. A capture can be partial.
+Check the status in Diagnostics and the warnings in `case.json`. The ZIP
+records what happened in the editor, not whether you later saved those edits.
+
+#### Sending a book ZIP for analysis
+
+1. Close the award results, reopen **Diagnostics** and use **Open log folder**.
+   Review the ZIP contents and confirm the title in `case.json`. Never post
+   the ZIP in a public GitHub issue or forum.
+2. Click **Copy book ZIP** and paste into a private chat that accepts files.
+   Check that the ZIP appears as an attachment before sending. If paste
+   fails, drag the ZIP from the log folder or use **Save ZIP as…** and attach
+   that copy. Include what you expected and what happened.
+3. The clipboard references the local file. Paste before another capture
+   replaces it. A new capture replaces the previous ZIP when successfully
+   written. Closing calibre, canceling the edit or clearing the log leaves
+   the ZIP on disk. **Delete book ZIP** removes the plugin’s copy and cancels
+   pending capture. Delete exported copies separately.
+
+If you prefer to keep the metadata private, share a description or reproduce
+the issue on a test entry with sensitive details removed.
 
 For reproduction, use an isolated test library with matching custom columns.
 Create an empty book and apply the OPF metadata to that record. Compare
@@ -248,10 +290,12 @@ The plugin contacts award sites over HTTPS. Depending on the source, a request
 may include the author, title or series. Calibre Awards has no analytics,
 account or API key.
 
-Please [report bugs on GitHub](https://github.com/RealLactar/Calibre-Awards/issues).
-Include your calibre and plugin versions, the title and author you searched
-for, the award you expected, and any error message. If you use **Lookup title**,
-include the title the plugin actually searched.
+[GitHub issues](https://github.com/RealLactar/Calibre-Awards/issues) are
+public. Include the calibre and plugin versions, expected award and observed
+behavior. Use a public example where possible. Review and redact error
+messages. **Keep private book ZIPs out of public reports.** See
+[Diagnostics and privacy](#diagnostics-and-privacy) for optional local logs,
+what they contain, how to share privately and how to delete them.
 
 ## Sources and credits
 

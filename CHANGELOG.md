@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.0.7 — diagnostic build (unreleased)
+
+- Explain the purpose, contents, exclusions and retention of both local
+  diagnostics in preferences and the README. Both start off.
+- Copy a completed book ZIP to the clipboard as a file reference or save
+  a separate copy for private support. Neither action uploads the file.
+- The ZIP can include unsaved edits, comments and custom fields. Review
+  before sharing and keep it out of public reports.
+
 ## 1.0.6 — diagnostic build (unreleased)
 
 - Add one-book support ZIP capture, off by default, with saved and edited
