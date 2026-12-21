@@ -6,6 +6,7 @@ The worker receives plain strings. Only the GUI thread touches the editor.
 """
 
 from functools import wraps
+from calibre_plugins.calibre_awards.awards import book_case
 import time
 
 from calibre.ebooks.metadata import authors_to_string
@@ -85,8 +86,13 @@ class _AwardLookupThread(QThread):
                            if enabled_source_keys is None or source.key in enabled_source_keys}
         self.max_qualifying_rank = max_qualifying_rank
 
+    capture = None
+
     def run(self):
+        token = book_case.active.set(self.capture)
         try:
+            if self.capture:
+                self.capture.save()
             report = lookup_awards(
                 self._title,
                 self._author,
@@ -96,8 +102,14 @@ class _AwardLookupThread(QThread):
                 max_qualifying_rank=self.max_qualifying_rank,
             )
         except Exception as exc:
+            if self.capture:
+                self.capture.save(outcome='lookup failed', exception=type(exc).__name__)
             self.failed.emit(f'{type(exc).__name__}: {exc}')
             return
+        finally:
+            book_case.active.reset(token)
+        if self.capture:
+            self.capture.results(report)
         self.succeeded.emit(report)
 
     def _emit_progress(self, update):
@@ -302,6 +314,7 @@ class _LookupUiReceiver(QObject):
         self._lookup_series = lookup_series
         self._progress = progress_dialog
         self._canceled = False
+        self.capture = None
 
     def _still_current(self, dialog):
         # The editor can switch books before the delayed progress window opens.
@@ -320,6 +333,8 @@ class _LookupUiReceiver(QObject):
 
     def mark_canceled(self):
         self._canceled = True
+        if self.capture:
+            self.capture.data['waiting_canceled'] = True
 
     def _close_progress(self):
         progress = self._progress
@@ -357,6 +372,8 @@ class _LookupUiReceiver(QObject):
             )
             try:
                 if selection.exec() != QDialog.DialogCode.Accepted:
+                    if self.capture:
+                        self.capture.save(outcome='results closed without applying')
                     return
                 if not self._still_current(dialog):
                     return
@@ -373,6 +390,15 @@ class _LookupUiReceiver(QObject):
                 writeback_status = (
                     f'Write-back failed: {type(exc).__name__}: {exc}'
                 )
+            if self.capture:
+                try:
+                    _, widget = _writeback_destination_widget(dialog)
+                    self.capture.save(outcome='selection accepted in editor',
+                                      selected=[format_award_result(a.result, template) for a in selected],
+                                      writeback_status=writeback_status,
+                                      editor_awards_after=_existing_widget_values(widget) if widget else None)
+                except Exception:
+                    self.capture.save(outcome='write-back details unavailable')
             if writeback_status:
                 info_dialog(
                     dialog,
@@ -702,6 +728,24 @@ def _start_award_lookup(dialog, button):
         dialog,
         progress_dialog=progress,
     )
+    capture = book_case.take()
+    if capture:
+        thread.capture = receiver.capture = capture
+        capture.data['lookup'] = dict(title=lookup_title, author=lookup_author, series=lookup_series,
+                                      enabled_sources=enabled_keys, max_rank=thread.max_qualifying_rank)
+        try:
+            from calibre.constants import __version__
+            from calibre_plugins.calibre_awards import CalibreAwardsPlugin
+            from calibre.ebooks.metadata.opf2 import metadata_to_opf
+            import sys
+            capture.data['environment'] = dict(calibre=__version__, plugin=CalibreAwardsPlugin.version,
+                                               os=sys.platform, python=sys.version.split()[0])
+            capture.data['settings'] = {key: prefs[key] for key in (
+                'lookup_title_field', 'award_output_template', 'writeback_enabled',
+                'writeback_field', 'writeback_mode', 'max_qualifying_rank', 'disabled_source_keys')}
+            capture.capture(dialog, _widget_lookup_name, metadata_to_opf)
+        except Exception as exc:
+            capture.data['warnings'].append('Book metadata: ' + type(exc).__name__)
     cleanup = _thread_cleanup_receiver()
 
     thread.progress.connect(progress.handle_progress)

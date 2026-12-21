@@ -1,4 +1,5 @@
 """Local, opt-in diagnostics. Never serialize input, source records or exception text."""
+from . import book_case
 import json
 import os
 from pathlib import Path
@@ -71,7 +72,10 @@ def event(budget, name, **fields):
         if _path is None:
             return
         try:
-            _write(_path, dict(event=name, check=budget.trace, **fields))
+            row = dict(event=name, check=budget.trace, **fields)
+            _write(_path, row)
+            if budget.capture is not None:
+                budget.capture.events.append(row)
         except Exception:
             _path = None
             _error = True
@@ -79,6 +83,7 @@ def event(budget, name, **fields):
 
 def begin(budget, count):
     if enabled():
+        budget.capture = book_case.active.get()
         budget.trace = uuid4().hex[:12]
         event(budget, 'check_started', sources=count)
 

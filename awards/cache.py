@@ -64,9 +64,10 @@ _runtime_lock = threading.RLock()
 class _LookupRefreshBudget:
     """One optional stale-refresh claim, held for an entire lookup."""
 
-    __slots__ = ('_claimed', '_lock', 'trace')
+    __slots__ = ('_claimed', '_lock', 'trace', 'capture')
 
     def __init__(self) -> None:
+        self.capture = None
         self.trace = None
         self._claimed = False
         self._lock = threading.Lock()

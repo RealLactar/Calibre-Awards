@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.0.6 — diagnostic build (unreleased)
+
+- Add one-book support ZIP capture, off by default, with saved and edited
+  OPF metadata, lookup settings, results, selections and a scoped log.
+- Keep private metadata out of the general session log.
+
 ## 1.0.5 — diagnostic build (unreleased)
 
 - Add optional session debug logging with local folder and clear controls.

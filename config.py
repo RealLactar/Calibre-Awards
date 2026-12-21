@@ -2,7 +2,7 @@
 Refresh queues an update immediately, even if the user later cancels the form.
 """
 
-from calibre_plugins.calibre_awards.awards import support_log
+from calibre_plugins.calibre_awards.awards import book_case, support_log
 from queue import Empty, Queue
 from threading import Thread
 
@@ -435,10 +435,28 @@ class ConfigWidget(QWidget):
         )
         help_text.setWordWrap(True)
         controls.addWidget(help_text)
+        self.book_capture = QCheckBox('Include full metadata for the next Check Awards only')
+        self.book_capture.setChecked(book_case.armed())
+        self.book_capture.toggled.connect(
+            lambda checked: self.debug_checkbox.setChecked(True) if checked else None)
+        self.debug_checkbox.toggled.connect(
+            lambda checked: self.book_capture.setChecked(False) if not checked else None)
+        controls.addWidget(self.book_capture)
+        privacy = QLabel(
+            'Replaces calibre-awards-book.zip in the log folder. Contains saved and unsaved '
+            'metadata, including private comments, identifiers, custom columns, settings and '
+            'results. No ebook or cover files. Review before sharing. The ZIP remains until '
+            'deleted or replaced. Clear log does not remove it.'
+        )
+        privacy.setWordWrap(True)
+        controls.addWidget(privacy)
+        if book_case.status():
+            controls.addWidget(QLabel(book_case.status()))
         if support_log.failed():
             controls.addWidget(QLabel('Logging stopped because the log could not be written.'))
         actions = QHBoxLayout()
-        for caption, callback in [('Open log folder', self._open_logs), ('Clear log', self._clear_log)]:
+        for caption, callback in [('Open log folder', self._open_logs), ('Clear log', self._clear_log),
+                                  ('Delete book ZIP', self._delete_case)]:
             button = QPushButton(caption)
             button.clicked.connect(callback)
             actions.addWidget(button)
@@ -466,6 +484,14 @@ class ConfigWidget(QWidget):
         except OSError:
             pass
         error_dialog(self, 'Calibre Awards', 'Could not open the log folder.', show=True)
+
+    def _delete_case(self):
+        if question_dialog(self, 'Calibre Awards', 'Delete the book support ZIP and cancel any pending capture?'):
+            try:
+                book_case.clear(self._log_path().parent)
+                self.book_capture.setChecked(False)
+            except OSError:
+                error_dialog(self, 'Calibre Awards', 'Could not delete the book ZIP.', show=True)
 
     def _clear_log(self):
         if question_dialog(self, 'Calibre Awards', 'Delete the local Calibre Awards debug log now?'):
@@ -772,3 +798,5 @@ class ConfigWidget(QWidget):
                 error_dialog(self, 'Calibre Awards', 'Could not start debug logging.', show=True)
         elif not self.debug_checkbox.isChecked():
             support_log.configure()
+        book_case.arm(self._log_path().parent if support_log.enabled()
+                      and self.book_capture.isChecked() else None)

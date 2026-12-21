@@ -170,6 +170,34 @@ source names, durations, result counts, request and cache counts, refresh decisi
 retry delays and categorized errors. It excludes book metadata, web addresses,
 page contents, raw exception messages and library paths.
 
+### Reproducing a book-specific problem
+
+In Diagnostics select **Include full metadata for the next Check Awards only**
+and save preferences. Run Check Awards on the affected book. After closing
+the results, reopen Diagnostics and check the capture status. Use **Open log
+folder** and review `calibre-awards-book.zip` before sharing it privately.
+It replaces the previous bundle. **Delete book ZIP** removes it. Clearing
+the session log does not delete the book. No capture is armed on restart.
+
+The ZIP contains sensitive data including comments, custom fields, unique
+identifiers, and potentially URLs or paths in those fields. It excludes
+ebook and cover files. Do not post it on a public issue tracker.
+
+- `saved.opf` contains the database record before the check.
+- `editor.opf` overlays readable editable fields, including unsaved changes.
+  Hidden fields retain their saved values. Composite values depend on the library.
+- `case.json` records the input, column values, settings, source matches,
+  qualification decisions, warnings and any applied selection. Applying a
+  selection in the editor does not establish that the user saved the book.
+- `check.log` contains events for this check only.
+
+For reproduction, use an isolated test library with matching custom columns.
+Create an empty book and apply the OPF metadata to that record. Compare
+the editor fields and settings with case.json, including the original title
+lookup field, then repeat the lookup. Inspect the JSON if a field does not
+round-trip through OPF. Treat received metadata as untrusted. Never import
+a support bundle into your personal library.
+
 ### Archive status
 
 One optional refresh is available per check across all sources. A source marked
