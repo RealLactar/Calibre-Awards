@@ -253,8 +253,34 @@ a support bundle into your personal library.
 
 ### Archive status
 
-One optional refresh is available per check across all sources. A source marked
-`budget_deferred` kept its saved data because that slot was taken. An overdue
+**Check Awards** uses a usable saved archive immediately. When it encounters
+expired data, the GUI queues that source for a background update. Starting
+calibre alone does not download archives. A missing or unusable archive can
+still delay a first check if the source needs live data. Bundled fallbacks
+remain available where supported.
+
+One worker handles sources in arrival order. Each source gets one optional
+refresh per turn, which may require several web requests. Later checks can
+queue more expired entries at the back. Checking another book uses saved
+data while an update runs. It neither restarts the update nor revises an
+earlier result. Check again to see newly saved data. A manual Refresh takes
+priority over queued work and its next applicable check may wait for an
+active download. Disabling a source removes waiting work. Closing calibre
+discards the queue. In-flight requests may finish.
+
+For troubleshooting, **check.log** in a one-book ZIP records refresh decisions
+during that check. The ordered `refresh_attempts` and totals in `refresh_counts`
+distinguish queued, already queued, active, automatic, manual, retry and
+budget decisions. A mixed outcome preserves earlier decisions. To follow
+downloads beyond the check, enable session logging before checking the book.
+The session log records background starts, finishes, timings, source keys,
+request and write counts and error categories under separate random IDs.
+Background jobs never append to the book ZIP. The queue holds no book files
+or metadata snapshots. Locus temporarily retains the relevant page URL and,
+for author validation, the author name in memory. Neither goes in the
+technical log. The queue uses the same source sites as normal lookups.
+
+An overdue
 entry is due for refresh and may still be usable. For example, one old author
 page can leave an archive marked overdue after another page was refreshed.
 
@@ -276,7 +302,7 @@ The archive lines show local times. **Next due** is the earliest expiration,
 not a scheduled download. An enabled source can refresh during an eligible
 lookup. For archives saved in parts, **Last updated** is the newest entry.
 **Last update duration** measures elapsed time from the first web request
-through the final successful cache write in that lookup. Older archives show
+through the final successful cache write in that update. Older archives show
 “not recorded” until an update is measured. Attempts with no saved data
 are shown separately. Timings are stored locally without book or author names.
 Reopen preferences to see changes after another search.

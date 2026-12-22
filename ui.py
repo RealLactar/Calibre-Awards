@@ -35,8 +35,14 @@ class CalibreAwardsAction(InterfaceAction):
             )
 
             configure_from_config_dir(config_dir)
+            from calibre_plugins.calibre_awards.awards import background
+            background.configure(True)
         except Exception:
             pass
+
+    def shutting_down(self):
+        from calibre_plugins.calibre_awards.awards import background
+        background.configure(False)
 
     def show_supported_sources(self):
         dialog = SupportedSourcesDialog(self.gui)

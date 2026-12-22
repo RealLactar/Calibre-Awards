@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.0.11 — diagnostic build (unreleased)
+
+- Follow and validate Dublin list pages, retaining the saved archive on incomplete responses.
+- Use saved data while one background worker rotates through eligible stale sources.
+- Record ordered refresh decisions and counts per source. Session logs track background jobs separately.
+
 ## 1.0.10 — diagnostic build (unreleased)
 
 - Separate one-book capture from session logging. The ZIP includes its own

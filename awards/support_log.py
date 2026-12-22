@@ -7,6 +7,7 @@ These records persist locally across sessions up to 1 MiB. An armed book
 capture also receives its own check's events. Neither writer sends files.
 """
 from . import book_case
+from collections import Counter
 import json
 import os
 from pathlib import Path
@@ -117,6 +118,8 @@ def cache_result(op):
     if not getattr(budget, 'trace', None):
         return
     event(budget, 'cache', source=op['key'], refresh=op.get('decision', 'none'),
+          refresh_attempts=op.get('refresh_attempts', []),
+          refresh_counts=dict(Counter(op.get('refresh_attempts', ()))),
           requests=op.get('requests', 0), writes=op.get('writes', 0),
           failure=op.get('failure'), retry_seconds=op.get('retry_seconds', 0),
           entries_seen=len(op['payloads']), due_seen=op['due_seen'])

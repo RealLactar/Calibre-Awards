@@ -6,13 +6,13 @@ pages can store them under <source_key>/<entry_kind>/.
 
 Write each replacement to a temporary file before calling os.replace.
 A failed download or write should leave the previous copy available.
-One background search can refresh one expired archive automatically.
+The GUI queues expired archives and refreshes one source at a time.
 A refresh requested in preferences takes priority over that limit.
 """
 
 from __future__ import annotations
 
-from . import support_log
+from . import background, support_log
 
 import hashlib
 import json
@@ -54,6 +54,8 @@ _active_budget = ContextVar('award_lookup_budget', default=None)
 _operation = ContextVar('award_source_operation', default=None)
 _runtime_states = {}
 _active_operations = {}
+_background_operations = {}
+_changed = set()
 _source_gates = {}
 # Each failure postpones only the optional refresh of an existing archive.
 _retry_windows = {}
@@ -110,6 +112,8 @@ def configure_from_config_dir(config_dir: str | os.PathLike[str]) -> None:
 
 def _reset_runtime_state() -> None:
     """Clear the cache and refresh state between tests."""
+    background.configure(False)
+    _changed.clear()
     _retry_windows.clear()
     _memory_refresh_requests.clear()
     _memory_refresh_generations.clear()
@@ -129,6 +133,7 @@ def lookup_refresh_budget():
         yield budget
     finally:
         _active_budget.reset(token)
+        background.start()
 
 
 @contextmanager
@@ -140,7 +145,15 @@ def bind_lookup_budget(budget):
         _active_budget.reset(token)
 
 
-def try_claim_stale_refresh(source_key=None) -> bool:
+def _decision(operation, value):
+    # Preserve each claim in order, including deferred entries after a save.
+    with _runtime_lock:
+        operation.setdefault('refresh_attempts', []).append(value)
+        previous = operation.get('decision', value)
+        operation['decision'] = value if previous == value else 'mixed'
+
+
+def try_claim_stale_refresh(source_key=None, *, target=None) -> bool:
     """Reserve the search’s optional refresh for an expired but usable archive.
 
     Missing archives need a download anyway. Manual requests and standalone
@@ -155,18 +168,26 @@ def try_claim_stale_refresh(source_key=None) -> bool:
             # A newly queued manual refresh has its own generation.
             if not pending or _refresh_generation(source_key) == window[2]:
                 if operation is not None:
-                    operation['decision'] = 'retry_wait'
+                    _decision(operation, 'retry_wait')
                 return False
         if pending:
+            if operation is not None and operation.get('background'):
+                _decision(operation, 'superseded')
+                return False
             if operation is not None:
-                operation['decision'] = 'manual'
+                _decision(operation, 'manual')
             return True
     budget = _active_budget.get()
     if budget is None and operation is not None:
         budget = operation['budget']
+    if budget is not None and operation is not None and 'adapter' in operation:
+        decision = background.offer(operation['adapter'], target)
+        if decision:
+            _decision(operation, decision)
+            return False
     allowed = True if budget is None else budget.try_claim()
     if operation is not None:
-        operation['decision'] = 'automatic' if allowed else 'budget_deferred'
+        _decision(operation, 'automatic' if allowed else 'budget_deferred')
     if allowed and operation is not None:
         operation['attempted'] = True
     return allowed
@@ -912,7 +933,7 @@ def _operation_for(source_key):
         return operation
     # Workers fetching individual years share the source's active operation.
     with _runtime_lock:
-        return _active_operations.get(source_key)
+        return _background_operations.get(source_key) or _active_operations.get(source_key)
 
 
 def _publication_allowed(source_key):
@@ -975,6 +996,27 @@ def _observe_payload(payload):
     return payload
 
 
+def _finish_operation(operation):
+    key = operation["key"]
+    if 'request_start' in operation:
+        try:
+            _update_retry_window(operation)
+            from . import archive_status
+            archive_status.finish(operation)
+        except Exception:
+            # Diagnostic storage must never discard results or strand a lock.
+            pass
+    if getattr(operation['budget'], 'trace', None):
+        try:
+            operation['retry_seconds'] = int(retry_seconds(key))
+            operation['due_seen'] = sum(not cache_is_fresh(p)
+                                        for p in operation['payloads'].values())
+            support_log.cache_result(operation)
+        except Exception:
+            # Logging cannot interfere with releasing this source.
+            pass
+
+
 def source_runtime_guard(module, function):
     """Check for expired data on the worker to keep the preferences dialog responsive."""
     gate = _source_gates.setdefault(module.SOURCE_KEY, threading.RLock())
@@ -983,23 +1025,27 @@ def source_runtime_guard(module, function):
         active = _operation.get()
         if active is not None and active['key'] == key:
             return function(*args, **kwargs)
+        if source_refresh_pending(key):
+            background.manual_priority(key)
         generation = _refresh_generation(key)
         with _runtime_lock:
+            changed = key in _changed
+            _changed.discard(key)
             state = _runtime_states.get(key)
         pending = source_refresh_pending(key)
         stale = state is not None and any(not cache_is_fresh(p) for p in state['payloads'].values())
         eligible = stale and time.monotonic() >= state['retry_after']
-        if eligible and retry_seconds(key):
+        if eligible and (retry_seconds(key) or background.pending(key)):
             eligible = False
-        if pending or eligible or (state is not None and state['generation'] != generation):
+        if changed or pending or eligible or (state is not None and state['generation'] != generation):
             module._reset_runtime_state()
             if key == 'pulitzer' and pending:
                 module.mark_official_refresh_requested()
-        operation = {'key': key, 'generation': generation, 'payloads': {}, 'attempted': False, 'budget': _active_budget.get()}
+        operation = {'key': key, 'generation': generation, 'payloads': {}, 'attempted': False, 'budget': _active_budget.get(), 'adapter': module}
         if pending:
             operation['decision'] = 'manual'
         elif stale and not eligible:
-            operation['decision'] = 'retry_wait'
+            operation['decision'] = 'in_progress' if background.pending(key) else 'retry_wait'
         token = _operation.set(operation)
         with _runtime_lock:
             _active_operations[key] = operation
@@ -1009,23 +1055,7 @@ def source_runtime_guard(module, function):
             note_failure(key, error)
             raise
         finally:
-            if 'request_start' in operation:
-                try:
-                    _update_retry_window(operation)
-                    from . import archive_status
-                    archive_status.finish(operation)
-                except Exception:
-                    # Diagnostic storage must never discard results or strand a lock.
-                    pass
-            if getattr(operation['budget'], 'trace', None):
-                try:
-                    operation['retry_seconds'] = int(retry_seconds(key))
-                    operation['due_seen'] = sum(not cache_is_fresh(p)
-                                                for p in operation['payloads'].values())
-                    support_log.cache_result(operation)
-                except Exception:
-                    # Logging cannot interfere with releasing this source.
-                    pass
+            _finish_operation(operation)
             _operation.reset(token)
             with _runtime_lock:
                 _active_operations.pop(key, None)
@@ -1037,7 +1067,7 @@ def source_runtime_guard(module, function):
                 remains_stale = any(not cache_is_fresh(p) for p in operation['payloads'].values())
                 retry_after = time.monotonic() + 60 if remains_stale and operation['attempted'] else 0
                 with _runtime_lock:
-                    _runtime_states[key] = dict(operation, generation=_refresh_generation(key), retry_after=retry_after)
+                    _runtime_states[key] = dict(payloads=operation['payloads'], generation=_refresh_generation(key), retry_after=retry_after)
     @wraps(function)
     def guarded(*args, **kwargs):
         active = _operation.get()

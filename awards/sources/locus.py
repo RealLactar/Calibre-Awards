@@ -337,13 +337,13 @@ def _begin_lookup_refresh_gate() -> None:
     _lookup_refresh_state.optional_claimed = False
 
 
-def _try_claim_optional_refresh() -> bool:
+def _try_claim_optional_refresh(target=None) -> bool:
     """Reserve the optional Locus refresh for this search."""
     if cache.source_refresh_pending(SOURCE_KEY):
         return True
     if getattr(_lookup_refresh_state, 'optional_claimed', False):
         return False
-    if not cache.try_claim_stale_refresh(SOURCE_KEY):
+    if not cache.try_claim_stale_refresh(SOURCE_KEY, target=target):
         return False
     _lookup_refresh_state.optional_claimed = True
     return True
@@ -927,7 +927,7 @@ def _try_optional_author_refresh(
     author: str,
 ) -> _AuthorPage | None:
     """Refresh one canonical author URL. On failure return None (use stale)."""
-    if not _try_claim_optional_refresh():
+    if not _try_claim_optional_refresh(('author', canonical_url, author)):
         return None
     try:
         live = _load_live_author_page(opener, canonical_url)
@@ -1638,7 +1638,7 @@ def _get_annual_records(
             cache.cache_is_fresh(payload)
             or year is None
             or (not _annual_year_is_current(year) and not cache.payload_refresh_requested(payload))
-            or not _try_claim_optional_refresh()
+            or not _try_claim_optional_refresh(('annual', canonical_url, None))
         )
         if not use_stale_immediately:
             try:

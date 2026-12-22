@@ -26,6 +26,74 @@ def fetch_fixture(url):
 
 
 class DublinTests(unittest.TestCase):
+    def test_paged_list_and_truncation(self):
+        from urllib.parse import parse_qs, urlparse
+        preview = (FIXTURES / '2026-preview.html').read_text(encoding='utf-8')
+        longlist = (FIXTURES / '2026-longlist-all.html').read_text(encoding='utf-8')
+        rows = (FIXTURES / '2026-nominated-all.html').read_text(encoding='utf-8')
+        split = rows.index('<article', len(rows) // 2)
+        first = rows[:split] + ('<div class="pagination-mod"><span class="page-numbers current">1</span>'
+                                '<a href="#" class="page-numbers">2</a><a href="#" class="next page-numbers">&gt;</a></div>')
+        last = rows[split:] + ('<div class="pagination-mod"><a href="#" class="page-numbers">1</a>'
+                               '<span class="page-numbers current">2</span></div>')
+
+        def fetch(url):
+            params = parse_qs(urlparse(url).query)
+            if params['book_cats_ids'] == ['654,125']:
+                return longlist
+            return {'1': first, '2': second}[params['current_page'][0]]
+
+        second = last
+        self.assertEqual(len(d._parse_year(preview, 2026, fetch_list=fetch)), 69)
+        for second in (first, '', rows[split:], last.replace('>2<', '>3<')):
+            with self.assertRaises(d.DublinSourceError):
+                d._parse_year(preview, 2026, fetch_list=fetch)
+
+    def test_background_refresh_keeps_foreground_free(self):
+        from threading import Event
+        from awards import background, support_log
+        self.save(stale=True)
+        entered, release = Event(), Event()
+        path = Path(self.directory.name) / 'session.log'
+        support_log.configure(path)
+        self.addCleanup(support_log.configure)
+        background.configure(True)
+        original = background._load
+
+        def blocked(adapter, target):
+            self.assertIsNot(adapter, d)
+            def fetch(url):
+                cache.note_request('dublin')
+                entered.set()
+                if not release.wait(5):
+                    raise TimeoutError()
+                return fetch_fixture(url)
+            adapter._fetch_html = fetch
+            original(adapter, target)
+
+        with patch.object(background, '_load', side_effect=blocked) as loader:
+            try:
+                with cache.lookup_refresh_budget():
+                    self.assertTrue(d.lookup('Gliff', 'Ali Smith'))
+                self.assertTrue(entered.wait(3))
+                with cache.lookup_refresh_budget():
+                    self.assertTrue(d.lookup('Gliff', 'Ali Smith'))
+                self.assertFalse(release.is_set())
+            finally:
+                release.set()
+                worker = background._worker
+                if worker:
+                    worker.join(6)
+            self.assertEqual(loader.call_count, 1)
+        self.assertTrue(cache.cache_is_fresh(d._load_disk()[1]))
+        with cache.lookup_refresh_budget():
+            self.assertTrue(d.lookup('Gliff', 'Ali Smith'))
+        self.assertFalse(background.pending('dublin'))
+        events = [json.loads(line) for line in path.read_text().splitlines()]
+        row, = [e for e in events if e['event'] == 'cache']
+        self.assertEqual(row['writes'], 1)
+        self.assertEqual(row['requests'], 32)
+
     def test_previous_contiguous_only_rule_reproduces_missing_gliff(self):
         # Relax only the reviewed floor to reproduce the old acceptance rule.
         import xml.etree.ElementTree as ET

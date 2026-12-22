@@ -889,6 +889,8 @@ class ConfigWidget(QWidget):
             if not self.source_checkboxes[info.key].isChecked()
         ]
 
+        from calibre_plugins.calibre_awards.awards import background
+        background.configure(True, prefs['disabled_source_keys'])
         if self.debug_checkbox.isChecked() and not support_log.enabled():
             from calibre.constants import __version__
             from calibre_plugins.calibre_awards import CalibreAwardsPlugin

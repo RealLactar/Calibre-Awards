@@ -211,10 +211,10 @@ def describe(key, bundled=False):
     if latest and due < latest:
         parts[1] = 'Newest entry ' + _stamp(latest)
         parts[2] = 'Oldest expiry ' + _stamp(due)
-    if cache.source_refresh_pending(key):
+    if cache.source_refresh_pending(key) or cache.background.pending(key):
         parts.insert(0, 'Refresh queued')
     with cache._runtime_lock:
-        active = cache._active_operations.get(key, {})
+        active = cache._background_operations.get(key) or cache._active_operations.get(key, {})
         if 'request_start' in active:
             parts.insert(0, 'Updating')
     timing = _read(_timing_path(directory, key))

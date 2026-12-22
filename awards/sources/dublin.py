@@ -178,7 +178,7 @@ def _cards(root):
             and not n.has('fxb-mod-list-footer-button-wrap')]
 
 
-def _list_request_url(grid):
+def _list_request_url(grid, page=1):
     # Public GET parameters used by the site's own fz0_loadTheLibraryMod.
     cats = grid.attrs.get('data-book-cats-ids', '')
     if grid.attrs.get('data-list-type') != 'by_book_category' or not re.fullmatch(r'\d+,\d+', cats):
@@ -188,7 +188,7 @@ def _list_request_url(grid):
               'libraries_ids', 'book_cats_ids', 'library_cats_ids', 'search_by_text')
     params = {k: grid.attrs.get('data-' + k.replace('_', '-'), '') for k in fields}
     params.update(action='fz0_ajax_load_books_list_item_block', load_mode='ajax-load',
-                  current_page='1', display_limit='-1', footer_type='none',
+                  current_page=str(page), display_limit='-1', footer_type='none',
                   prize_year_ids=grid.attrs.get('data-prize-years-ids', ''))
     return 'https://dublinliteraryaward.ie/wp-admin/admin-ajax.php?' + urlencode(params)
 
@@ -225,11 +225,31 @@ def _parse_year(html, year, source_url=None, fetch_list=None):
         if grid.attrs['data-display-limit'] != '-1':
             if fetch_list is None:
                 raise DublinSourceError(f'Dublin {year} {heading} may be truncated')
-            full = _tree(fetch_list(_list_request_url(grid)))
-            if any(n.has('pagination-mod') and any(a.tag == 'a' and a.attrs.get('href')
-                                                      for a in n.walk()) for n in full.walk()):
-                raise DublinSourceError(f'Dublin {year} full list is still paginated')
-            group = [_record(n, year, status, actual_url) for n in _cards(full)]
+            # The service caps "all" requests at 50. Rebuild each request
+            # from the original filters, never follow HTML-provided URLs.
+            group = []
+            last = None
+            for page in range(1, 41):
+                full = _tree(fetch_list(_list_request_url(grid, page)))
+                rows = [_record(n, year, status, actual_url) for n in _cards(full)]
+                group.extend(rows)
+                controls = [n for n in full.walk() if n.has('pagination-mod')
+                            and any(a.tag == 'a' and a.attrs.get('href') for a in n.walk())]
+                if not controls and page == 1:
+                    break
+                if not controls or not rows:
+                    raise DublinSourceError(f'Incomplete Dublin {year} page {page}')
+                for control in controls:
+                    links = [n for n in control.walk() if n.has('page-numbers')]
+                    current = _one((n for n in links if n.has('current')), 'current page')
+                    end = max((int(n.text()) for n in links if n.text().isdigit()), default=0)
+                    if last is None:
+                        last = end
+                    if (current.text() != str(page) or not page <= end == last <= 40
+                            or end < 2 or any(n.has('next') for n in links) != (page < end)):
+                        raise DublinSourceError(f'Invalid Dublin {year} pagination on page {page}')
+                if page == last:
+                    break
         identities = {(_key(r.work_title), _key(r.work_author)) for r in group}
         explicitly_empty = (not preview and not group
                             and any(n.has('not-found') for n in grid.walk())
