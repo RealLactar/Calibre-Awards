@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.0.10 — diagnostic build (unreleased)
+
+- Separate one-book capture from session logging. The ZIP includes its own
+  technical log even when session logging is off or a session write fails.
+  Both options remain off by default.
+
 ## 1.0.9 — diagnostic build (unreleased)
 
 - Default to compact award sources with colored indicators and status tooltips.

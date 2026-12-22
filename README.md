@@ -199,9 +199,13 @@ create a new one.
 
 #### Missing or incorrect matches and write-back issues
 
-**Include full metadata for the next Check Awards only** also turns on
-session logging. Check the affected book next. The capture applies to one
-check, even if you cancel or the lookup fails. Session logging continues.
+Select **Capture the next book only (full metadata and diagnostics)** and
+save. Check the affected book next. Even if you cancel or the lookup fails,
+this uses the one capture. Its technical events go inside the ZIP. With this
+option alone, the separate session log is neither created nor updated.
+Select both options only if you also want session logging to continue
+after that book. Each checkbox works independently.
+
 To disarm an unused capture, uncheck the option and save.
 
 **Treat `calibre-awards-book.zip` as private.** It can include sensitive

@@ -127,3 +127,47 @@ class CaseTests(unittest.TestCase):
         self.assertIsNone(book_case.shareable(self.folder))
         book_case.clear(self.folder)
         self.assertIsNone(book_case.shareable(self.folder))
+
+    def test_one_book_only_includes_events_and_preserves_session_file(self):
+        for existing in (False, True):
+            if existing:
+                self.log.write_text('previous session')
+            book_case.arm(self.folder)
+            case = book_case.take()
+            case.capture(self.dialog, lambda w: w.key, serialize)
+            token = book_case.active.set(case)
+            try:
+                source = NS(key='sample', display_name='Sample', lookup=lambda *a, **kw: [])
+                report = engine._lookup_awards_from_sources('Test', 'Test', [source])
+            finally:
+                book_case.active.reset(token)
+            case.results(report)
+            with ZipFile(case.path) as z:
+                self.assertEqual(set(z.namelist()), {'case.json', 'check.log', 'editor.opf', 'saved.opf'})
+                events = [json.loads(line) for line in z.read('check.log').splitlines()]
+                self.assertEqual([r['event'] for r in events],
+                                 ['check_started', 'source_started', 'source_finished', 'check_finished'])
+                self.assertTrue(all('utc' in r for r in events))
+            before = case.path.read_bytes()
+            self.assertIsNone(book_case.take())
+            engine._lookup_awards_from_sources('Other', 'Other', [source])
+            self.assertEqual(before, case.path.read_bytes())
+            self.assertFalse(support_log.enabled())
+            self.assertEqual(self.log.exists(), existing)
+            if existing:
+                self.assertEqual(self.log.read_text(), 'previous session')
+
+    def test_session_failure_does_not_interrupt_capture(self):
+        from unittest.mock import patch
+        support_log.configure(self.log)
+        book_case.arm(self.folder)
+        case = book_case.take()
+        token = book_case.active.set(case)
+        try:
+            with patch.object(support_log, '_write', side_effect=OSError('session log locked')):
+                report = engine._lookup_awards_from_sources('Test', 'Test', [])
+        finally:
+            book_case.active.reset(token)
+        case.results(report)
+        self.assertTrue(support_log.failed())
+        self.assertEqual([r['event'] for r in case.events], ['check_started', 'check_finished'])

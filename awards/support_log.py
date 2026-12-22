@@ -36,7 +36,7 @@ def failed():
 def _write(path, row):
     if path.parent.is_symlink() or path.is_symlink():
         raise OSError('Unsafe log location')
-    row['utc'] = datetime.now(timezone.utc).isoformat(timespec='milliseconds')
+    row.setdefault('utc', datetime.now(timezone.utc).isoformat(timespec='milliseconds'))
     data = (json.dumps(row, separators=(',', ':')) + '\n').encode('ascii')
     if len(data) > _LIMIT:
         raise OSError('Oversized event')
@@ -88,24 +88,26 @@ def clear_all(log_path):
 
 def event(budget, name, **fields):
     global _path, _error
-    if _path is None or not getattr(budget, 'trace', None):
+    if not getattr(budget, 'trace', None):
         return
     with _lock:
-        if _path is None:
-            return
-        try:
-            row = dict(event=name, check=budget.trace, **fields)
-            _write(_path, row)
-            if budget.capture is not None:
-                budget.capture.events.append(row)
-        except Exception:
-            _path = None
-            _error = True
+        row = dict(event=name, check=budget.trace, **fields)
+        # The private ZIP owns its events independently of the session file.
+        # A missing or unwritable session log must never truncate a capture.
+        if budget.capture is not None:
+            row['utc'] = datetime.now(timezone.utc).isoformat(timespec='milliseconds')
+            budget.capture.events.append(row)
+        if _path is not None:
+            try:
+                _write(_path, row)
+            except Exception:
+                _path = None
+                _error = True
 
 
 def begin(budget, count):
-    if enabled():
-        budget.capture = book_case.active.get()
+    budget.capture = book_case.active.get()
+    if enabled() or budget.capture is not None:
         budget.trace = uuid4().hex[:12]
         event(budget, 'check_started', sources=count)
 

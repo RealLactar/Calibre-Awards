@@ -458,15 +458,11 @@ class ConfigWidget(QWidget):
         )
         help_text.setWordWrap(True)
         controls.addWidget(help_text)
-        self.book_capture = QCheckBox('Include full metadata for the next Check Awards only')
+        self.book_capture = QCheckBox('Capture the next book only (full metadata and diagnostics)')
         self.book_capture.setChecked(book_case.armed())
-        self.book_capture.toggled.connect(
-            lambda checked: self.debug_checkbox.setChecked(True) if checked else None)
-        self.debug_checkbox.toggled.connect(
-            lambda checked: self.book_capture.setChecked(False) if not checked else None)
         controls.addWidget(self.book_capture)
         privacy = QLabel(
-            'For matching or write-back problems, this also enables session logging. Save settings '
+            'This saves one check in calibre-awards-book.zip. Session logging is independent. Save settings '
             'and check the affected book next. The unencrypted ZIP includes saved and unsaved metadata '
             '(even if you cancel), comments, identifiers, custom columns, lookup settings, matches, '
             'source links, selections and that check’s log. No ebook or cover files. '
@@ -904,5 +900,4 @@ class ConfigWidget(QWidget):
                 error_dialog(self, 'Calibre Awards', 'Could not start debug logging.', show=True)
         elif not self.debug_checkbox.isChecked():
             support_log.configure()
-        book_case.arm(self._log_path().parent if support_log.enabled()
-                      and self.book_capture.isChecked() else None)
+        book_case.arm(self._log_path().parent if self.book_capture.isChecked() else None)
