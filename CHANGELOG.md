@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.0.12 — diagnostic build (unreleased)
+
+- Request visible pagination for newer Dublin lists that otherwise stop at 50 entries.
+- Restore the missing Craig Silvey credit on the verified 2011 Dublin entry for *Jasper Jones*.
+- Identify malformed Dublin cards by year, list, page, position and field without logging book data.
+
 ## 1.0.11 — diagnostic build (unreleased)
 
 - Follow and validate Dublin list pages, retaining the saved archive on incomplete responses.

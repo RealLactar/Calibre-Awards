@@ -251,6 +251,15 @@ lookup field, then repeat the lookup. Inspect the JSON if a field does not
 round-trip through OPF. Treat received metadata as untrusted. Never import
 a support bundle into your personal library.
 
+For Dublin lists, the plugin requests page controls even when the website hides them.
+Dublin identity errors report the award year, list, page, card number and
+problem field. Page 0 means the year page, and card numbers start at 1.
+These details locate a malformed source entry without logging names, titles
+or links. The 2011 archive has a blank author label for *Jasper Jones*.
+Calibre Awards restores Craig Silvey from the earlier archive only when the
+year, title and both official links match. Other missing identities stop the
+update and preserve the previous archive.
+
 ### Archive status
 
 **Check Awards** uses a usable saved archive immediately. When it encounters

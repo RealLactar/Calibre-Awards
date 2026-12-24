@@ -26,6 +26,30 @@ def fetch_fixture(url):
 
 
 class DublinTests(unittest.TestCase):
+    def test_reviewed_blank_silvey_labels_keep_shortlist_priority(self):
+        blank = PAGES[2011].replace('>Craig Silvey</a>', '></a>')
+        self.assertEqual(self.assert_records_2011(blank), self.assert_records_2011(PAGES[2011]))
+
+    def assert_records_2011(self, html):
+        rows = d._parse_year(html, 2011, YEARS[2011])
+        self.assertEqual(len(rows), 162)
+        silvey, = [r for r in rows if r.work_title == 'Jasper Jones']
+        self.assertEqual((silvey.work_author, silvey.status), ('Craig Silvey', 'Shortlisted'))
+        return rows
+
+    def test_unknown_blank_author_cannot_use_reviewed_exception(self):
+        from awards.archive_status import failure_reason
+        blank = PAGES[2011].replace('>Craig Silvey</a>', '></a>')
+        for old, new in [('Jasper Jones', 'Private Title'), ('/silvey/', '/else/'),
+                         ('/craig-silvey/', '/someone-else/'), ('dublinliteraryaward.ie/the-library/authors/craig-silvey/',
+                                                             'example.org/the-library/authors/craig-silvey/')]:
+            with self.subTest(old=old), self.assertRaises(d.DublinSourceError) as error:
+                d._parse_year(blank.replace(old, new), 2011)
+            reason = failure_reason(error.exception)
+            self.assertRegex(reason, r'^Parsing failed - Dublin 2011 Shortlisted page 0 card [0-9]+: author (text|link)$')
+        self.assertNotIn('Secret', failure_reason(d.DublinSourceError(
+            'Dublin 2011 Shortlisted page 0 card 1: author text Secret')))
+
     def test_paged_list_and_truncation(self):
         from urllib.parse import parse_qs, urlparse
         preview = (FIXTURES / '2026-preview.html').read_text(encoding='utf-8')
@@ -205,6 +229,7 @@ class DublinTests(unittest.TestCase):
             params = parse_qs(urlparse(url).query)
             requested.append(params)
             self.assertEqual(params['display_limit'], ['-1'])
+            self.assertEqual(params['style_preset'], ['paging'])
             self.assertEqual(params['action'], ['fz0_ajax_load_books_list_item_block'])
             heading = 'longlist' if params['book_cats_ids'] == ['654,125'] else 'nominated'
             return ((FIXTURES / f'2026-{heading}-all.html').read_text(encoding='utf-8')

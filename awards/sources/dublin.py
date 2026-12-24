@@ -149,19 +149,43 @@ def _one(nodes, description):
     return nodes[0]
 
 
-def _record(card, year, status, source_url, single=False):
+def _record(card, year, status, source_url, single=False, *, page=0, position=1):
+    # Only controlled fields reach diagnostics. Page zero means the year page.
+    def invalid(field):
+        raise DublinSourceError(f'Dublin {year} {status} page {page} card {position}: {field}')
+
     prefix = 'books-single-cover-item' if single else 'books-list-item'
-    title = _one((n for n in card.walk() if n.has(prefix + '-title-link')), 'title')
+    titles = [n for n in card.walk() if n.has(prefix + '-title-link')]
+    if len(titles) != 1 or not titles[0].text():
+        invalid('title text')
+    title = titles[0]
+    book_url = urljoin(_year_url(year), title.attrs.get('href', ''))
+    if not _official_url(book_url, '/the-library/books/'):
+        invalid('book link')
     authors = [n for n in card.walk() if n.has(prefix + '-author-link')]
-    if (not title.text() or not authors or any(not n.text() for n in authors)
-            or not _official_url(urljoin(_year_url(year), title.attrs.get('href', '')), '/the-library/books/')
-            or any(not _author_url(urljoin(_year_url(year), n.attrs.get('href', ''))) for n in authors)):
-        raise DublinSourceError(f'Missing Dublin {year} work identity')
+    if not authors:
+        invalid('missing author')
+    names = []
+    for author in authors:
+        url = urljoin(_year_url(year), author.attrs.get('href', ''))
+        if not _author_url(url):
+            invalid('author link')
+        name = author.text()
+        # The 2011 archive lost this label on both the preview and full list.
+        # Earlier official cards in tests/fixtures/dublin/2011.html retain it.
+        # Never derive a name from a slug or substitute a different contributor.
+        if (not name and len(authors) == 1 and year == 2011 and title.text() == 'Jasper Jones'
+                and book_url == 'https://dublinliteraryaward.ie/the-library/books/silvey/'
+                and url == 'https://dublinliteraryaward.ie/the-library/authors/craig-silvey/'):
+            name = 'Craig Silvey'
+        if not name:
+            invalid('author text')
+        names.append(name)
     if not single:
         reported = _one((n for n in card.walk() if n.has('books-list-item-year')), 'award year')
         if reported.text() != str(year):
             raise DublinSourceError(f'Wrong year on Dublin {year} card')
-    return AwardResult(work_title=title.text(), work_author=' & '.join(n.text() for n in authors),
+    return AwardResult(work_title=title.text(), work_author=' & '.join(names),
                        award_name=AWARD_NAME, award_year=year, category=None, status=status,
                        rank=None, source_name=SOURCE_NAME, source_url=source_url)
 
@@ -187,6 +211,8 @@ def _list_request_url(grid, page=1):
               'list_pattern', 'books_ids', 'authors_ids', 'translators_ids',
               'libraries_ids', 'book_cats_ids', 'library_cats_ids', 'search_by_text')
     params = {k: grid.attrs.get('data-' + k.replace('_', '-'), '') for k in fields}
+    # Recent grids hide navigation even when the server caps the list.
+    params['style_preset'] = 'paging'
     params.update(action='fz0_ajax_load_books_list_item_block', load_mode='ajax-load',
                   current_page=str(page), display_limit='-1', footer_type='none',
                   prize_year_ids=grid.attrs.get('data-prize-years-ids', ''))
@@ -219,7 +245,8 @@ def _parse_year(html, year, source_url=None, fetch_list=None):
             raise DublinSourceError(f'Ambiguous Dublin {year} {heading} section')
         grid = _one((n for n in block.walk() if 'data-display-limit' in n.attrs), 'list grid')
         status = statuses[heading]
-        preview = [_record(n, year, status, actual_url) for n in _cards(grid)]
+        preview = [_record(n, year, status, actual_url, position=i)
+                   for i, n in enumerate(_cards(grid), 1)]
         group = preview
         full = grid
         if grid.attrs['data-display-limit'] != '-1':
@@ -231,7 +258,8 @@ def _parse_year(html, year, source_url=None, fetch_list=None):
             last = None
             for page in range(1, 41):
                 full = _tree(fetch_list(_list_request_url(grid, page)))
-                rows = [_record(n, year, status, actual_url) for n in _cards(full)]
+                rows = [_record(n, year, status, actual_url, page=page, position=i)
+                        for i, n in enumerate(_cards(full), 1)]
                 group.extend(rows)
                 controls = [n for n in full.walk() if n.has('pagination-mod')
                             and any(a.tag == 'a' and a.attrs.get('href') for a in n.walk())]

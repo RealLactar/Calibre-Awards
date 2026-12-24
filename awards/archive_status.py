@@ -62,7 +62,14 @@ def failure_reason(error):
     for exc in causes:
         if isinstance(exc, urllib.error.URLError):
             return 'Network connection failed'
-    message = str(causes[0]).lower()
+    # Allow only archive coordinates and fixed failure categories. Never
+    # include scraped titles, contributor names, URLs or free-form errors.
+    detail = str(causes[0])
+    if re.fullmatch(r'Dublin [0-9]{4} (Winner|Shortlisted|Longlisted|Nominated) '
+                    r'page [0-9]{1,2} card [0-9]{1,4}: '
+                    r'(title text|book link|missing author|author link|author text)', detail):
+        return 'Parsing failed - ' + detail
+    message = detail.lower()
     http = re.search(r'http(?: status)? +([45][0-9]{2})', message)
     if http:
         return 'HTTP ' + http[1]
