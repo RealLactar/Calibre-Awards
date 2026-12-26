@@ -1,0 +1,26 @@
+name: Test Calibre Awards 1.1.0
+on:
+  push:
+    branches: [verify/v1.1.0-2]
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 975c130fe762aaebf23b05d0c41c8ba98b795b45
+          persist-credentials: false
+      - name: Verify installer and run tests
+        run: |
+          echo '5687f4442022449b913cd4ebd35de82e484f54494ec57d4691b2b254f545c487  dist/Calibre-Awards-1.1.0.zip' | sha256sum -c
+          python3 - <<'PY'
+          import pathlib,zipfile
+          with zipfile.ZipFile("dist/Calibre-Awards-1.1.0.zip") as z:
+              assert len(z.namelist()) == 80
+              for p in z.namelist():
+                  assert z.read(p) == pathlib.Path(p).read_bytes(), p
+          PY
+          python3 -m unittest discover -s tests
