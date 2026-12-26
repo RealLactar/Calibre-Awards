@@ -230,6 +230,7 @@ class ActualBulkHandlerTests(unittest.TestCase):
         cls, self.globals = actual_config_methods()
         self.panel = cls()
         p = self.panel
+        p._show_archive_line = lambda key: p.source_checkboxes[key]
         p.source_checkboxes = {key: TextDouble(name) for key, name in cache_control.cache_refresh_source_rows()}
         p.source_refresh_buttons = {key: TextDouble() for key in p.source_checkboxes}
         p.refresh_all_button, p.cache_status = TextDouble('Refresh all'), TextDouble('')

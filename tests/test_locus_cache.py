@@ -439,9 +439,9 @@ class LocusAnnualCacheTests(unittest.TestCase):
         claims = {'n': 0}
         real_claim = cache.try_claim_stale_refresh
 
-        def wrapped_claim(source_key=None):
+        def wrapped_claim(source_key=None, **kwargs):
             claims['n'] += 1
-            return real_claim()
+            return real_claim(source_key, **kwargs)
 
         tracker = _HttpTracker(_FX.PAGES)
         with cache.lookup_refresh_budget():
@@ -873,9 +873,9 @@ class LocusAnnualCacheTests(unittest.TestCase):
         claims = {'n': 0}
         real_claim = cache.try_claim_stale_refresh
 
-        def wrapped_claim(source_key=None):
+        def wrapped_claim(source_key=None, **kwargs):
             claims['n'] += 1
-            return real_claim()
+            return real_claim(source_key, **kwargs)
 
         with cache.lookup_refresh_budget():
             with patch.object(

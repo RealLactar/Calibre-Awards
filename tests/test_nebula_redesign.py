@@ -25,6 +25,12 @@ class WorksTests(unittest.TestCase):
     def setUp(self):
         cache._reset_runtime_state()
         nebula._clear_caches_for_tests()
+        # These captures are Works HTML. Route only the yearly acquisition
+        # through its parser, keeping live aggregation and validation intact.
+        yearly = patch.object(nebula, '_fetch_finalists_year',
+                              side_effect=lambda year: nebula._fetch_works_year(year))
+        yearly.start()
+        self.addCleanup(yearly.stop)
 
     def tearDown(self):
         cache._reset_runtime_state()

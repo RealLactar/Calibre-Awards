@@ -271,8 +271,9 @@ class AwardSourcesLayoutTests(unittest.TestCase):
 
     def test_config_widget_row_path_creates_all_sources_including_prix_goncourt(self):
         block = _award_sources_init_block()
+        self.assertIn('rows = cache_refresh_source_rows()', block)
         self.assertIn(
-            'for source_key, display_name in cache_refresh_source_rows():',
+            'for source_key, display_name in rows:',
             block,
         )
         self.assertIn('sources_layout.addWidget(row)', block)
@@ -440,15 +441,16 @@ class AwardSourcesUnavailableRowTests(unittest.TestCase):
 
     def test_config_builds_unavailable_rows_from_generic_collection(self):
         block = _award_sources_init_block()
+        self.assertIn('rows = cache_refresh_source_rows()', block)
         loop = _unavailable_sources_loop_block()
         self.assertIn(
-            'for source_key, display_name in cache_refresh_source_rows():',
+            'for source_key, display_name in rows:',
             block,
         )
         self.assertIn('for info in unavailable_award_sources():', block)
         self.assertLess(
             block.index(
-                'for source_key, display_name in cache_refresh_source_rows():'
+                'for source_key, display_name in rows:'
             ),
             block.index('for info in unavailable_award_sources():'),
         )
