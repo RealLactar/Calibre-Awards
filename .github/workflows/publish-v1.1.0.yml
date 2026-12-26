@@ -1,0 +1,45 @@
+name: Publish Calibre Awards 1.1.0
+on:
+  push:
+    branches: [publish/v1.1.0]
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    if: github.repository == 'RealLactar/Calibre-Awards' && github.ref == 'refs/heads/publish/v1.1.0'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Verify the installer from the release commit
+        shell: bash
+        run: |
+          curl --fail --silent --show-error --location --retry 2 \
+            'https://raw.githubusercontent.com/RealLactar/Calibre-Awards/975c130fe762aaebf23b05d0c41c8ba98b795b45/dist/Calibre-Awards-1.1.0.zip' \
+            --output Calibre-Awards-1.1.0.zip
+          echo '5687f4442022449b913cd4ebd35de82e484f54494ec57d4691b2b254f545c487  Calibre-Awards-1.1.0.zip' | sha256sum --check
+          unzip -tq Calibre-Awards-1.1.0.zip
+      - name: Publish v1.1.0 with its installer
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          refs=$(gh api repos/RealLactar/Calibre-Awards/git/matching-refs/tags/v1.1.0 --jq '[.[] | select(.ref == "refs/tags/v1.1.0")] | length')
+          test "$refs" = 0
+          gh release create v1.1.0 Calibre-Awards-1.1.0.zip \
+            --repo RealLactar/Calibre-Awards \
+            --target 975c130fe762aaebf23b05d0c41c8ba98b795b45 \
+            --title 'Calibre Awards 1.1.0' --latest --notes-file - <<'NOTES'
+          **Check Awards can now use saved award lists while overdue sources update in the background.** You can move on to the next book without waiting for those downloads. The next check uses the new data once it’s saved. First downloads and manual refreshes can still take longer.
+          
+          - Hover over the colored dots in preferences for archive status. Choose **Show advanced source information** for dates, timings and retry details.
+          - Updated the Dublin, Nebula and Miles Franklin sources. Nobel results now label translators and editors and leave their personal honors unchecked.
+          - Optional diagnostics let you log a session or capture a single book. Both start off. Nothing is uploaded automatically. A one-book ZIP can contain private metadata and unsaved edits, so please review it before sharing privately.
+          
+          **Upgrading from 1.0.0**
+          
+          Download **Calibre-Awards-1.1.0.zip** from Assets. Install it directly over your previous version using **Preferences → Plugins → Load plugin from file** and restart calibre. Leave your existing award caches in place. Requires calibre 6.0 or later.
+          
+          [User guide](https://github.com/RealLactar/Calibre-Awards/blob/v1.1.0/README.md) · [Changelog](https://github.com/RealLactar/Calibre-Awards/blob/v1.1.0/CHANGELOG.md)
+          NOTES
