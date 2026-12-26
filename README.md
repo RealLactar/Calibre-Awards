@@ -1,6 +1,6 @@
 # Calibre Awards
 
-**1.0.0** · December 15, 2026
+**1.1.0** · December 26, 2026
 
 Open a book in calibre’s **Edit metadata** window and click **Check Awards**.
 You’ll see which prizes the book won and where it made a shortlist or appeared
@@ -10,12 +10,24 @@ For example, a search for *Beloved* by Toni Morrison includes
 `Winner - 1988 Pulitzer Prize - Fiction`. Hover over a result to see where
 it came from and why the plugin selected it.
 
+## What’s new in 1.1.0
+
+Check Awards can search a saved archive while an update downloads in the
+background. The next check uses the updated data once it’s ready. First-time
+downloads and manual refreshes can still take longer. Hover over a status dot
+in preferences to see the last update and next due date.
+
+Optional [diagnostics](#diagnostics-and-privacy) help troubleshoot slow
+checks or unexpected matches. Both options start off. A one-book ZIP may
+contain private metadata, including comments and unsaved edits. Review it
+before sharing privately.
+
 ## Installation
 
 Calibre Awards runs on calibre 6.0 or later on Windows, macOS and Linux.
 You don’t need any extra Python packages.
 
-1. Download [Calibre-Awards-1.0.0.zip](https://raw.githubusercontent.com/RealLactar/Calibre-Awards/main/dist/Calibre-Awards-1.0.0.zip) and leave it zipped.
+1. Download [Calibre-Awards-1.1.0.zip](https://raw.githubusercontent.com/RealLactar/Calibre-Awards/main/dist/Calibre-Awards-1.1.0.zip) and leave it zipped.
    GitHub’s **Download ZIP** contains the source tree and won’t install as a plugin.
 2. In calibre, open **Preferences → Plugins → Load plugin from file**.
 3. Select the ZIP and restart calibre.
@@ -27,7 +39,7 @@ award lists live in calibre’s configuration directory. To uninstall, select
 From a command prompt in the folder containing the ZIP, you can also install it with
 
 ```
-calibre-customize -a Calibre-Awards-1.0.0.zip
+calibre-customize -a Calibre-Awards-1.1.0.zip
 ```
 
 ## Checking a book

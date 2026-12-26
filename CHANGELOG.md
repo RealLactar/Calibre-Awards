@@ -1,81 +1,12 @@
 # Changelog
 
-## 1.0.12 — diagnostic build (unreleased)
+## 1.1.0 — 2026-12-26
 
-- Request visible pagination for newer Dublin lists that otherwise stop at 50 entries.
-- Restore the missing Craig Silvey credit on the verified 2011 Dublin entry for *Jasper Jones*.
-- Identify malformed Dublin cards by year, list, page, position and field without logging book data.
-
-## 1.0.11 — diagnostic build (unreleased)
-
-- Follow and validate Dublin list pages, retaining the saved archive on incomplete responses.
-- Use saved data while one background worker rotates through eligible stale sources.
-- Record ordered refresh decisions and counts per source. Session logs track background jobs separately.
-
-## 1.0.10 — diagnostic build (unreleased)
-
-- Separate one-book capture from session logging. The ZIP includes its own
-  technical log even when session logging is off or a session write fails.
-  Both options remain off by default.
-
-## 1.0.9 — diagnostic build (unreleased)
-
-- Default to compact award sources with colored indicators and status tooltips.
-  Save **Show advanced source information** to keep detailed rows and slowest
-  source timings visible. This preference is independent of diagnostics.
-
-## 1.0.8 — diagnostic build (unreleased)
-
-- Add **Clear all diagnostic files** with one confirmation. Stop logging,
-  cancel book capture and remove the local log and book ZIP. Preserve award
-  caches and exported copies. Identify any file that could not be deleted.
-
-## 1.0.7 — diagnostic build (unreleased)
-
-- Explain the purpose, contents, exclusions and retention of both local
-  diagnostics in preferences and the README. Both start off.
-- Copy a completed book ZIP to the clipboard as a file reference or save
-  a separate copy for private support. Neither action uploads the file.
-- The ZIP can include unsaved edits, comments and custom fields. Review
-  before sharing and keep it out of public reports.
-
-## 1.0.6 — diagnostic build (unreleased)
-
-- Add one-book support ZIP capture, off by default, with saved and edited
-  OPF metadata, lookup settings, results, selections and a scoped log.
-- Keep private metadata out of the general session log.
-
-## 1.0.5 — diagnostic build (unreleased)
-
-- Add optional session debug logging with local folder and clear controls.
-- Show how many saved entries are overdue in multi-entry archives.
-  Automatic refresh limits and retry intervals are unchanged.
-
-## 1.0.4 — diagnostic build (unreleased)
-
-- Read SFWA’s yearly Nebula Finalists pages and validate winner badges and
-  category coverage before replacing saved data.
-- Recognize translator and editor credits for Nobel laureates. Show the role
-  and leave those personal honors unchecked until selected.
-
-## 1.0.3 — diagnostic build (unreleased)
-
-- Follow the Miles Franklin archive to Perpetual Wealth, retain existing cache
-  fallback and recognize the extra digit in the 2026 winner heading.
-- Identify an unexpected archive page separately from download failures.
-
-## 1.0.2 — diagnostic build (unreleased)
-
-- Keep failure reasons when a lookup uses a saved archive. Delay repeated
-  optional refreshes of the affected source without consuming another slot.
-- Color the status markers and clarify mixed expiry dates and Pulitzer fallback.
-
-## 1.0.1 — diagnostic build (unreleased)
-
-- Show the archive state, last update, next due time and last update duration
-  for each downloadable source in preferences.
-- Identify the last one or two sources still running. Show the slowest source
-  for the last check and the current session. Refresh policy is unchanged.
+- Search usable saved archives immediately while a background worker updates overdue sources in turn. Failed updates keep the saved data and pause before retrying. Missing archives and manual refreshes can still take time.
+- See which sources are still running. Hover over the colored indicators in preferences for archive status, or enable advanced information for dates, durations and errors.
+- Troubleshoot with an optional session log or capture just the next book in a support ZIP. Both start off. No files are sent automatically. Review the ZIP privately before sharing because it can include comments, custom fields and unsaved edits. Clear diagnostic files without deleting award archives.
+- Update Nebula, Miles Franklin and Dublin archive readers, including Dublin pagination and the missing Craig Silvey credit for *Jasper Jones*.
+- Identify Nobel laureates credited as translators or editors. These personal honors show the contributor’s role and start unchecked.
 
 ## 1.0.0 — 2026-12-15
 
